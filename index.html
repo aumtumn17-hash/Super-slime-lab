@@ -4,28 +4,42 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Super Slime Lab</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
   <style>
+    :root {
+      --bg-grad: linear-gradient(135deg, #eef2ff 0%, #fdf2f8 52%, #ecfeff 100%);
+      --panel-bg: rgba(255, 255, 255, 0.92);
+      --border-soft: rgba(199, 210, 254, 0.85);
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --indigo: #4f46e5;
+      --indigo-soft: #eef2ff;
+    }
+
     * {
       box-sizing: border-box;
+      margin: 0;
+      padding: 0;
       user-select: none;
       -webkit-user-select: none;
       -webkit-touch-callout: none;
     }
+
     html, body {
-      margin: 0;
-      padding: 0;
       width: 100%;
-      height: 100%;
+      height: 100dvh;
       overflow: hidden;
-      font-family: 'Inter', sans-serif;
-      background: linear-gradient(135deg, #eef2ff 0%, #fdf2f8 52%, #ecfeff 100%);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg-grad);
+      color: var(--text-main);
       touch-action: none;
     }
-    h1, h2, h3, .font-display {
-      font-family: 'Fredoka', sans-serif;
+
+    body {
+      display: flex;
+      flex-direction: column;
     }
+
+    /* Custom Scrollbar for Decor Grid & Shelf */
     ::-webkit-scrollbar {
       width: 5px;
       height: 5px;
@@ -35,322 +49,973 @@
       border-radius: 999px;
     }
     ::-webkit-scrollbar-thumb {
-      background: rgba(99, 102, 241, 0.25);
+      background: rgba(99, 102, 241, 0.28);
       border-radius: 999px;
     }
+
     .btn-squish {
-      transition: transform 0.1s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.1s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease, background-color 0.12s ease;
     }
     .btn-squish:active {
       transform: scale(0.93);
     }
+
+    /* TOP HEADER BAR (~44px compact height) */
+    header.top-bar {
+      height: 44px;
+      min-height: 44px;
+      background: var(--panel-bg);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-soft);
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 20;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #4f46e5, #a855f7, #ec4899);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(99, 102, 241, 0.3);
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      background: linear-gradient(90deg, #4f46e5, #9333ea, #ec4899);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      white-space: nowrap;
+      line-height: 1.1;
+    }
+
+    .center-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: #f1f5f9;
+      padding: 3px;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .mode-btn {
+      padding: 4px 10px;
+      border-radius: 9px;
+      font-size: 11px;
+      font-weight: 800;
+      background: transparent;
+      color: #475569;
+    }
+    .mode-btn.active {
+      background: #4f46e5;
+      color: #fff;
+      box-shadow: 0 1px 3px rgba(79, 70, 229, 0.35);
+    }
+
+    .status-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+      font-size: 11px;
+      font-weight: 800;
+      color: #3730a3;
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 1.5px solid #fff;
+      box-shadow: 0 0 2px rgba(0,0,0,0.25);
+      flex-shrink: 0;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hdr-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .hdr-sound {
+      background: #fef3c7;
+      color: #78350f;
+      border: 1px solid #fde68a;
+    }
+    .hdr-shelf {
+      background: #4f46e5;
+      color: #fff;
+    }
+    .shelf-badge {
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.25);
+      font-size: 10px;
+    }
+
+    /* MAIN 3-COLUMN WORKSPACE */
+    main.workspace {
+      height: calc(100dvh - 44px);
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* LEFT SIDEBAR (~255px compact) */
+    aside.left-sidebar {
+      width: 255px;
+      min-width: 240px;
+      max-width: 265px;
+      background: var(--panel-bg);
+      backdrop-filter: blur(10px);
+      border-right: 1px solid var(--border-soft);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 10;
+    }
+
+    .left-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 5px;
+      background: #f1f5f9;
+      border-bottom: 1px solid #e2e8f0;
+      flex-shrink: 0;
+    }
+
+    .left-tab-btn {
+      padding: 6px 4px;
+      border-radius: 9px;
+      font-size: 11px;
+      font-weight: 800;
+      background: transparent;
+      color: #64748b;
+    }
+    .left-tab-btn.active {
+      background: #fff;
+      color: #4f46e5;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+
+    .left-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 6px 7px;
+      overflow-y: auto;
+      min-height: 0;
+      gap: 6px;
+    }
+    .left-panel.hidden {
+      display: none;
+    }
+
+    .section-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2px;
+      font-size: 9.5px;
+      font-weight: 800;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* Compact 2-Column Ingredient Grid so all 7 fit without scrolling */
+    .ing-grid-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+    }
+
+    .ing-card {
+      padding: 6px 6px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      text-align: left;
+      border: 1px solid transparent;
+    }
+    .ing-card.span-2 {
+      grid-column: span 2;
+    }
+    .ing-ico {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+    .ing-txt {
+      min-width: 0;
+    }
+    .ing-name {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #1e293b;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ing-sub {
+      font-size: 8.5px;
+      font-weight: 700;
+      line-height: 1.1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .c-sky { background: #f0f9ff; border-color: #bae6fd; }
+    .c-sky .ing-ico { background: rgba(56, 189, 248, 0.2); }
+    .c-sky .ing-sub { color: #0369a1; }
+
+    .c-purple { background: #faf5ff; border-color: #e9d5ff; }
+    .c-purple .ing-ico { background: rgba(168, 85, 247, 0.2); }
+    .c-purple .ing-sub { color: #6b21a8; }
+
+    .c-pink { background: #fdf2f8; border-color: #fbcfe8; }
+    .c-pink .ing-ico { background: rgba(244, 114, 182, 0.2); }
+    .c-pink .ing-sub { color: #9d174d; }
+
+    .c-cyan { background: #ecfeff; border-color: #a5f3fc; }
+    .c-cyan .ing-ico { background: rgba(34, 211, 238, 0.2); }
+    .c-cyan .ing-sub { color: #0e7490; }
+
+    .c-emerald { background: #ecfdf5; border-color: #a7f3d0; }
+    .c-emerald .ing-ico { background: rgba(16, 185, 129, 0.2); }
+    .c-emerald .ing-sub { color: #065f46; }
+
+    .c-amber { background: #fffbeb; border-color: #fde68a; }
+    .c-amber .ing-ico { background: rgba(245, 158, 11, 0.2); }
+    .c-amber .ing-sub { color: #92400e; }
+
+    .c-orange { background: #fff7ed; border-color: #fed7aa; }
+    .c-orange .ing-ico { background: rgba(249, 115, 22, 0.2); }
+    .c-orange .ing-sub { color: #9a3412; }
+
+    /* Primary Colors 5-Column Row */
+    .colors-box {
+      padding-top: 5px;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .swirl-mini-btn {
+      padding: 2px 7px;
+      border-radius: 7px;
+      background: #e0e7ff;
+      color: #4338ca;
+      font-size: 9.5px;
+      font-weight: 800;
+    }
+
+    .color-row-5 {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+    }
+
+    .swatch-btn {
+      padding: 5px 2px;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+    }
+    .swatch-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+    .swatch-lbl {
+      font-size: 8.5px;
+      font-weight: 800;
+      color: #334155;
+    }
+
+    /* Decor & Charms Compact 2-Column Scrollable Grid */
+    .decor-grid-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+    }
+
+    .decor-card {
+      padding: 5px 4px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .decor-card:hover {
+      background: #eef2ff;
+      border-color: #c7d2fe;
+    }
+    .decor-card canvas {
+      width: 34px;
+      height: 34px;
+      pointer-events: none;
+    }
+    .decor-card span {
+      font-size: 9.5px;
+      font-weight: 800;
+      color: #334155;
+      text-align: center;
+      line-height: 1.1;
+    }
+
+    /* CENTER STAGE */
+    section.center-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .texture-bar {
+      padding: 6px 8px 2px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      z-index: 10;
+      flex-shrink: 0;
+    }
+
+    .tex-pill {
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      border: 1.5px solid transparent;
+    }
+    .tex-pill.active {
+      box-shadow: 0 0 0 2px #0f172a;
+      transform: scale(1.04);
+    }
+
+    .bowl-wrapper {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+      width: 100%;
+    }
+
+    #mainCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: pointer;
+    }
+
+    .toast-pill {
+      pointer-events: none;
+      position: absolute;
+      top: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.86);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+      z-index: 15;
+    }
+
+    /* Bottom-Left Contextual Crust Reset & Bottom-Right Reset Bowl */
+    .bowl-corner-bl {
+      position: absolute;
+      bottom: 8px;
+      left: 10px;
+      z-index: 12;
+      display: flex;
+      gap: 6px;
+    }
+    .bowl-corner-br {
+      position: absolute;
+      bottom: 8px;
+      right: 10px;
+      z-index: 12;
+    }
+
+    .corner-pill {
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.15);
+    }
+    .corner-pill.hidden {
+      display: none;
+    }
+    .pill-reglaze {
+      background: #fbbf24;
+      color: #451a03;
+      border: 1px solid #f59e0b;
+    }
+    .pill-recrust {
+      background: #f97316;
+      color: #fff;
+      border: 1px solid #ea580c;
+    }
+    .pill-reset {
+      background: rgba(255, 255, 255, 0.92);
+      color: #be123c;
+      border: 1px solid #fecdd3;
+    }
+
+    /* RIGHT SIDEBAR (~245px compact so bottom cross-section bowl is 100% visible) */
+    aside.right-sidebar {
+      width: 245px;
+      min-width: 230px;
+      max-width: 255px;
+      background: var(--panel-bg);
+      backdrop-filter: blur(10px);
+      border-left: 1px solid var(--border-soft);
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow: hidden;
+      z-index: 10;
+    }
+
+    .actions-grid-2x2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .act-btn {
+      padding: 6px 4px;
+      border-radius: 12px;
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 800;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.1);
+    }
+    .act-btn .act-ico {
+      font-size: 13px;
+      line-height: 1.1;
+    }
+
+    .bg-turbo { background: linear-gradient(135deg, #06b6d4, #2563eb); }
+    .bg-mega  { background: linear-gradient(135deg, #d946ef, #ec4899); }
+    .bg-bubble{ background: linear-gradient(135deg, #8b5cf6, #6366f1); }
+    .bg-save  { background: linear-gradient(135deg, #10b981, #0d9488); }
+
+    /* Compact Science Meters */
+    .meters-card {
+      background: rgba(248, 250, 252, 0.95);
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .meters-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .meters-title {
+      font-size: 10px;
+      font-weight: 800;
+      color: #1e1b4b;
+      text-transform: uppercase;
+    }
+    .tex-badge {
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #e0e7ff;
+      color: #4338ca;
+      font-size: 8.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .meter-row {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .meter-lbls {
+      display: flex;
+      justify-content: space-between;
+      font-size: 9.5px;
+      font-weight: 800;
+    }
+    .meter-track {
+      width: 100%;
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .meter-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* Side-View Cross-Section Panel (flex: 1, min-height: 115px so shallow bowl is 100% visible) */
+    .side-view-card {
+      flex: 1;
+      min-height: 115px;
+      background: linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%);
+      border: 1px solid #c7d2fe;
+      border-radius: 12px;
+      padding: 6px 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      overflow: hidden;
+    }
+
+    .side-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .side-title {
+      font-size: 10px;
+      font-weight: 800;
+      color: #334155;
+    }
+    .side-sub {
+      font-size: 8.5px;
+      font-weight: 800;
+      color: #4f46e5;
+    }
+
+    .side-canvas-box {
+      flex: 1;
+      width: 100%;
+      min-height: 82px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid #e2e8f0;
+      border-radius: 9px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #sideCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* MODALS */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(4px);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-backdrop.hidden {
+      display: none;
+    }
+
+    .modal-box {
+      background: #fff;
+      border-radius: 22px;
+      border: 1px solid #e0e7ff;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
+      overflow: hidden;
+    }
+
+    .save-modal-box {
+      width: 100%;
+      max-width: 350px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .shelf-modal-box {
+      width: 100%;
+      max-width: 680px;
+      max-height: 85dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .shelf-grid {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 10px;
+      background: #f8fafc;
+    }
+
+    .jar-card {
+      position: relative;
+      background: #fff;
+      border: 1px solid #e0e7ff;
+      border-radius: 16px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    .jar-card:hover {
+      box-shadow: 0 6px 14px rgba(79, 70, 229, 0.12);
+    }
   </style>
 </head>
-<body class="flex flex-col h-screen w-screen overflow-hidden text-slate-800">
+<body>
 
-  <!-- TOP HEADER BAR -->
-  <header class="h-14 shrink-0 bg-white/90 backdrop-blur-md border-b border-indigo-100 px-3 sm:px-5 flex items-center justify-between shadow-sm z-20">
-    <!-- Brand Title & Beaker Badge -->
-    <div class="flex items-center gap-2.5">
-      <div class="w-9 h-9 rounded-2xl bg-gradient-to-tr from-indigo-600 via-purple-500 to-pink-500 flex items-center justify-center text-white shadow-md">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+  <!-- TOP HEADER BAR (~44px) -->
+  <header class="top-bar">
+    <div class="brand-group">
+      <div class="brand-icon">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
           <path d="M9 3h6" />
           <path d="M10 3v4.5L4.5 17A2.5 2.5 0 0 0 6.7 20.5h10.6A2.5 2.5 0 0 0 19.5 17L14 7.5V3" />
           <path d="M7.5 14h9" />
         </svg>
       </div>
-      <div>
-        <h1 class="text-lg sm:text-xl font-bold bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 bg-clip-text text-transparent leading-none">
-          Super Slime Lab
-        </h1>
-        <p class="text-[10px] font-bold text-slate-400 tracking-wider hidden md:block">INTERACTIVE RHEOLOGY &amp; MIXING STUDIO</p>
+      <div class="brand-title">Super Slime Lab</div>
+    </div>
+
+    <div class="center-controls">
+      <div class="mode-switch">
+        <button id="btnModeMix" class="mode-btn active" onclick="setInteractionMode('mix')">👆 Mix &amp; Poke</button>
+        <button id="btnModeStretch" class="mode-btn" onclick="setInteractionMode('stretch')">🙌 Super Stretch</button>
+      </div>
+
+      <div class="status-pill">
+        <span id="liveColorDot" class="status-dot" style="background: #f5f8ff;"></span>
+        <span id="discoveryText">Pure Glossy Base • Viscous</span>
       </div>
     </div>
 
-    <!-- Center Mode Toggle: Mix & Poke vs Super Stretch -->
-    <div class="flex items-center gap-2">
-      <div class="inline-flex bg-slate-100 p-1 rounded-2xl border border-slate-200/80 shadow-inner">
-        <button id="btnModeMix" onclick="setInteractionMode('mix')" class="px-3 py-1 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow-sm transition">
-          👆 Mix &amp; Poke
-        </button>
-        <button id="btnModeStretch" onclick="setInteractionMode('stretch')" class="px-3 py-1 rounded-xl text-xs font-extrabold text-slate-600 hover:text-indigo-600 transition">
-          🙌 Super Stretch
-        </button>
-      </div>
-
-      <!-- Live Color & Texture Pill -->
-      <div class="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-50 border border-indigo-100 text-xs font-bold text-indigo-800">
-        <span id="liveColorDot" class="w-3.5 h-3.5 rounded-full border border-white shadow-sm shrink-0" style="background:#f5f8ff;"></span>
-        <span id="discoveryText" class="truncate max-w-[170px]">Pure Glossy Base</span>
-      </div>
-    </div>
-
-    <!-- Right Header Controls: Sound ON/OFF & My Slime Shelf -->
-    <div class="flex items-center gap-2">
-      <button id="btnSoundToggle" class="btn-squish flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold text-xs shadow-sm border border-amber-200">
+    <div class="header-actions">
+      <button id="btnSoundToggle" class="btn-squish hdr-btn hdr-sound">
         <span id="soundIcon">🔊</span>
-        <span id="soundLabel" class="hidden sm:inline">Sound ON</span>
+        <span id="soundLabel">Sound ON</span>
       </button>
 
-      <button id="btnOpenShelf" class="btn-squish flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs shadow-sm">
-        <span>🫙</span>
-        <span class="hidden sm:inline">My Slime Shelf</span>
-        <span id="shelfCountBadge" class="px-1.5 py-0.5 bg-white/25 rounded-full text-[10px]">0</span>
-      </button>
-
-      <button id="btnClearBowl" class="btn-squish p-1.5 px-2.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 font-extrabold text-xs border border-rose-200" title="Clear Bowl">
-        🧼
+      <button id="btnOpenShelf" class="btn-squish hdr-btn hdr-shelf">
+        <span>🫙 My Slime Shelf</span>
+        <span id="shelfCountBadge" class="shelf-badge">0</span>
       </button>
     </div>
   </header>
 
   <!-- MAIN 3-COLUMN WORKSPACE -->
-  <main class="flex-1 flex min-h-0 overflow-hidden">
+  <main class="workspace">
 
-    <!-- LEFT SIDEBAR: LAB INGREDIENTS & DECOR -->
-    <aside class="w-56 sm:w-64 shrink-0 bg-white/88 backdrop-blur-md border-r border-indigo-100 flex flex-col z-10 shadow-sm">
-      <!-- 2 Clean Tabs -->
-      <div class="grid grid-cols-2 p-1.5 gap-1.5 bg-slate-100/90 border-b border-slate-200/70 shrink-0">
-        <button data-tab="ingredients" class="left-tab-btn py-2 px-2 rounded-xl text-xs font-extrabold bg-white text-indigo-600 shadow-sm transition">
-          🧪 Ingredients
-        </button>
-        <button data-tab="decor" class="left-tab-btn py-2 px-2 rounded-xl text-xs font-extrabold text-slate-500 hover:text-slate-700 transition">
-          ✨ Decor &amp; Charms
-        </button>
+    <!-- 1. LEFT SIDEBAR (~255px) -->
+    <aside class="left-sidebar">
+      <div class="left-tabs">
+        <button data-tab="ingredients" class="left-tab-btn active">🧪 Ingredients</button>
+        <button data-tab="decor" class="left-tab-btn">✨ Decor &amp; Charms</button>
       </div>
 
-      <!-- TAB 1: INGREDIENTS (BASE & TEXTURE + PRIMARY COLORS) -->
-      <div id="tab-ingredients" class="left-tab-panel flex-1 overflow-y-auto p-2.5 space-y-3">
-        <!-- Base & Texture Gradual Dosing (~12% per click) -->
-        <div class="space-y-1.5">
-          <div class="flex items-center justify-between px-1">
-            <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">Base &amp; Texture</span>
-            <span class="text-[10px] font-bold text-indigo-500">+12% / tap</span>
-          </div>
+      <!-- TAB 1: INGREDIENTS (Compact 2-Column Grid + 5 Primary Colors) -->
+      <div id="tab-ingredients" class="left-panel">
+        <div class="section-hdr">
+          <span>Base &amp; Texture</span>
+          <span style="color:#4f46e5;">+12% / tap</span>
+        </div>
 
-          <button onclick="doseIngredient('clearGlue')" class="btn-squish w-full p-2 rounded-2xl bg-sky-50 hover:bg-sky-100 border border-sky-200 flex items-center gap-2.5 text-left">
-            <div class="w-8 h-8 rounded-xl bg-sky-400/20 text-sky-600 flex items-center justify-center text-base shrink-0">🧴</div>
-            <div class="min-w-0">
-              <div class="text-xs font-extrabold text-slate-800 leading-tight">Clear Glue</div>
-              <div class="text-[10px] font-semibold text-sky-700">+Viscosity &amp; Elasticity</div>
+        <div class="ing-grid-2col">
+          <button onclick="doseIngredient('clearGlue')" class="btn-squish ing-card c-sky">
+            <div class="ing-ico">🧴</div>
+            <div class="ing-txt">
+              <div class="ing-name">Clear Glue</div>
+              <div class="ing-sub">+Viscosity &amp; Elastic</div>
             </div>
           </button>
 
-          <button onclick="doseIngredient('activator')" class="btn-squish w-full p-2 rounded-2xl bg-purple-50 hover:bg-purple-100 border border-purple-200 flex items-center gap-2.5 text-left">
-            <div class="w-8 h-8 rounded-xl bg-purple-400/20 text-purple-600 flex items-center justify-center text-base shrink-0">⚗️</div>
-            <div class="min-w-0">
-              <div class="text-xs font-extrabold text-slate-800 leading-tight">Activator</div>
-              <div class="text-[10px] font-semibold text-purple-700">+Elasticity &amp; Chewiness</div>
+          <button onclick="doseIngredient('activator')" class="btn-squish ing-card c-purple">
+            <div class="ing-ico">⚗️</div>
+            <div class="ing-txt">
+              <div class="ing-name">Activator</div>
+              <div class="ing-sub">+Elasticity &amp; Chewy</div>
             </div>
           </button>
 
-          <button onclick="doseIngredient('foamClay')" class="btn-squish w-full p-2 rounded-2xl bg-pink-50 hover:bg-pink-100 border border-pink-200 flex items-center gap-2.5 text-left">
-            <div class="w-8 h-8 rounded-xl bg-pink-400/20 text-pink-600 flex items-center justify-center text-base shrink-0">☁️</div>
-            <div class="min-w-0">
-              <div class="text-xs font-extrabold text-slate-800 leading-tight">Foam Clay</div>
-              <div class="text-[10px] font-semibold text-pink-700">+Fluffiness &amp; Puff</div>
+          <button onclick="doseIngredient('foamClay')" class="btn-squish ing-card c-pink">
+            <div class="ing-ico">☁️</div>
+            <div class="ing-txt">
+              <div class="ing-name">Foam Clay</div>
+              <div class="ing-sub">+Fluffiness &amp; Puff</div>
             </div>
           </button>
 
-          <button onclick="doseIngredient('water')" class="btn-squish w-full p-2 rounded-2xl bg-cyan-50 hover:bg-cyan-100 border border-cyan-200 flex items-center gap-2.5 text-left">
-            <div class="w-8 h-8 rounded-xl bg-cyan-400/20 text-cyan-600 flex items-center justify-center text-base shrink-0">💧</div>
-            <div class="min-w-0">
-              <div class="text-xs font-extrabold text-slate-800 leading-tight">Water</div>
-              <div class="text-[10px] font-semibold text-cyan-700">+Liquidity &amp; Ripples</div>
+          <button onclick="doseIngredient('water')" class="btn-squish ing-card c-cyan">
+            <div class="ing-ico">💧</div>
+            <div class="ing-txt">
+              <div class="ing-name">Water</div>
+              <div class="ing-sub">+Liquidity &amp; Ripples</div>
             </div>
           </button>
 
-          <button onclick="doseIngredient('glowSerum')" class="btn-squish w-full p-2 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 flex items-center gap-2.5 text-left">
-            <div class="w-8 h-8 rounded-xl bg-emerald-400/20 text-emerald-600 flex items-center justify-center text-base shrink-0">✨</div>
-            <div class="min-w-0">
-              <div class="text-xs font-extrabold text-slate-800 leading-tight">Glow Serum</div>
-              <div class="text-[10px] font-semibold text-emerald-700">+Neon Glow Aura</div>
+          <button onclick="doseIngredient('glowSerum')" class="btn-squish ing-card c-emerald">
+            <div class="ing-ico">✨</div>
+            <div class="ing-txt">
+              <div class="ing-name">Glow Serum</div>
+              <div class="ing-sub">+Neon Glow Aura</div>
             </div>
           </button>
 
-          <button onclick="doseIngredient('cracklyGlaze')" class="btn-squish w-full p-2 rounded-2xl bg-amber-50 hover:bg-amber-100 border border-amber-200 flex items-center gap-2.5 text-left">
-            <div class="w-8 h-8 rounded-xl bg-amber-400/20 text-amber-600 flex items-center justify-center text-base shrink-0">🥐</div>
-            <div class="min-w-0">
-              <div class="text-xs font-extrabold text-slate-800 leading-tight">Crackly Glaze</div>
-              <div class="text-[10px] font-semibold text-amber-700">+Breakable Sugar Shell</div>
+          <button onclick="doseIngredient('cracklyGlaze')" class="btn-squish ing-card c-amber">
+            <div class="ing-ico">🥐</div>
+            <div class="ing-txt">
+              <div class="ing-name">Crackly Glaze</div>
+              <div class="ing-sub">+Breakable Shell</div>
             </div>
           </button>
 
-          <button onclick="doseIngredient('magaCrust')" class="btn-squish w-full p-2 rounded-2xl bg-orange-50 hover:bg-orange-100 border border-orange-200 flex items-center gap-2.5 text-left">
-            <div class="w-8 h-8 rounded-xl bg-orange-500/20 text-orange-600 flex items-center justify-center text-base shrink-0">🌋</div>
-            <div class="min-w-0">
-              <div class="text-xs font-extrabold text-slate-800 leading-tight">Maga Crust</div>
-              <div class="text-[10px] font-semibold text-orange-700">+Volcanic Magma Cracks</div>
+          <button onclick="doseIngredient('magaCrust')" class="btn-squish ing-card c-orange span-2">
+            <div class="ing-ico">🌋</div>
+            <div class="ing-txt">
+              <div class="ing-name">Maga Crust</div>
+              <div class="ing-sub">+Volcanic Magma Cracks (2-Tap Erupt)</div>
             </div>
           </button>
         </div>
 
-        <!-- Primary Colors Droppers -->
-        <div class="pt-2 border-t border-slate-200/70 space-y-2">
-          <div class="flex items-center justify-between px-1">
-            <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">Primary Colors</span>
-            <button onclick="triggerMixSwirlHelper()" class="btn-squish px-2 py-0.5 rounded-lg bg-indigo-100 hover:bg-indigo-200 text-indigo-700 text-[10px] font-extrabold">
-              🌀 Mix Swirl
-            </button>
+        <div class="colors-box">
+          <div class="section-hdr">
+            <span>Primary Colors</span>
+            <button onclick="triggerMixSwirlHelper()" class="btn-squish swirl-mini-btn">🌀 Mix Swirl</button>
           </div>
 
-          <div class="grid grid-cols-5 gap-1.5">
-            <button onclick="dropPigment('Red', [239, 68, 68])" class="btn-squish flex flex-col items-center gap-1 p-1.5 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200" title="Red">
-              <span class="w-6 h-6 rounded-full bg-red-500 border-2 border-white shadow-sm"></span>
-              <span class="text-[9px] font-extrabold text-red-700">Red</span>
+          <div class="color-row-5">
+            <button onclick="dropPigment('Red', [239, 68, 68])" class="btn-squish swatch-btn" style="background:#fef2f2;border-color:#fecaca;">
+              <span class="swatch-dot" style="background:#ef4444;"></span>
+              <span class="swatch-lbl" style="color:#b91c1c;">Red</span>
             </button>
 
-            <button onclick="dropPigment('Yellow', [250, 204, 21])" class="btn-squish flex flex-col items-center gap-1 p-1.5 rounded-xl bg-yellow-50 hover:bg-yellow-100 border border-yellow-200" title="Yellow">
-              <span class="w-6 h-6 rounded-full bg-yellow-400 border-2 border-white shadow-sm"></span>
-              <span class="text-[9px] font-extrabold text-yellow-700">Yellow</span>
+            <button onclick="dropPigment('Yellow', [250, 204, 21])" class="btn-squish swatch-btn" style="background:#fefce8;border-color:#fef08a;">
+              <span class="swatch-dot" style="background:#facc15;"></span>
+              <span class="swatch-lbl" style="color:#a16207;">Yellow</span>
             </button>
 
-            <button onclick="dropPigment('Blue', [59, 130, 246])" class="btn-squish flex flex-col items-center gap-1 p-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200" title="Blue">
-              <span class="w-6 h-6 rounded-full bg-blue-500 border-2 border-white shadow-sm"></span>
-              <span class="text-[9px] font-extrabold text-blue-700">Blue</span>
+            <button onclick="dropPigment('Blue', [59, 130, 246])" class="btn-squish swatch-btn" style="background:#eff6ff;border-color:#bfdbfe;">
+              <span class="swatch-dot" style="background:#3b82f6;"></span>
+              <span class="swatch-lbl" style="color:#1d4ed8;">Blue</span>
             </button>
 
-            <button onclick="dropPigment('White', [255, 255, 255])" class="btn-squish flex flex-col items-center gap-1 p-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200" title="White">
-              <span class="w-6 h-6 rounded-full bg-white border-2 border-slate-300 shadow-sm"></span>
-              <span class="text-[9px] font-extrabold text-slate-600">White</span>
+            <button onclick="dropPigment('White', [255, 255, 255])" class="btn-squish swatch-btn">
+              <span class="swatch-dot" style="background:#ffffff;border-color:#cbd5e1;"></span>
+              <span class="swatch-lbl">White</span>
             </button>
 
-            <button onclick="dropPigment('Black', [30, 41, 59])" class="btn-squish flex flex-col items-center gap-1 p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300" title="Black">
-              <span class="w-6 h-6 rounded-full bg-slate-800 border-2 border-white shadow-sm"></span>
-              <span class="text-[9px] font-extrabold text-slate-700">Black</span>
+            <button onclick="dropPigment('Black', [30, 41, 59])" class="btn-squish swatch-btn" style="background:#f1f5f9;border-color:#cbd5e1;">
+              <span class="swatch-dot" style="background:#1e293b;"></span>
+              <span class="swatch-lbl">Black</span>
             </button>
           </div>
         </div>
       </div>
 
-      <!-- TAB 2: 16 CUSTOM-ILLUSTRATED 2D VECTOR DECOR & CHARMS -->
-      <div id="tab-decor" class="left-tab-panel hidden flex-1 overflow-y-auto p-2.5 space-y-3">
-        <div>
-          <p class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider px-1 mb-1.5">Scatter Toppings (6)</p>
-          <div id="toppingsGrid" class="grid grid-cols-2 gap-1.5"></div>
-        </div>
-        <div>
-          <p class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider px-1 mb-1.5">3D Resin Charms (10)</p>
-          <div id="charmsGrid" class="grid grid-cols-2 gap-1.5"></div>
-        </div>
+      <!-- TAB 2: DECOR & CHARMS (Compact 2-Column Scrollable Grid for all 16 Vector Items) -->
+      <div id="tab-decor" class="left-panel hidden">
+        <div class="section-hdr"><span>Scatter Toppings (6)</span></div>
+        <div id="toppingsGrid" class="decor-grid-2col"></div>
+
+        <div class="section-hdr" style="margin-top:4px;"><span>3D Resin Charms (10)</span></div>
+        <div id="charmsGrid" class="decor-grid-2col"></div>
       </div>
     </aside>
 
-    <!-- CENTER STAGE: 8 TEXTURE PILLS + MAXIMIZED MIXING BOWL -->
-    <section class="flex-1 flex flex-col min-w-0 relative overflow-hidden">
-
-      <!-- 8 Standalone Texture Selector Pills -->
-      <div class="shrink-0 px-2 pt-2 pb-1 flex flex-wrap items-center justify-center gap-1.5 z-10">
-        <button data-tex="watery" class="tex-pill btn-squish px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-cyan-100 text-cyan-800 border border-cyan-300">💧 Watery</button>
-        <button data-tex="viscous" class="tex-pill btn-squish px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-indigo-100 text-indigo-800 border border-indigo-300">🍯 Viscous</button>
-        <button data-tex="chewy" class="tex-pill btn-squish px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-purple-100 text-purple-800 border border-purple-300">🫧 Chewy</button>
-        <button data-tex="fluffy" class="tex-pill btn-squish px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-pink-100 text-pink-800 border border-pink-300">☁️ Fluffy Foam</button>
-        <button data-tex="glowy" class="tex-pill btn-squish px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300">✨ Glowy</button>
-        <button data-tex="puffer" class="tex-pill btn-squish px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-fuchsia-100 text-fuchsia-800 border border-fuchsia-300">🎈 Puffer</button>
-        <button data-tex="crackly" class="tex-pill btn-squish px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-800 border border-amber-300">🥐 Crackly</button>
-        <button data-tex="maga" class="tex-pill btn-squish px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-orange-100 text-orange-800 border border-orange-300">🌋 Maga</button>
+    <!-- 2. CENTER STAGE: 8 TEXTURE PILLS + MAXIMIZED MIXING BOWL -->
+    <section class="center-stage">
+      <div class="texture-bar">
+        <button data-tex="watery" class="tex-pill btn-squish" style="background:#cffafe;color:#155e75;border-color:#67e8f9;">💧 Watery</button>
+        <button data-tex="viscous" class="tex-pill btn-squish active" style="background:#e0e7ff;color:#3730a3;border-color:#a5b4fc;">🍯 Viscous</button>
+        <button data-tex="chewy" class="tex-pill btn-squish" style="background:#f3e8ff;color:#6b21a8;border-color:#d8b4fe;">🫧 Chewy</button>
+        <button data-tex="fluffy" class="tex-pill btn-squish" style="background:#fce7f3;color:#9d174d;border-color:#f9a8d4;">☁️ Fluffy Foam</button>
+        <button data-tex="glowy" class="tex-pill btn-squish" style="background:#d1fae5;color:#065f46;border-color:#6ee7b7;">✨ Glowy</button>
+        <button data-tex="puffer" class="tex-pill btn-squish" style="background:#fae8ff;color:#86198f;border-color:#f0abfc;">🎈 Puffer</button>
+        <button data-tex="crackly" class="tex-pill btn-squish" style="background:#fef3c7;color:#92400e;border-color:#fcd34d;">🥐 Crackly</button>
+        <button data-tex="maga" class="tex-pill btn-squish" style="background:#ffedd5;color:#9a3412;border-color:#fdba74;">🌋 Maga</button>
       </div>
 
-      <!-- Maximized Main Mixing Bowl Canvas -->
-      <div id="mainBowlContainer" class="flex-1 relative flex items-center justify-center min-h-0 w-full">
-        <canvas id="mainCanvas" class="w-full h-full block cursor-pointer"></canvas>
+      <div id="mainBowlContainer" class="bowl-wrapper">
+        <canvas id="mainCanvas"></canvas>
 
-        <!-- Floating Status Toast -->
-        <div id="toastPill" class="pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full bg-slate-900/85 text-white text-xs font-bold opacity-0 transition-opacity duration-300 shadow-lg whitespace-nowrap">
-          Ready to mix!
-        </div>
+        <div id="toastPill" class="toast-pill">Ready to mix!</div>
 
-        <!-- Contextual Crust Reset Pill Below Bowl -->
-        <div class="absolute bottom-2.5 left-1/2 -translate-x-1/2 flex items-center gap-2 z-10">
-          <button id="btnReglazeCrust" onclick="reglazeCracklyCrust()" class="hidden btn-squish px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-amber-400 hover:bg-amber-500 text-amber-950 shadow-md border border-amber-500">
+        <!-- Bottom-Left Contextual Crust Reset Pill -->
+        <div class="bowl-corner-bl">
+          <button id="btnReglazeCrust" onclick="reglazeCracklyCrust()" class="hidden btn-squish corner-pill pill-reglaze">
             ✨ Re-glaze Crust
           </button>
-
-          <button id="btnRecrustMaga" onclick="recrustMagaVolcano()" class="hidden btn-squish px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-orange-500 hover:bg-orange-600 text-white shadow-md border border-orange-600">
+          <button id="btnRecrustMaga" onclick="recrustMagaVolcano()" class="hidden btn-squish corner-pill pill-recrust">
             🪨 Re-crust Maga
+          </button>
+        </div>
+
+        <!-- Bottom-Right Reset Bowl Pill -->
+        <div class="bowl-corner-br">
+          <button id="btnClearBowl" class="btn-squish corner-pill pill-reset">
+            🧼 Reset Bowl
           </button>
         </div>
       </div>
     </section>
 
-    <!-- RIGHT SIDEBAR: FUN ACTIONS, SCIENCE METERS & SHALLOW SIDE-VIEW -->
-    <aside class="w-56 sm:w-64 shrink-0 bg-white/88 backdrop-blur-md border-l border-indigo-100 p-2.5 flex flex-col justify-between gap-2 z-10 shadow-sm overflow-y-auto">
+    <!-- 3. RIGHT SIDEBAR (~245px, Side-View Cross-Section 100% Visible) -->
+    <aside class="right-sidebar">
+      <div class="section-hdr"><span>Lab Actions</span></div>
+      <div class="actions-grid-2x2">
+        <button onclick="triggerTurboMixer()" class="btn-squish act-btn bg-turbo">
+          <span class="act-ico">🌪️</span>
+          <span>Turbo Mixer</span>
+        </button>
 
-      <!-- Top Section: Fun Action Buttons -->
-      <div class="space-y-1.5">
-        <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider px-1">Lab Actions</span>
-        <div class="grid grid-cols-2 gap-1.5">
-          <button onclick="triggerTurboMixer()" class="btn-squish p-2 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white font-extrabold text-[11px] shadow-sm flex flex-col items-center gap-0.5">
-            <span class="text-sm">🌪️</span>
-            <span>Turbo Mixer</span>
-          </button>
+        <button onclick="triggerMegaDrop()" class="btn-squish act-btn bg-mega">
+          <span class="act-ico">🎉</span>
+          <span>Mega Drop</span>
+        </button>
 
-          <button onclick="triggerMegaDrop()" class="btn-squish p-2 rounded-2xl bg-gradient-to-r from-fuchsia-500 to-pink-500 hover:from-fuchsia-600 hover:to-pink-600 text-white font-extrabold text-[11px] shadow-sm flex flex-col items-center gap-0.5">
-            <span class="text-sm">🎉</span>
-            <span>Mega Drop</span>
-          </button>
+        <button onclick="triggerBlowBubble()" class="btn-squish act-btn bg-bubble">
+          <span class="act-ico">🫧</span>
+          <span>Blow Bubble</span>
+        </button>
 
-          <button onclick="triggerBlowBubble()" class="btn-squish p-2 rounded-2xl bg-gradient-to-r from-violet-500 to-purple-500 hover:from-violet-600 hover:to-purple-600 text-white font-extrabold text-[11px] shadow-sm flex flex-col items-center gap-0.5">
-            <span class="text-sm">🫧</span>
-            <span>Blow Bubble</span>
-          </button>
-
-          <button onclick="openSaveModal()" class="btn-squish p-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-extrabold text-[11px] shadow-sm flex flex-col items-center gap-0.5">
-            <span class="text-sm">🫙</span>
-            <span>Save to Jar</span>
-          </button>
-        </div>
+        <button onclick="openSaveModal()" class="btn-squish act-btn bg-save">
+          <span class="act-ico">🫙</span>
+          <span>Save to Jar</span>
+        </button>
       </div>
 
-      <!-- Middle Section: Live Science Meters -->
-      <div class="space-y-1.5 bg-slate-50/90 p-2.5 rounded-2xl border border-slate-200/80">
-        <div class="flex items-center justify-between">
-          <h2 class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-950">🔬 Science Meters</h2>
-          <span id="activeTextureBadge" class="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-indigo-100 text-indigo-700 uppercase">Viscous</span>
+      <div class="meters-card">
+        <div class="meters-hdr">
+          <span class="meters-title">🔬 Science Meters</span>
+          <span id="activeTextureBadge" class="tex-badge">Viscous</span>
         </div>
 
-        <!-- Viscosity -->
-        <div>
-          <div class="flex justify-between text-[10px] font-bold mb-0.5">
-            <span class="text-sky-700">Viscosity</span>
-            <span id="valViscosity" class="text-slate-700">55%</span>
+        <div class="meter-row">
+          <div class="meter-lbls">
+            <span style="color:#0369a1;">Viscosity</span>
+            <span id="valViscosity">55%</span>
           </div>
-          <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
-            <div id="barViscosity" class="h-full bg-gradient-to-r from-sky-400 to-blue-500 rounded-full transition-all duration-300" style="width: 55%;"></div>
-          </div>
-        </div>
-
-        <!-- Elasticity -->
-        <div>
-          <div class="flex justify-between text-[10px] font-bold mb-0.5">
-            <span class="text-purple-700">Elasticity</span>
-            <span id="valElasticity" class="text-slate-700">50%</span>
-          </div>
-          <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
-            <div id="barElasticity" class="h-full bg-gradient-to-r from-purple-400 to-indigo-500 rounded-full transition-all duration-300" style="width: 50%;"></div>
+          <div class="meter-track">
+            <div id="barViscosity" class="meter-fill" style="width:55%;background:linear-gradient(90deg,#38bdf8,#3b82f6);"></div>
           </div>
         </div>
 
-        <!-- Fluffiness -->
-        <div>
-          <div class="flex justify-between text-[10px] font-bold mb-0.5">
-            <span class="text-pink-700">Fluffiness</span>
-            <span id="valFluffiness" class="text-slate-700">20%</span>
+        <div class="meter-row">
+          <div class="meter-lbls">
+            <span style="color:#6b21a8;">Elasticity</span>
+            <span id="valElasticity">50%</span>
           </div>
-          <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
-            <div id="barFluffiness" class="h-full bg-gradient-to-r from-pink-400 to-rose-500 rounded-full transition-all duration-300" style="width: 20%;"></div>
+          <div class="meter-track">
+            <div id="barElasticity" class="meter-fill" style="width:50%;background:linear-gradient(90deg,#c084fc,#6366f1);"></div>
+          </div>
+        </div>
+
+        <div class="meter-row">
+          <div class="meter-lbls">
+            <span style="color:#be185d;">Fluffiness</span>
+            <span id="valFluffiness">20%</span>
+          </div>
+          <div class="meter-track">
+            <div id="barFluffiness" class="meter-fill" style="width:20%;background:linear-gradient(90deg,#f472b6,#f43f5e);"></div>
           </div>
         </div>
       </div>
 
-      <!-- Bottom Section: Synchronized Wide, Shallow Side-View Cross-Section -->
-      <div class="bg-gradient-to-b from-slate-50 to-indigo-50/70 p-2 rounded-2xl border border-indigo-100 shadow-inner flex flex-col">
-        <div class="flex items-center justify-between mb-1">
-          <span class="text-[10px] font-extrabold text-slate-700">📐 Side-View Cross-Section</span>
-          <span class="text-[9px] font-bold text-indigo-600">Shallow Bowl</span>
+      <!-- Synchronized Wide, Shallow Side-View Cross-Section -->
+      <div class="side-view-card">
+        <div class="side-hdr">
+          <span class="side-title">📐 Side-View Cross-Section</span>
+          <span class="side-sub">Shallow Bowl</span>
         </div>
-        <div id="sideBowlWrapper" class="w-full h-24 relative rounded-xl bg-white/90 border border-slate-200/80 overflow-hidden">
-          <canvas id="sideCanvas" class="w-full h-full block"></canvas>
+        <div id="sideBowlWrapper" class="side-canvas-box">
+          <canvas id="sideCanvas"></canvas>
         </div>
       </div>
     </aside>
@@ -358,72 +1023,72 @@
   </main>
 
   <!-- MODAL 1: SAVE TO JAR -->
-  <div id="saveModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl border border-indigo-100 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-lg font-bold text-indigo-900">🫙 Save Slime to Jar</h3>
-        <button onclick="closeModal('saveModal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-600">✕</button>
+  <div id="saveModal" class="modal-backdrop hidden">
+    <div class="modal-box save-modal-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <h3 style="font-size:16px;font-weight:800;color:#1e1b4b;">🫙 Save Slime to Jar</h3>
+        <button onclick="closeModal('saveModal')" style="width:28px;height:28px;border-radius:50%;border:none;background:#f1f5f9;font-weight:800;cursor:pointer;">✕</button>
       </div>
 
-      <div class="flex items-center gap-3 bg-indigo-50 p-3 rounded-2xl">
-        <img id="savePreviewImg" src="" alt="Slime Preview" class="w-16 h-16 rounded-2xl border-2 border-white shadow-md object-cover bg-white" />
-        <div class="min-w-0">
-          <div id="saveColorTag" class="text-xs font-extrabold text-indigo-700 truncate">Pure Glossy Base</div>
-          <div id="saveTextureTag" class="text-[11px] font-semibold text-slate-500">Texture: Viscous</div>
+      <div style="display:flex;align-items:center;gap:10px;background:#eef2ff;padding:10px;border-radius:14px;">
+        <img id="savePreviewImg" src="" alt="Preview" style="width:56px;height:56px;border-radius:12px;border:2px solid #fff;object-fit:cover;background:#fff;" />
+        <div style="min-width:0;">
+          <div id="saveColorTag" style="font-size:12px;font-weight:800;color:#3730a3;">Pure Glossy Base</div>
+          <div id="saveTextureTag" style="font-size:11px;font-weight:700;color:#64748b;">Texture: Viscous</div>
         </div>
       </div>
 
       <div>
-        <label class="block text-xs font-bold text-slate-600 mb-1">Slime Name:</label>
-        <div class="flex gap-1.5">
-          <input id="slimeNameInput" type="text" maxlength="28" placeholder="e.g. Maga Lava Fissure" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold focus:outline-none focus:border-indigo-500" />
-          <button onclick="fillRandomSlimeName()" class="btn-squish px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold text-xs" title="Random Name">🎲</button>
+        <label style="display:block;font-size:11px;font-weight:800;color:#475569;margin-bottom:4px;">Slime Name:</label>
+        <div style="display:flex;gap:6px;">
+          <input id="slimeNameInput" type="text" maxlength="28" placeholder="e.g. Maga Lava Fissure" style="flex:1;padding:7px 10px;border-radius:10px;border:1px solid #cbd5e1;font-size:13px;font-weight:700;outline:none;" />
+          <button onclick="fillRandomSlimeName()" class="btn-squish" style="padding:7px 10px;border-radius:10px;background:#fef3c7;color:#92400e;font-weight:800;font-size:12px;" title="Random Name">🎲</button>
         </div>
       </div>
 
-      <div class="flex justify-end gap-2 pt-1">
-        <button onclick="closeModal('saveModal')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">Cancel</button>
-        <button onclick="confirmSaveSlime()" class="btn-squish px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs shadow-md">Save Jar ✨</button>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button onclick="closeModal('saveModal')" style="padding:7px 14px;border-radius:10px;border:none;background:#f1f5f9;color:#475569;font-weight:800;font-size:12px;cursor:pointer;">Cancel</button>
+        <button onclick="confirmSaveSlime()" class="btn-squish" style="padding:7px 16px;border-radius:10px;background:#10b981;color:#fff;font-weight:800;font-size:12px;">Save Jar ✨</button>
       </div>
     </div>
   </div>
 
   <!-- MODAL 2: MY SLIME SHELF -->
-  <div id="shelfModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[85vh] flex flex-col shadow-2xl border border-indigo-100 overflow-hidden">
-      <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-gradient-to-r from-indigo-50 to-pink-50">
+  <div id="shelfModal" class="modal-backdrop hidden">
+    <div class="modal-box shelf-modal-box">
+      <div style="padding:14px 16px;border-bottom:1px solid #e2e8f0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;background:linear-gradient(90deg,#eef2ff,#fdf2f8);">
         <div>
-          <h3 class="text-xl font-bold text-indigo-950">🫙 My Slime Shelf</h3>
-          <p class="text-xs text-slate-500 font-medium">Saved permanently on your device. Load &amp; remix anytime!</p>
+          <h3 style="font-size:17px;font-weight:800;color:#1e1b4b;">🫙 My Slime Shelf</h3>
+          <p style="font-size:11px;color:#64748b;font-weight:600;">Saved permanently on your device. Tap any jar to load &amp; remix!</p>
         </div>
-        <div class="flex items-center gap-2">
-          <button onclick="exportJarsJson()" class="btn-squish px-3 py-1.5 rounded-xl bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold text-xs shadow-sm">📤 Export JSON</button>
-          <button onclick="triggerImportJson()" class="btn-squish px-3 py-1.5 rounded-xl bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold text-xs shadow-sm">📥 Import JSON</button>
-          <input id="importJsonInput" type="file" accept=".json" class="hidden" onchange="handleImportJson(event)" />
-          <button onclick="closeModal('shelfModal')" class="w-8 h-8 rounded-full bg-white hover:bg-slate-100 font-bold text-slate-600 shadow-sm">✕</button>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button onclick="exportJarsJson()" class="btn-squish" style="padding:6px 10px;border-radius:10px;background:#fff;border:1px solid #c7d2fe;color:#4338ca;font-size:11px;font-weight:800;">📤 Export JSON</button>
+          <button onclick="triggerImportJson()" class="btn-squish" style="padding:6px 10px;border-radius:10px;background:#fff;border:1px solid #c7d2fe;color:#4338ca;font-size:11px;font-weight:800;">📥 Import JSON</button>
+          <input id="importJsonInput" type="file" accept=".json" style="display:none;" onchange="handleImportJson(event)" />
+          <button onclick="closeModal('shelfModal')" style="width:28px;height:28px;border-radius:50%;border:none;background:#fff;font-weight:800;cursor:pointer;">✕</button>
         </div>
       </div>
 
-      <div id="shelfGrid" class="flex-1 overflow-y-auto p-4 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 bg-slate-50/70"></div>
+      <div id="shelfGrid" class="shelf-grid"></div>
     </div>
   </div>
 
   <!-- MODAL 3: DELETE CONFIRMATION -->
-  <div id="confirmDeleteModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-xs w-full p-5 text-center shadow-2xl space-y-3">
-      <div class="text-3xl">🗑️</div>
-      <h4 class="text-base font-bold text-slate-800">Delete this Slime Jar?</h4>
-      <p class="text-xs text-slate-500">This slime will be removed from your shelf.</p>
-      <div class="flex justify-center gap-2 pt-1">
-        <button onclick="closeModal('confirmDeleteModal')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">Keep It</button>
-        <button id="btnConfirmDeleteYes" class="btn-squish px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-xs">Delete</button>
+  <div id="confirmDeleteModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:290px;width:100%;padding:18px;text-align:center;display:flex;flex-direction:column;gap:10px;">
+      <div style="font-size:28px;">🗑️</div>
+      <h4 style="font-size:15px;font-weight:800;color:#1e293b;">Delete this Slime Jar?</h4>
+      <p style="font-size:11px;color:#64748b;">This slime will be removed from your shelf.</p>
+      <div style="display:flex;justify-content:center;gap:8px;margin-top:4px;">
+        <button onclick="closeModal('confirmDeleteModal')" style="padding:7px 14px;border-radius:10px;border:none;background:#f1f5f9;color:#475569;font-weight:800;font-size:12px;cursor:pointer;">Keep It</button>
+        <button id="btnConfirmDeleteYes" class="btn-squish" style="padding:7px 14px;border-radius:10px;background:#f43f5e;color:#fff;font-weight:800;font-size:12px;">Delete</button>
       </div>
     </div>
   </div>
 
   <script>
     // =========================================================================
-    // 1. DUAL AUDIO ENGINE: PROCEDURAL WEB AUDIO ASMR + ENGLISH SPEECH TTS
+    // 1. ISOLATED DUAL AUDIO ENGINE (WEB AUDIO API ASMR + ENGLISH SPEECH TTS)
     // =========================================================================
     let audioCtx = null;
     let soundEnabled = true;
@@ -431,25 +1096,24 @@
     let lastTtsPhrase = '';
 
     function unlockAudio() {
-      if (!audioCtx) {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (AudioContextClass) {
-          audioCtx = new AudioContextClass();
+      try {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
         }
-      }
-      if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume().catch(() => {});
-      }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+      } catch (e) {}
     }
-
     window.addEventListener('pointerdown', unlockAudio, { passive: true });
 
-    function speakEnglish(phrase, force = false) {
+    function speakText(phrase, force = false) {
       if (!soundEnabled) return;
       if (!('speechSynthesis' in window)) return;
       const now = performance.now();
-      if (!force && phrase === lastTtsPhrase && now - lastTtsTime < 1600) return;
-      if (!force && now - lastTtsTime < 550) return;
+      if (!force && phrase === lastTtsPhrase && now - lastTtsTime < 1500) return;
+      if (!force && now - lastTtsTime < 450) return;
 
       lastTtsTime = now;
       lastTtsPhrase = phrase;
@@ -463,7 +1127,7 @@
         utter.volume = 0.95;
         window.speechSynthesis.speak(utter);
       } catch (e) {
-        // Keep TTS isolated so Web Audio ASMR is never interrupted
+        // Completely isolated from Web Audio ASMR
       }
     }
 
@@ -474,9 +1138,9 @@
       if (soundEnabled) {
         unlockAudio();
         playAsmrPoke(0.8);
-        speakEnglish('Sound on!', true);
+        speakText('Sound on!', true);
       } else if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
+        try { window.speechSynthesis.cancel(); } catch (e) {}
       }
     });
 
@@ -497,7 +1161,7 @@
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = 'sine';
-        const base = 350 + Math.random() * 140;
+        const base = 360 + Math.random() * 140;
         osc.frequency.setValueAtTime(base, now);
         osc.frequency.exponentialRampToValueAtTime(base * 2.35, now + 0.11);
         gain.gain.setValueAtTime(0.001, now);
@@ -521,7 +1185,7 @@
         src.buffer = buf;
         const filter = audioCtx.createBiquadFilter();
         filter.type = 'bandpass';
-        filter.frequency.setValueAtTime(mode === 'puffer' ? 850 : 1650, now);
+        filter.frequency.setValueAtTime(mode === 'puffer' ? 860 : 1650, now);
         filter.Q.setValueAtTime(1.5, now);
         const gain = audioCtx.createGain();
         gain.gain.setValueAtTime(0.26 * intensity, now);
@@ -614,7 +1278,7 @@
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.type = 'triangle';
-      osc.frequency.setValueAtTime(320, now);
+      osc.frequency.setValueAtTime(325, now);
       osc.frequency.exponentialRampToValueAtTime(72, now + 0.06);
       gain.gain.setValueAtTime(0.44, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
@@ -633,11 +1297,11 @@
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(118, now);
+      osc.frequency.setValueAtTime(122, now);
       osc.frequency.exponentialRampToValueAtTime(44, now + 0.34);
       const lp = audioCtx.createBiquadFilter();
       lp.type = 'lowpass';
-      lp.frequency.setValueAtTime(340, now);
+      lp.frequency.setValueAtTime(350, now);
       gain.gain.setValueAtTime(0.32, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
       osc.connect(lp);
@@ -707,7 +1371,7 @@
     }
 
     // =========================================================================
-    // 2. 16 CUSTOM-ILLUSTRATED 2D VECTOR DECOR ITEMS (6 TOPPINGS + 10 CHARMS)
+    // 2. 16 CUSTOM-ILLUSTRATED 2D VECTOR DECORATIONS (6 TOPPINGS + 10 CHARMS)
     // =========================================================================
     const TOPPINGS_CATALOG = [
       { id: 'rainbowGlitter', name: 'Rainbow Glitter' },
@@ -994,7 +1658,7 @@
       c.restore();
     }
 
-    // Build Left Sidebar Vector Buttons
+    // Build Left Sidebar Compact 2-Column Vector Buttons
     (function populateDecorButtons() {
       const tGrid = document.getElementById('toppingsGrid');
       const samplePalettes = {
@@ -1008,11 +1672,10 @@
 
       TOPPINGS_CATALOG.forEach(item => {
         const btn = document.createElement('button');
-        btn.className = 'btn-squish p-1.5 rounded-2xl bg-slate-50 hover:bg-indigo-50 border border-slate-200 flex flex-col items-center gap-1';
+        btn.className = 'btn-squish decor-card';
         const c = document.createElement('canvas');
         c.width = 64;
         c.height = 64;
-        c.className = 'w-9 h-9 pointer-events-none';
         const cx = c.getContext('2d');
         cx.scale(1.6, 1.6);
         const cols = samplePalettes[item.id];
@@ -1020,7 +1683,6 @@
           drawVectorTopping(cx, item.id, px, py, r, cols[i % cols.length], rot);
         });
         const lbl = document.createElement('span');
-        lbl.className = 'text-[10px] font-bold text-slate-700 leading-tight text-center';
         lbl.textContent = item.name;
         btn.appendChild(c);
         btn.appendChild(lbl);
@@ -1031,16 +1693,14 @@
       const cGrid = document.getElementById('charmsGrid');
       CHARMS_CATALOG.forEach(item => {
         const btn = document.createElement('button');
-        btn.className = 'btn-squish p-1.5 rounded-2xl bg-slate-50 hover:bg-pink-50 border border-slate-200 flex flex-col items-center gap-1';
+        btn.className = 'btn-squish decor-card';
         const c = document.createElement('canvas');
         c.width = 64;
         c.height = 64;
-        c.className = 'w-9 h-9 pointer-events-none';
         const cx = c.getContext('2d');
         cx.scale(1.65, 1.65);
         drawVectorResinCharm(cx, item.id, 19.4, 19.4, 0.92, 0);
         const lbl = document.createElement('span');
-        lbl.className = 'text-[10px] font-bold text-slate-700 leading-tight text-center';
         lbl.textContent = item.name;
         btn.appendChild(c);
         btn.appendChild(lbl);
@@ -1075,7 +1735,7 @@
       viscosity: 55,
       elasticity: 50,
       fluffiness: 20,
-      slimeFill: 0.37,
+      slimeFill: 0.38,
       gloss: 0.88,
       addedColors: [],
       lastAnnouncedColor: 'Pure Glossy Base'
@@ -1089,10 +1749,10 @@
     // Unified Maga (Volcano Magma Cracks) State:
     // Tap 1: rigid dark volcanic crust, stone knock, hairline stress mark
     // Tap 2: jagged branching fissures erupting bright glowing orange-red-yellow molten magma along the cracks!
-    let magaPrimedSpots = [];     // [{ nx, ny, time }]
-    let magaStressMarks = [];     // [{ points: [{nx, ny}] }]
-    let magaGlowingFissures = []; // [{ points: [{nx, ny}], width, phase }]
-    let magaEmbers = [];          // [{ x, y, vx, vy, size, life }]
+    let magaPrimedSpots = [];
+    let magaStressMarks = [];
+    let magaGlowingFissures = [];
+    let magaEmbers = [];
 
     let interactionMode = 'mix';
     let stretchVector = { active: false, x: 0, y: 0, vx: 0, vy: 0 };
@@ -1135,7 +1795,7 @@
       heightCurr.fill(0);
       heightPrev.fill(0);
       playPourSound();
-      speakEnglish('Fresh crackly glaze!');
+      speakText('Fresh crackly glaze!');
       showToast('✨ Fresh Crackly Crust glazed!');
     }
 
@@ -1147,8 +1807,8 @@
       heightCurr.fill(0);
       heightPrev.fill(0);
       playStoneKnockSound();
-      speakEnglish('Volcanic crust hardened!');
-      showToast('🪨 Maga crust hardened! Tap once to mark, twice to crack & ooze magma!');
+      speakText('Volcanic crust hardened!');
+      showToast('🪨 Maga crust hardened! Tap 1 = knock, Tap 2 = magma fissures!');
     }
 
     function fractureCracklyAt(nx, ny, power = 1.0) {
@@ -1191,7 +1851,6 @@
       if (crackShards.length > 50) crackShards.splice(0, crackShards.length - 50);
     }
 
-    // Build jagged branching fissure lines radiating from (cx, cy)
     function spawnMagaCrackNetwork(cx, cy, branchCount = 5, maxSteps = 5, baseWidth = 5.5) {
       for (let b = 0; b < branchCount; b++) {
         let ang = (Math.PI * 2 * b) / branchCount + (Math.random() - 0.5) * 0.65;
@@ -1205,8 +1864,6 @@
           py += Math.sin(ang) * stepLen;
           if (Math.hypot(px, py) > 0.93) break;
           pts.push({ nx: px, ny: py });
-
-          // Infuse glowing molten orange-red magma along the crack path in the fluid buffer
           injectColorBlob(px, py, [255, 98, 20], 0.085);
         }
         if (pts.length > 1) {
@@ -1222,7 +1879,6 @@
       }
     }
 
-    // Unified Two-Tap Maga Handler
     function handleMagaPoke(nx, ny) {
       let matchedIndex = -1;
       let bestDist = 0.30;
@@ -1239,7 +1895,6 @@
         magaPrimedSpots.push({ nx, ny, time: performance.now() });
         if (magaPrimedSpots.length > 18) magaPrimedSpots.shift();
 
-        // Add subtle hairline stress mark
         for (let b = 0; b < 3; b++) {
           const ang = (Math.PI * 2 * b) / 3 + (Math.random() - 0.5) * 0.6;
           const midX = nx + Math.cos(ang) * 0.055;
@@ -1263,7 +1918,6 @@
         spawnMagaCrackNetwork(ex, ey, 6, 5, 5.8);
         pokeHeightField(ex, ey, -28, 0.16);
 
-        // Rising magma embers
         const slimeRad = bowlRadius * 0.92;
         for (let e = 0; e < 20; e++) {
           const ang = Math.random() * Math.PI * 2;
@@ -1279,19 +1933,15 @@
         }
 
         playMagmaCrackSizzleSound();
-        speakEnglish('Magma crack!');
+        speakText('Magma crack!');
         showToast('🌋 Tap 2: Glowing magma oozing from cracks! Drag to widen!');
       }
     }
 
     function setInteractionMode(mode) {
       interactionMode = mode;
-      document.getElementById('btnModeMix').className = mode === 'mix'
-        ? 'px-3 py-1 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow-sm transition'
-        : 'px-3 py-1 rounded-xl text-xs font-extrabold text-slate-600 hover:text-indigo-600 transition';
-      document.getElementById('btnModeStretch').className = mode === 'stretch'
-        ? 'px-3 py-1 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow-sm transition'
-        : 'px-3 py-1 rounded-xl text-xs font-extrabold text-slate-600 hover:text-indigo-600 transition';
+      document.getElementById('btnModeMix').classList.toggle('active', mode === 'mix');
+      document.getElementById('btnModeStretch').classList.toggle('active', mode === 'stretch');
       stretchVector.active = false;
       stretchVector.x = 0;
       stretchVector.y = 0;
@@ -1381,7 +2031,6 @@
       const pull = mode === 'viscous' ? 0.90 : 0.78;
       const brushRadSq = brushRad * brushRad;
 
-      // In Maga mode, dragging widens & extends glowing lava cracks along the stroke
       if (mode === 'maga' && magaGlowingFissures.length > 0) {
         magaGlowingFissures.forEach(f => {
           f.points.forEach(pt => {
@@ -1664,16 +2313,11 @@
       };
       document.getElementById('activeTextureBadge').textContent = labels[mode] || 'Viscous';
 
-      // Contextual Crust Reset Pills Below Bowl
       document.getElementById('btnReglazeCrust').classList.toggle('hidden', mode !== 'crackly');
       document.getElementById('btnRecrustMaga').classList.toggle('hidden', mode !== 'maga');
 
-      // Highlight active texture pill
       document.querySelectorAll('.tex-pill').forEach(btn => {
-        const isAct = btn.getAttribute('data-tex') === mode;
-        btn.classList.toggle('ring-2', isAct);
-        btn.classList.toggle('ring-slate-900', isAct);
-        btn.classList.toggle('scale-105', isAct);
+        btn.classList.toggle('active', btn.getAttribute('data-tex') === mode);
       });
 
       const rgb = getAverageBowlColor();
@@ -1684,7 +2328,7 @@
       if (announceColor && cName !== slimeState.lastAnnouncedColor && cName !== 'Pure Glossy Base') {
         slimeState.lastAnnouncedColor = cName;
         const phrase = formatFormulaAnnouncement(cName);
-        speakEnglish(phrase);
+        speakText(phrase);
         showToast('🎨 ' + phrase);
       }
     }
@@ -1704,14 +2348,14 @@
         slimeState.fluffiness = Math.max(0, slimeState.fluffiness - 5);
         slimeState.slimeFill = Math.min(0.46, slimeState.slimeFill + 0.02);
         spawnSideSplash('rgba(125, 211, 252, 0.9)');
-        speakEnglish('Clear Glue!');
+        speakText('Added Clear Glue');
         showToast('🧴 +12% Clear Glue');
       } else if (type === 'activator') {
         slimeState.elasticity = Math.min(100, slimeState.elasticity + 12);
         slimeState.viscosity = Math.min(100, slimeState.viscosity + 6);
         slimeState.fluffiness = Math.max(0, slimeState.fluffiness - 5);
         spawnSideSplash('rgba(192, 132, 252, 0.9)');
-        speakEnglish('Activator!');
+        speakText('Added Activator');
         showToast('⚗️ +12% Activator');
       } else if (type === 'foamClay') {
         slimeState.fluffiness = Math.min(100, slimeState.fluffiness + 12);
@@ -1719,7 +2363,7 @@
         slimeState.slimeFill = Math.min(0.48, slimeState.slimeFill + 0.025);
         injectColorBlob(nx, ny, [255, 250, 252], 0.15);
         spawnSideSplash('rgba(244, 114, 182, 0.9)');
-        speakEnglish('Foam Clay!');
+        speakText('Added Foam Clay');
         showToast('☁️ +12% Foam Clay');
       } else if (type === 'water') {
         slimeState.viscosity = Math.max(15, slimeState.viscosity - 12);
@@ -1727,26 +2371,25 @@
         slimeState.fluffiness = Math.max(0, slimeState.fluffiness - 8);
         slimeState.gloss = 1.0;
         spawnSideSplash('rgba(34, 211, 238, 0.9)');
-        speakEnglish('Water!');
+        speakText('Added Water');
         showToast('💧 +12% Water');
       } else if (type === 'glowSerum') {
         selectTextureMode('glowy', false);
-        speakEnglish('Glow Serum!');
+        speakText('Added Glow Serum');
         showToast('✨ Glow Serum activated!');
         return;
       } else if (type === 'cracklyGlaze') {
         selectTextureMode('crackly', false);
         reglazeCracklyCrust();
-        speakEnglish('Crackly Glaze!');
+        speakText('Added Crackly Glaze');
         return;
       } else if (type === 'magaCrust') {
         selectTextureMode('maga', false);
         recrustMagaVolcano();
-        speakEnglish('Maga Crust!');
+        speakText('Added Maga Crust');
         return;
       }
 
-      // Auto-select matching texture based on ratios
       if (slimeState.fluffiness >= 78 && slimeState.elasticity >= 60) {
         slimeState.textureMode = 'puffer';
         slimeState.slimeFill = Math.max(slimeState.slimeFill, 0.46);
@@ -1772,26 +2415,26 @@
         slimeState.viscosity = 22; slimeState.elasticity = 30; slimeState.fluffiness = 5; slimeState.slimeFill = 0.35; slimeState.gloss = 1.0;
         pokeHeightField(0, 0, -28, 0.16);
         playAsmrPoke(0.95);
-        if (announce) speakEnglish('Watery slime!');
+        if (announce) speakText('Watery slime!');
         showToast('💧 Watery: Fast liquid ripples!');
       } else if (mode === 'viscous') {
-        slimeState.viscosity = 58; slimeState.elasticity = 52; slimeState.fluffiness = 12; slimeState.slimeFill = 0.37; slimeState.gloss = 0.92;
+        slimeState.viscosity = 58; slimeState.elasticity = 52; slimeState.fluffiness = 12; slimeState.slimeFill = 0.38; slimeState.gloss = 0.92;
         pokeHeightField(0, 0, -30, 0.2);
         playAsmrPoke(0.95);
-        if (announce) speakEnglish('Viscous slime!');
+        if (announce) speakText('Viscous slime!');
         showToast('🍯 Viscous: Deep slow honey dimples!');
       } else if (mode === 'chewy') {
         slimeState.viscosity = 74; slimeState.elasticity = 84; slimeState.fluffiness = 12; slimeState.slimeFill = 0.38; slimeState.gloss = 0.8;
         pokeHeightField(0, 0, -26, 0.14);
         playAsmrPoke(0.95);
-        if (announce) speakEnglish('Chewy slime!');
+        if (announce) speakText('Chewy slime!');
         showToast('🫧 Chewy: High-tension snappy bounce!');
       } else if (mode === 'fluffy') {
         slimeState.viscosity = 64; slimeState.elasticity = 48; slimeState.fluffiness = 86; slimeState.slimeFill = 0.42; slimeState.gloss = 0.14;
         pokeHeightField(-0.2, 0, -26, 0.17);
         pokeHeightField(0.2, 0, -26, 0.17);
         playAsmrPoke(0.95);
-        if (announce) speakEnglish('Fluffy Foam slime!');
+        if (announce) speakText('Fluffy Foam slime!');
         showToast('☁️ Fluffy Foam: Holds memory-foam finger dents!');
       } else if (mode === 'glowy') {
         slimeState.viscosity = 52; slimeState.elasticity = 64; slimeState.fluffiness = 24; slimeState.slimeFill = 0.38; slimeState.gloss = 0.95;
@@ -1801,25 +2444,25 @@
         }
         pokeHeightField(0, 0, -26, 0.18);
         playAsmrPoke(0.95);
-        if (announce) speakEnglish('Glowy slime!');
+        if (announce) speakText('Glowy slime!');
         showToast('✨ Glowy: Neon bioluminescent aura!');
       } else if (mode === 'puffer') {
         slimeState.viscosity = 62; slimeState.elasticity = 72; slimeState.fluffiness = 94; slimeState.slimeFill = 0.47; slimeState.gloss = 0.25;
         pokeHeightField(0, 0, -30, 0.22);
         playAsmrPoke(0.95);
-        if (announce) speakEnglish('Puffer slime!');
+        if (announce) speakText('Puffer slime!');
         showToast('🎈 Puffer: Extra-thick pillowy volume!');
       } else if (mode === 'crackly') {
         slimeState.viscosity = 64; slimeState.elasticity = 54; slimeState.fluffiness = 70; slimeState.slimeFill = 0.40; slimeState.gloss = 0.98;
         crustIntegrity = 1.0; crackLines = []; crackShards = [];
         playPourSound();
-        if (announce) speakEnglish('Crackly slime!');
+        if (announce) speakText('Crackly slime!');
         showToast('🥐 Crackly: Tap the glossy shell to shatter it!');
       } else if (mode === 'maga') {
         slimeState.viscosity = 86; slimeState.elasticity = 84; slimeState.fluffiness = 20; slimeState.slimeFill = 0.41; slimeState.gloss = 0.3;
         magaPrimedSpots = []; magaStressMarks = []; magaGlowingFissures = []; magaEmbers = [];
         playStoneKnockSound();
-        if (announce) speakEnglish('Maga volcano slime!');
+        if (announce) speakText('Maga volcano slime!');
         showToast('🌋 Maga: Tap 1 = solid rock knock; Tap 2 = glowing magma cracks!');
       }
 
@@ -1870,7 +2513,7 @@
       if (!slimeState.addedColors.includes(name)) {
         slimeState.addedColors.push(name);
       }
-      speakEnglish(name + '!');
+      speakText(name + '!');
       showToast(`🎨 Dropped ${name}! Swirl to blend!`);
     }
 
@@ -1912,7 +2555,7 @@
       if (slimeState.textureMode !== 'maga') {
         pokeHeightField((Math.random() - 0.5) * 0.4, (Math.random() - 0.5) * 0.4, -12, 0.2);
       }
-      speakEnglish(label);
+      speakText(label);
       showToast(`✨ Added ${label}!`);
     }
 
@@ -1933,7 +2576,7 @@
       if (slimeState.textureMode !== 'maga') {
         pokeHeightField(nx, ny, -22, 0.16);
       }
-      speakEnglish(label);
+      speakText(label);
       showToast(`✨ Added ${label} charm!`);
     }
 
@@ -1941,7 +2584,7 @@
       playSwirlSound(1.2);
       turboFrames = 85;
       if (slimeState.textureMode === 'crackly') fractureCracklyAt(0, 0, 2.5);
-      speakEnglish('Turbo mixer!');
+      speakText('Turbo mixer!');
       showToast('🌪️ Turbo Mixer spinning!');
     }
 
@@ -1970,7 +2613,7 @@
           life: 60
         });
       }
-      speakEnglish('Mega drop!');
+      speakText('Mega drop!');
       showToast('🎉 Mega Drop! Charm shower!');
     }
 
@@ -1978,7 +2621,7 @@
       playAsmrPoke(1.0);
       giantBubble.active = true;
       giantBubble.radius = Math.min(bowlRadius * 0.9, (giantBubble.radius || bowlRadius * 0.35) + bowlRadius * 0.24);
-      speakEnglish('Giant bubble!');
+      speakText('Giant bubble!');
       showToast('🫧 Tap the giant bubble to POP it!');
     }
 
@@ -2006,14 +2649,14 @@
         viscosity: 55,
         elasticity: 50,
         fluffiness: 20,
-        slimeFill: 0.37,
+        slimeFill: 0.38,
         gloss: 0.88,
         addedColors: [],
         lastAnnouncedColor: 'Pure Glossy Base'
       };
       pokeHeightField(0, 0, -24, 0.3);
       updateUiAndMeters(false);
-      speakEnglish('Clean bowl ready!');
+      speakText('Clean bowl ready!');
       showToast('🧼 Clean bowl ready!');
     });
 
@@ -2048,16 +2691,17 @@
 
       bowlCenterX = mRect.width / 2;
       bowlCenterY = mRect.height / 2;
-      bowlRadius = Math.max(125, Math.min(mRect.width, mRect.height) * 0.47);
+      bowlRadius = Math.max(120, Math.min(mRect.width, mRect.height) * 0.47);
 
       const sRect = document.getElementById('sideBowlWrapper').getBoundingClientRect();
-      sideW = sRect.width;
-      sideH = sRect.height;
+      sideW = Math.max(120, sRect.width);
+      sideH = Math.max(76, sRect.height);
       sideCanvas.width = sideW * dpr;
       sideCanvas.height = sideH * dpr;
       sideCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     window.addEventListener('resize', resizeCanvases);
+    setTimeout(resizeCanvases, 20);
     resizeCanvases();
 
     const activeTouches = new Map();
@@ -2138,7 +2782,6 @@
           const now = performance.now();
 
           if (mode === 'maga' && magaGlowingFissures.length === 0) {
-            // Un-cracked volcanic stone crust remains solid until second poke erupts it
             prev.nx = curr.nx;
             prev.ny = curr.ny;
             return;
@@ -2233,7 +2876,7 @@
       simCtx.putImageData(simImgData, 0, 0);
     }
 
-    // Wide Shallow Glass Bowl Path for Side-View Cross-Section (~35-48% depth)
+    // Wide Shallow Glass Bowl Path for Side-View Cross-Section (~34%-48% depth)
     function traceShallowBowl(c, xL, xR, yTop, yBot) {
       const midX = (xL + xR) * 0.5;
       const baseHalf = (xR - xL) * 0.27;
@@ -2253,8 +2896,8 @@
 
       const padX = 10;
       const availW = sideW - padX * 2;
-      const bowlH = Math.min(sideH - 14, availW * 0.38);
-      const yBot = sideH - 7;
+      const bowlH = Math.min(sideH - 12, availW * 0.38);
+      const yBot = sideH - 6;
       const yTop = yBot - bowlH;
       const xL = padX;
       const xR = sideW - padX;
@@ -2337,7 +2980,6 @@
 
       // Top Crust / Meniscus Line (Maga Volcanic Crust + Upward Magma Fissures / Crackly / Glossy)
       if (mode === 'maga') {
-        // Dark volcanic stone crust across the surface
         sideCtx.beginPath();
         for (let i = 0; i <= cols; i++) {
           const px = xL + (i / cols) * spanW;
@@ -2348,7 +2990,6 @@
         sideCtx.strokeStyle = '#1e293b';
         sideCtx.stroke();
 
-        // Glowing orange-yellow magma fissures erupting upward through the dark crust
         magaGlowingFissures.forEach(f => {
           const midPt = f.points[0];
           const mx = xL + (midPt.nx * 0.5 + 0.5) * spanW;
@@ -2520,7 +3161,6 @@
         ctx.fillStyle = rockGrad;
         ctx.fillRect(bowlCenterX - slimeRad, bowlCenterY - slimeRad, slimeRad * 2, slimeRad * 2);
 
-        // Matte volcanic rock texture pores
         ctx.fillStyle = 'rgba(71, 85, 105, 0.24)';
         for (let k = 0; k < 48; k++) {
           const sx = bowlCenterX + Math.cos(k * 2.3) * slimeRad * ((k % 9) / 9);
@@ -2566,7 +3206,6 @@
           f.phase += 0.07;
           const pulse = 1 + Math.sin(f.phase) * 0.14;
 
-          // Layer 1: Outer Red-Orange Radiant Lava Halo
           ctx.beginPath();
           f.points.forEach((pt, i) => {
             const px = bowlCenterX + pt.nx * slimeRad;
@@ -2578,7 +3217,6 @@
           ctx.strokeStyle = 'rgba(239, 68, 68, 0.48)';
           ctx.stroke();
 
-          // Layer 2: Mid Molten Orange Magma Ooze
           ctx.beginPath();
           f.points.forEach((pt, i) => {
             const px = bowlCenterX + pt.nx * slimeRad;
@@ -2590,7 +3228,6 @@
           ctx.strokeStyle = '#f97316';
           ctx.stroke();
 
-          // Layer 3: Inner White-Yellow Incandescent Core
           ctx.beginPath();
           f.points.forEach((pt, i) => {
             const px = bowlCenterX + pt.nx * slimeRad;
@@ -2662,7 +3299,7 @@
         });
       }
 
-      // GLOWY Mode Neon Touch Aura & Glowing Micro-Bubbles
+      // GLOWY Mode Neon Touch Aura
       if (mode === 'glowy') {
         activeTouches.forEach(ptr => {
           const px = bowlCenterX + ptr.nx * slimeRad;
@@ -2754,12 +3391,10 @@
     // =========================================================================
     document.querySelectorAll('.left-tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('.left-tab-btn').forEach(b => {
-          b.className = 'left-tab-btn py-2 px-2 rounded-xl text-xs font-extrabold text-slate-500 hover:text-slate-700 transition';
-        });
-        btn.className = 'left-tab-btn py-2 px-2 rounded-xl text-xs font-extrabold bg-white text-indigo-600 shadow-sm transition';
+        document.querySelectorAll('.left-tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
         const target = btn.getAttribute('data-tab');
-        document.querySelectorAll('.left-tab-panel').forEach(p => p.classList.add('hidden'));
+        document.querySelectorAll('.left-panel').forEach(p => p.classList.add('hidden'));
         document.getElementById('tab-' + target).classList.remove('hidden');
       });
     });
@@ -2767,7 +3402,7 @@
     function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
-    const SHELF_KEY = 'super_slime_lab_v10_jars';
+    const SHELF_KEY = 'super_slime_lab_v11_jars';
 
     function loadJars() {
       try {
@@ -2870,7 +3505,7 @@
       saveJars(list);
       closeModal('saveModal');
       playBubblePopFanfare();
-      speakEnglish('Saved to shelf!');
+      speakText('Saved to shelf!');
       showToast(`🫙 Saved "${name}"!`);
     }
 
@@ -2886,25 +3521,25 @@
 
       if (list.length === 0) {
         grid.innerHTML = `
-          <div class="col-span-full text-center py-10">
-            <div class="text-4xl mb-2">🫙</div>
-            <p class="font-bold text-slate-700 text-sm">Your Slime Shelf is empty!</p>
-            <p class="text-xs text-slate-400 mt-1">Mix a slime in the bowl and tap <strong>Save to Jar</strong> to keep it forever.</p>
+          <div style="grid-column:1/-1;text-align:center;padding:32px 12px;">
+            <div style="font-size:36px;margin-bottom:6px;">🫙</div>
+            <p style="font-weight:800;color:#334155;font-size:13px;">Your Slime Shelf is empty!</p>
+            <p style="font-size:11px;color:#64748b;margin-top:4px;">Mix a slime in the bowl and tap <strong>Save to Jar</strong> to keep it forever.</p>
           </div>`;
         return;
       }
 
       list.forEach(jar => {
         const card = document.createElement('div');
-        card.className = 'relative bg-white rounded-2xl border border-indigo-100 p-3 flex flex-col items-center text-center shadow-sm hover:shadow-md transition cursor-pointer';
+        card.className = 'jar-card';
         card.innerHTML = `
-          <button onclick="askDeleteJar('${jar.id}', event)" class="absolute top-2 right-2 w-6 h-6 rounded-full bg-rose-100 text-rose-600 font-bold text-xs">✕</button>
-          <div class="w-14 h-2.5 rounded-t-md bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400"></div>
-          <img src="${jar.thumb}" alt="${jar.name}" class="w-20 h-20 rounded-2xl border-2 border-slate-200 object-cover shadow-inner" />
-          <div class="text-xs font-extrabold text-slate-800 mt-2 truncate w-full">${jar.name}</div>
-          <div class="text-[10px] font-bold text-indigo-600 uppercase">${jar.colorLabel} • ${jar.textureMode}</div>
-          <div class="text-[9px] text-slate-400">${jar.date || ''}</div>
-          <span class="mt-1.5 px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[10px] font-extrabold">Load &amp; Remix</span>
+          <button onclick="askDeleteJar('${jar.id}', event)" style="position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;border:none;background:#ffe4e6;color:#e11d48;font-weight:800;font-size:11px;cursor:pointer;">✕</button>
+          <div style="width:52px;height:8px;border-radius:4px 4px 0 0;background:linear-gradient(90deg,#6366f1,#a855f7,#ec4899);"></div>
+          <img src="${jar.thumb}" alt="${jar.name}" style="width:74px;height:74px;border-radius:14px;border:2px solid #e2e8f0;object-fit:cover;" />
+          <div style="font-size:11px;font-weight:800;color:#1e293b;margin-top:6px;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${jar.name}</div>
+          <div style="font-size:9.5px;font-weight:800;color:#4f46e5;text-transform:uppercase;">${jar.colorLabel} • ${jar.textureMode}</div>
+          <div style="font-size:9px;color:#94a3b8;">${jar.date || ''}</div>
+          <span style="margin-top:6px;padding:3px 9px;border-radius:999px;background:#eef2ff;color:#4338ca;font-size:9.5px;font-weight:800;">Load &amp; Remix</span>
         `;
         card.onclick = () => loadJar(jar.id);
         grid.appendChild(card);
@@ -2929,7 +3564,7 @@
       updateUiAndMeters(false);
       closeModal('shelfModal');
       playAsmrPoke(0.95);
-      speakEnglish('Loaded ' + jar.name);
+      speakText('Loaded ' + jar.name);
       showToast(`🫙 Loaded "${jar.name}"!`);
     }
 
