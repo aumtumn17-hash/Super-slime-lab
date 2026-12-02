@@ -7,31 +7,58 @@
   <style>
     :root {
       --bg-grad: linear-gradient(135deg, #eef2ff 0%, #fdf2f8 52%, #ecfeff 100%);
-      --panel-bg: rgba(255, 255, 255, 0.92);
+      --panel-bg: rgba(255, 255, 255, 0.94);
       --border-soft: rgba(199, 210, 254, 0.85);
       --text-main: #1e293b;
       --text-muted: #64748b;
       --indigo: #4f46e5;
-      --indigo-soft: #eef2ff;
     }
 
-    * {
+    /* Zero Blue Tap Highlight Flash & Clean Touch Ergonomics */
+    *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      user-select: none;
-      -webkit-user-select: none;
-      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent !important;
+      outline: none !important;
+      user-select: none !important;
+      -webkit-user-select: none !important;
+      -webkit-touch-callout: none !important;
+    }
+
+    *:focus, *:active,
+    button:focus, button:active,
+    div:focus, div:active,
+    canvas:focus, canvas:active,
+    input:focus {
+      outline: none !important;
+      -webkit-tap-highlight-color: transparent !important;
+    }
+
+    input[type="text"] {
+      user-select: text !important;
+      -webkit-user-select: text !important;
+    }
+
+    button {
+      touch-action: manipulation;
+      cursor: pointer;
+      border: none;
+      font-family: inherit;
+    }
+
+    canvas {
+      touch-action: none;
+      display: block;
     }
 
     html, body {
       width: 100%;
       height: 100dvh;
       overflow: hidden;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg-grad);
       color: var(--text-main);
-      touch-action: none;
     }
 
     body {
@@ -39,33 +66,30 @@
       flex-direction: column;
     }
 
-    /* Custom Scrollbar for Decor Grid & Shelf */
     ::-webkit-scrollbar {
       width: 5px;
       height: 5px;
     }
     ::-webkit-scrollbar-track {
-      background: rgba(0, 0, 0, 0.03);
+      background: rgba(15, 23, 42, 0.04);
       border-radius: 999px;
     }
     ::-webkit-scrollbar-thumb {
-      background: rgba(99, 102, 241, 0.28);
+      background: rgba(99, 102, 241, 0.3);
       border-radius: 999px;
     }
 
     .btn-squish {
-      cursor: pointer;
-      border: none;
-      transition: transform 0.1s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease, background-color 0.12s ease;
+      transition: transform 0.1s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease;
     }
     .btn-squish:active {
-      transform: scale(0.93);
+      transform: scale(0.94);
     }
 
-    /* TOP HEADER BAR (~44px compact height) */
+    /* TOP HEADER BAR */
     header.top-bar {
-      height: 44px;
-      min-height: 44px;
+      height: 48px;
+      min-height: 48px;
       background: var(--panel-bg);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border-soft);
@@ -75,26 +99,25 @@
       justify-content: space-between;
       gap: 8px;
       z-index: 20;
-      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
     }
 
     .brand-group {
       display: flex;
       align-items: center;
       gap: 8px;
-      min-width: 0;
+      flex-shrink: 0;
     }
 
     .brand-icon {
-      width: 30px;
-      height: 30px;
+      width: 32px;
+      height: 32px;
       border-radius: 10px;
       background: linear-gradient(135deg, #4f46e5, #a855f7, #ec4899);
       display: flex;
       align-items: center;
       justify-content: center;
       color: #fff;
-      flex-shrink: 0;
       box-shadow: 0 2px 6px rgba(99, 102, 241, 0.3);
     }
 
@@ -105,13 +128,13 @@
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       white-space: nowrap;
-      line-height: 1.1;
     }
 
     .center-controls {
       display: flex;
       align-items: center;
       gap: 8px;
+      min-width: 0;
     }
 
     .mode-switch {
@@ -120,12 +143,13 @@
       padding: 3px;
       border-radius: 12px;
       border: 1px solid #e2e8f0;
+      flex-shrink: 0;
     }
 
     .mode-btn {
-      padding: 4px 10px;
+      padding: 5px 11px;
       border-radius: 9px;
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 800;
       background: transparent;
       color: #475569;
@@ -133,29 +157,31 @@
     .mode-btn.active {
       background: #4f46e5;
       color: #fff;
-      box-shadow: 0 1px 3px rgba(79, 70, 229, 0.35);
+      box-shadow: 0 1px 4px rgba(79, 70, 229, 0.35);
     }
 
     .status-pill {
       display: flex;
       align-items: center;
       gap: 6px;
-      padding: 4px 10px;
+      padding: 5px 11px;
       border-radius: 999px;
       background: #eef2ff;
       border: 1px solid #c7d2fe;
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 800;
       color: #3730a3;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .status-dot {
-      width: 11px;
-      height: 11px;
+      width: 12px;
+      height: 12px;
       border-radius: 50%;
       border: 1.5px solid #fff;
-      box-shadow: 0 0 2px rgba(0,0,0,0.25);
+      box-shadow: 0 0 2px rgba(0, 0, 0, 0.25);
       flex-shrink: 0;
     }
 
@@ -163,16 +189,18 @@
       display: flex;
       align-items: center;
       gap: 6px;
+      flex-shrink: 0;
     }
 
     .hdr-btn {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 5px 10px;
+      padding: 6px 10px;
       border-radius: 10px;
       font-size: 11px;
       font-weight: 800;
+      white-space: nowrap;
     }
     .hdr-sound {
       background: #fef3c7;
@@ -183,25 +211,30 @@
       background: #4f46e5;
       color: #fff;
     }
+    .hdr-reset {
+      background: #fff1f2;
+      color: #be123c;
+      border: 1px solid #fecdd3;
+    }
     .shelf-badge {
-      padding: 1px 5px;
+      padding: 1px 6px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.28);
       font-size: 10px;
     }
 
     /* MAIN 3-COLUMN WORKSPACE */
     main.workspace {
-      height: calc(100dvh - 44px);
+      height: calc(100dvh - 48px);
       display: flex;
       overflow: hidden;
     }
 
-    /* LEFT SIDEBAR (~255px compact) */
+    /* 1. LEFT SIDEBAR (272px wide, larger tablet-friendly buttons) */
     aside.left-sidebar {
-      width: 255px;
-      min-width: 240px;
-      max-width: 265px;
+      width: 272px;
+      min-width: 260px;
+      max-width: 280px;
       background: var(--panel-bg);
       backdrop-filter: blur(10px);
       border-right: 1px solid var(--border-soft);
@@ -214,17 +247,17 @@
     .left-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 4px;
-      padding: 5px;
+      gap: 5px;
+      padding: 6px;
       background: #f1f5f9;
       border-bottom: 1px solid #e2e8f0;
       flex-shrink: 0;
     }
 
     .left-tab-btn {
-      padding: 6px 4px;
-      border-radius: 9px;
-      font-size: 11px;
+      padding: 8px 6px;
+      border-radius: 10px;
+      font-size: 12px;
       font-weight: 800;
       background: transparent;
       color: #64748b;
@@ -232,17 +265,18 @@
     .left-tab-btn.active {
       background: #fff;
       color: #4f46e5;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.08);
     }
 
     .left-panel {
       flex: 1;
       display: flex;
       flex-direction: column;
-      padding: 6px 7px;
+      padding: 8px;
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       min-height: 0;
-      gap: 6px;
+      gap: 8px;
     }
     .left-panel.hidden {
       display: none;
@@ -253,173 +287,171 @@
       align-items: center;
       justify-content: space-between;
       padding: 0 2px;
-      font-size: 9.5px;
+      font-size: 10px;
       font-weight: 800;
       color: #64748b;
       text-transform: uppercase;
       letter-spacing: 0.04em;
+      flex-shrink: 0;
     }
 
-    /* Compact 2-Column Ingredient Grid so all 7 fit without scrolling */
     .ing-grid-2col {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 5px;
+      gap: 6px;
     }
 
     .ing-card {
-      padding: 6px 6px;
-      border-radius: 12px;
+      min-height: 48px;
+      padding: 7px 8px;
+      border-radius: 14px;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
       text-align: left;
-      border: 1px solid transparent;
+      border: 1.5px solid transparent;
     }
     .ing-card.span-2 {
       grid-column: span 2;
     }
     .ing-ico {
-      width: 24px;
-      height: 24px;
-      border-radius: 8px;
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 13px;
+      font-size: 15px;
       flex-shrink: 0;
     }
     .ing-txt {
       min-width: 0;
     }
     .ing-name {
-      font-size: 10.5px;
+      font-size: 11.5px;
       font-weight: 800;
       color: #1e293b;
       line-height: 1.15;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
     .ing-sub {
-      font-size: 8.5px;
+      font-size: 9px;
       font-weight: 700;
-      line-height: 1.1;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      line-height: 1.15;
+      margin-top: 1px;
     }
 
     .c-sky { background: #f0f9ff; border-color: #bae6fd; }
-    .c-sky .ing-ico { background: rgba(56, 189, 248, 0.2); }
+    .c-sky .ing-ico { background: rgba(56, 189, 248, 0.22); }
     .c-sky .ing-sub { color: #0369a1; }
 
     .c-purple { background: #faf5ff; border-color: #e9d5ff; }
-    .c-purple .ing-ico { background: rgba(168, 85, 247, 0.2); }
+    .c-purple .ing-ico { background: rgba(168, 85, 247, 0.22); }
     .c-purple .ing-sub { color: #6b21a8; }
 
     .c-pink { background: #fdf2f8; border-color: #fbcfe8; }
-    .c-pink .ing-ico { background: rgba(244, 114, 182, 0.2); }
+    .c-pink .ing-ico { background: rgba(244, 114, 182, 0.22); }
     .c-pink .ing-sub { color: #9d174d; }
 
     .c-cyan { background: #ecfeff; border-color: #a5f3fc; }
-    .c-cyan .ing-ico { background: rgba(34, 211, 238, 0.2); }
+    .c-cyan .ing-ico { background: rgba(34, 211, 238, 0.22); }
     .c-cyan .ing-sub { color: #0e7490; }
 
     .c-emerald { background: #ecfdf5; border-color: #a7f3d0; }
-    .c-emerald .ing-ico { background: rgba(16, 185, 129, 0.2); }
+    .c-emerald .ing-ico { background: rgba(16, 185, 129, 0.22); }
     .c-emerald .ing-sub { color: #065f46; }
 
     .c-amber { background: #fffbeb; border-color: #fde68a; }
-    .c-amber .ing-ico { background: rgba(245, 158, 11, 0.2); }
+    .c-amber .ing-ico { background: rgba(245, 158, 11, 0.22); }
     .c-amber .ing-sub { color: #92400e; }
 
     .c-orange { background: #fff7ed; border-color: #fed7aa; }
-    .c-orange .ing-ico { background: rgba(249, 115, 22, 0.2); }
+    .c-orange .ing-ico { background: rgba(249, 115, 22, 0.22); }
     .c-orange .ing-sub { color: #9a3412; }
 
-    /* Primary Colors 5-Column Row */
     .colors-box {
-      padding-top: 5px;
+      padding-top: 7px;
       border-top: 1px solid #e2e8f0;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 6px;
     }
 
     .swirl-mini-btn {
-      padding: 2px 7px;
-      border-radius: 7px;
+      padding: 4px 9px;
+      border-radius: 8px;
       background: #e0e7ff;
       color: #4338ca;
-      font-size: 9.5px;
+      font-size: 10px;
       font-weight: 800;
     }
 
     .color-row-5 {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      gap: 4px;
+      gap: 5px;
     }
 
     .swatch-btn {
-      padding: 5px 2px;
-      border-radius: 10px;
+      min-height: 52px;
+      padding: 6px 2px;
+      border-radius: 12px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 3px;
-      border: 1px solid #e2e8f0;
+      justify-content: center;
+      gap: 4px;
+      border: 1.5px solid #e2e8f0;
       background: #f8fafc;
     }
     .swatch-dot {
-      width: 20px;
-      height: 20px;
+      width: 24px;
+      height: 24px;
       border-radius: 50%;
       border: 2px solid #fff;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
     }
     .swatch-lbl {
-      font-size: 8.5px;
+      font-size: 9.5px;
       font-weight: 800;
       color: #334155;
     }
 
-    /* Decor & Charms Compact 2-Column Scrollable Grid */
     .decor-grid-2col {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 5px;
+      gap: 7px;
     }
 
     .decor-card {
-      padding: 5px 4px;
-      border-radius: 12px;
+      min-height: 68px;
+      padding: 7px 5px;
+      border-radius: 14px;
       background: #f8fafc;
-      border: 1px solid #e2e8f0;
+      border: 1.5px solid #e2e8f0;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 2px;
+      justify-content: center;
+      gap: 3px;
     }
     .decor-card:hover {
       background: #eef2ff;
       border-color: #c7d2fe;
     }
     .decor-card canvas {
-      width: 34px;
-      height: 34px;
+      width: 40px;
+      height: 40px;
       pointer-events: none;
     }
     .decor-card span {
-      font-size: 9.5px;
+      font-size: 10.5px;
       font-weight: 800;
       color: #334155;
       text-align: center;
-      line-height: 1.1;
+      line-height: 1.15;
     }
 
-    /* CENTER STAGE */
+    /* 2. CENTER STAGE (Maximized Mixing Bowl + Unclipped Full-Stage Stretch) */
     section.center-stage {
       flex: 1;
       display: flex;
@@ -441,9 +473,9 @@
     }
 
     .tex-pill {
-      padding: 4px 9px;
+      padding: 5px 10px;
       border-radius: 999px;
-      font-size: 10.5px;
+      font-size: 11px;
       font-weight: 800;
       border: 1.5px solid transparent;
     }
@@ -465,7 +497,6 @@
     #mainCanvas {
       width: 100%;
       height: 100%;
-      display: block;
       cursor: pointer;
     }
 
@@ -477,39 +508,32 @@
       transform: translateX(-50%);
       padding: 5px 14px;
       border-radius: 999px;
-      background: rgba(15, 23, 42, 0.86);
+      background: rgba(15, 23, 42, 0.88);
       color: #fff;
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 700;
       opacity: 0;
       transition: opacity 0.25s ease;
       white-space: nowrap;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
       z-index: 15;
     }
 
-    /* Bottom-Left Contextual Crust Reset & Bottom-Right Reset Bowl */
     .bowl-corner-bl {
       position: absolute;
-      bottom: 8px;
-      left: 10px;
+      bottom: 10px;
+      left: 12px;
       z-index: 12;
       display: flex;
       gap: 6px;
     }
-    .bowl-corner-br {
-      position: absolute;
-      bottom: 8px;
-      right: 10px;
-      z-index: 12;
-    }
 
     .corner-pill {
-      padding: 6px 11px;
+      padding: 7px 13px;
       border-radius: 999px;
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 800;
-      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.15);
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.18);
     }
     .corner-pill.hidden {
       display: none;
@@ -517,24 +541,19 @@
     .pill-reglaze {
       background: #fbbf24;
       color: #451a03;
-      border: 1px solid #f59e0b;
+      border: 1.5px solid #f59e0b;
     }
     .pill-recrust {
       background: #f97316;
       color: #fff;
-      border: 1px solid #ea580c;
-    }
-    .pill-reset {
-      background: rgba(255, 255, 255, 0.92);
-      color: #be123c;
-      border: 1px solid #fecdd3;
+      border: 1.5px solid #ea580c;
     }
 
-    /* RIGHT SIDEBAR (~245px compact so bottom cross-section bowl is 100% visible) */
+    /* 3. RIGHT SIDEBAR (260px wide, 100% Visible) */
     aside.right-sidebar {
-      width: 245px;
-      min-width: 230px;
-      max-width: 255px;
+      width: 260px;
+      min-width: 250px;
+      max-width: 270px;
       background: var(--panel-bg);
       backdrop-filter: blur(10px);
       border-left: 1px solid var(--border-soft);
@@ -563,7 +582,7 @@
       flex-direction: column;
       align-items: center;
       gap: 1px;
-      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.1);
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.12);
     }
     .act-btn .act-ico {
       font-size: 13px;
@@ -575,15 +594,14 @@
     .bg-bubble{ background: linear-gradient(135deg, #8b5cf6, #6366f1); }
     .bg-save  { background: linear-gradient(135deg, #10b981, #0d9488); }
 
-    /* Compact Science Meters */
     .meters-card {
-      background: rgba(248, 250, 252, 0.95);
+      background: rgba(248, 250, 252, 0.96);
       border: 1px solid #e2e8f0;
       border-radius: 12px;
-      padding: 6px 8px;
+      padding: 5px 8px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 3.5px;
       flex-shrink: 0;
     }
 
@@ -593,7 +611,7 @@
       justify-content: space-between;
     }
     .meters-title {
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 800;
       color: #1e1b4b;
       text-transform: uppercase;
@@ -611,17 +629,17 @@
     .meter-row {
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 1.5px;
     }
     .meter-lbls {
       display: flex;
       justify-content: space-between;
-      font-size: 9.5px;
+      font-size: 9px;
       font-weight: 800;
     }
     .meter-track {
       width: 100%;
-      height: 6px;
+      height: 5.5px;
       background: #e2e8f0;
       border-radius: 999px;
       overflow: hidden;
@@ -632,17 +650,17 @@
       transition: width 0.25s ease;
     }
 
-    /* Side-View Cross-Section Panel (flex: 1, min-height: 115px so shallow bowl is 100% visible) */
     .side-view-card {
       flex: 1;
-      min-height: 115px;
+      min-height: 100px;
+      max-height: 145px;
       background: linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%);
       border: 1px solid #c7d2fe;
       border-radius: 12px;
-      padding: 6px 7px;
+      padding: 5px 7px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 3px;
       overflow: hidden;
     }
 
@@ -653,7 +671,7 @@
       flex-shrink: 0;
     }
     .side-title {
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 800;
       color: #334155;
     }
@@ -666,8 +684,8 @@
     .side-canvas-box {
       flex: 1;
       width: 100%;
-      min-height: 82px;
-      background: rgba(255, 255, 255, 0.92);
+      min-height: 76px;
+      background: rgba(255, 255, 255, 0.94);
       border: 1px solid #e2e8f0;
       border-radius: 9px;
       position: relative;
@@ -677,7 +695,116 @@
     #sideCanvas {
       width: 100%;
       height: 100%;
+    }
+
+    /* Inline Saved Jars Shelf on Right Sidebar */
+    .inline-shelf-card {
+      flex: 0 0 auto;
+      height: 108px;
+      background: #fff;
+      border: 1px solid #e0e7ff;
+      border-radius: 12px;
+      padding: 5px 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      overflow: hidden;
+    }
+
+    .inline-shelf-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .inline-shelf-title {
+      font-size: 9.5px;
+      font-weight: 800;
+      color: #1e1b4b;
+      text-transform: uppercase;
+    }
+    .inline-shelf-more {
+      font-size: 9px;
+      font-weight: 800;
+      color: #4f46e5;
+      background: #eef2ff;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .inline-jars-row {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding-bottom: 2px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .mini-jar-btn {
+      flex: 0 0 68px;
+      height: 74px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      padding: 4px 3px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+    }
+    .mini-jar-btn:hover {
+      background: #eef2ff;
+      border-color: #a5b4fc;
+    }
+
+    .mini-jar-lid {
+      width: 30px;
+      height: 5px;
+      border-radius: 3px 3px 0 0;
+      background: linear-gradient(90deg, #6366f1, #a855f7, #ec4899);
+    }
+    .mini-jar-body {
+      width: 36px;
+      height: 32px;
+      border-radius: 6px 6px 9px 9px;
+      border: 1.5px solid #cbd5e1;
+      overflow: hidden;
+      background: #fff;
+      position: relative;
+    }
+    .mini-jar-body img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
       display: block;
+    }
+    .mini-jar-name {
+      width: 100%;
+      font-size: 8.5px;
+      font-weight: 800;
+      color: #1e293b;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mini-jar-tex {
+      font-size: 7.5px;
+      font-weight: 800;
+      color: #4f46e5;
+      text-transform: uppercase;
+    }
+
+    .inline-empty {
+      width: 100%;
+      text-align: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: #94a3b8;
+      padding: 0 8px;
     }
 
     /* MODALS */
@@ -706,7 +833,7 @@
 
     .save-modal-box {
       width: 100%;
-      max-width: 350px;
+      max-width: 360px;
       padding: 18px;
       display: flex;
       flex-direction: column;
@@ -715,7 +842,7 @@
 
     .shelf-modal-box {
       width: 100%;
-      max-width: 680px;
+      max-width: 700px;
       max-height: 85dvh;
       display: flex;
       flex-direction: column;
@@ -744,18 +871,15 @@
       cursor: pointer;
       box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
     }
-    .jar-card:hover {
-      box-shadow: 0 6px 14px rgba(79, 70, 229, 0.12);
-    }
   </style>
 </head>
 <body>
 
-  <!-- TOP HEADER BAR (~44px) -->
+  <!-- TOP HEADER BAR -->
   <header class="top-bar">
     <div class="brand-group">
       <div class="brand-icon">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
           <path d="M9 3h6" />
           <path d="M10 3v4.5L4.5 17A2.5 2.5 0 0 0 6.7 20.5h10.6A2.5 2.5 0 0 0 19.5 17L14 7.5V3" />
           <path d="M7.5 14h9" />
@@ -783,8 +907,12 @@
       </button>
 
       <button id="btnOpenShelf" class="btn-squish hdr-btn hdr-shelf">
-        <span>🫙 My Slime Shelf</span>
+        <span>🫙 All Jars</span>
         <span id="shelfCountBadge" class="shelf-badge">0</span>
+      </button>
+
+      <button id="btnClearBowl" class="btn-squish hdr-btn hdr-reset">
+        <span>🧼 Reset Bowl</span>
       </button>
     </div>
   </header>
@@ -792,14 +920,14 @@
   <!-- MAIN 3-COLUMN WORKSPACE -->
   <main class="workspace">
 
-    <!-- 1. LEFT SIDEBAR (~255px) -->
+    <!-- 1. LEFT SIDEBAR -->
     <aside class="left-sidebar">
       <div class="left-tabs">
         <button data-tab="ingredients" class="left-tab-btn active">🧪 Ingredients</button>
         <button data-tab="decor" class="left-tab-btn">✨ Decor &amp; Charms</button>
       </div>
 
-      <!-- TAB 1: INGREDIENTS (Compact 2-Column Grid + 5 Primary Colors) -->
+      <!-- TAB 1: INGREDIENTS -->
       <div id="tab-ingredients" class="left-panel">
         <div class="section-hdr">
           <span>Base &amp; Texture</span>
@@ -843,7 +971,7 @@
             <div class="ing-ico">✨</div>
             <div class="ing-txt">
               <div class="ing-name">Glow Serum</div>
-              <div class="ing-sub">+Neon Glow Aura</div>
+              <div class="ing-sub">Activates Glowy</div>
             </div>
           </button>
 
@@ -851,7 +979,7 @@
             <div class="ing-ico">🥐</div>
             <div class="ing-txt">
               <div class="ing-name">Crackly Glaze</div>
-              <div class="ing-sub">+Breakable Shell</div>
+              <div class="ing-sub">Activates Crackly</div>
             </div>
           </button>
 
@@ -859,7 +987,7 @@
             <div class="ing-ico">🌋</div>
             <div class="ing-txt">
               <div class="ing-name">Maga Crust</div>
-              <div class="ing-sub">+Volcanic Magma Cracks (2-Tap Erupt)</div>
+              <div class="ing-sub">Activates Maga (2-Tap Volcanic Fissures)</div>
             </div>
           </button>
         </div>
@@ -899,7 +1027,7 @@
         </div>
       </div>
 
-      <!-- TAB 2: DECOR & CHARMS (Compact 2-Column Scrollable Grid for all 16 Vector Items) -->
+      <!-- TAB 2: DECOR & CHARMS (16 Custom Vector Items) -->
       <div id="tab-decor" class="left-panel hidden">
         <div class="section-hdr"><span>Scatter Toppings (6)</span></div>
         <div id="toppingsGrid" class="decor-grid-2col"></div>
@@ -909,7 +1037,7 @@
       </div>
     </aside>
 
-    <!-- 2. CENTER STAGE: 8 TEXTURE PILLS + MAXIMIZED MIXING BOWL -->
+    <!-- 2. CENTER STAGE -->
     <section class="center-stage">
       <div class="texture-bar">
         <button data-tex="watery" class="tex-pill btn-squish" style="background:#cffafe;color:#155e75;border-color:#67e8f9;">💧 Watery</button>
@@ -927,7 +1055,6 @@
 
         <div id="toastPill" class="toast-pill">Ready to mix!</div>
 
-        <!-- Bottom-Left Contextual Crust Reset Pill -->
         <div class="bowl-corner-bl">
           <button id="btnReglazeCrust" onclick="reglazeCracklyCrust()" class="hidden btn-squish corner-pill pill-reglaze">
             ✨ Re-glaze Crust
@@ -936,19 +1063,11 @@
             🪨 Re-crust Maga
           </button>
         </div>
-
-        <!-- Bottom-Right Reset Bowl Pill -->
-        <div class="bowl-corner-br">
-          <button id="btnClearBowl" class="btn-squish corner-pill pill-reset">
-            🧼 Reset Bowl
-          </button>
-        </div>
       </div>
     </section>
 
-    <!-- 3. RIGHT SIDEBAR (~245px, Side-View Cross-Section 100% Visible) -->
+    <!-- 3. RIGHT SIDEBAR -->
     <aside class="right-sidebar">
-      <div class="section-hdr"><span>Lab Actions</span></div>
       <div class="actions-grid-2x2">
         <button onclick="triggerTurboMixer()" class="btn-squish act-btn bg-turbo">
           <span class="act-ico">🌪️</span>
@@ -1008,7 +1127,7 @@
         </div>
       </div>
 
-      <!-- Synchronized Wide, Shallow Side-View Cross-Section -->
+      <!-- Wide Shallow Side-View Cross-Section -->
       <div class="side-view-card">
         <div class="side-hdr">
           <span class="side-title">📐 Side-View Cross-Section</span>
@@ -1017,6 +1136,15 @@
         <div id="sideBowlWrapper" class="side-canvas-box">
           <canvas id="sideCanvas"></canvas>
         </div>
+      </div>
+
+      <!-- Inline Saved Jars Shelf -->
+      <div class="inline-shelf-card">
+        <div class="inline-shelf-hdr">
+          <span class="inline-shelf-title">🫙 Saved Jars</span>
+          <button onclick="openFullShelfModal()" class="btn-squish inline-shelf-more">All / Export ▸</button>
+        </div>
+        <div id="inlineJarsRow" class="inline-jars-row"></div>
       </div>
     </aside>
 
@@ -1027,7 +1155,7 @@
     <div class="modal-box save-modal-box">
       <div style="display:flex;align-items:center;justify-content:space-between;">
         <h3 style="font-size:16px;font-weight:800;color:#1e1b4b;">🫙 Save Slime to Jar</h3>
-        <button onclick="closeModal('saveModal')" style="width:28px;height:28px;border-radius:50%;border:none;background:#f1f5f9;font-weight:800;cursor:pointer;">✕</button>
+        <button onclick="closeModal('saveModal')" style="width:28px;height:28px;border-radius:50%;background:#f1f5f9;font-weight:800;">✕</button>
       </div>
 
       <div style="display:flex;align-items:center;gap:10px;background:#eef2ff;padding:10px;border-radius:14px;">
@@ -1041,31 +1169,31 @@
       <div>
         <label style="display:block;font-size:11px;font-weight:800;color:#475569;margin-bottom:4px;">Slime Name:</label>
         <div style="display:flex;gap:6px;">
-          <input id="slimeNameInput" type="text" maxlength="28" placeholder="e.g. Maga Lava Fissure" style="flex:1;padding:7px 10px;border-radius:10px;border:1px solid #cbd5e1;font-size:13px;font-weight:700;outline:none;" />
-          <button onclick="fillRandomSlimeName()" class="btn-squish" style="padding:7px 10px;border-radius:10px;background:#fef3c7;color:#92400e;font-weight:800;font-size:12px;" title="Random Name">🎲</button>
+          <input id="slimeNameInput" type="text" maxlength="28" placeholder="e.g. Maga Lava Fissure" style="flex:1;padding:8px 10px;border-radius:10px;border:1.5px solid #cbd5e1;font-size:13px;font-weight:700;" />
+          <button onclick="fillRandomSlimeName()" class="btn-squish" style="padding:8px 11px;border-radius:10px;background:#fef3c7;color:#92400e;font-weight:800;font-size:13px;" title="Random Name">🎲</button>
         </div>
       </div>
 
       <div style="display:flex;justify-content:flex-end;gap:8px;">
-        <button onclick="closeModal('saveModal')" style="padding:7px 14px;border-radius:10px;border:none;background:#f1f5f9;color:#475569;font-weight:800;font-size:12px;cursor:pointer;">Cancel</button>
-        <button onclick="confirmSaveSlime()" class="btn-squish" style="padding:7px 16px;border-radius:10px;background:#10b981;color:#fff;font-weight:800;font-size:12px;">Save Jar ✨</button>
+        <button onclick="closeModal('saveModal')" style="padding:8px 14px;border-radius:10px;background:#f1f5f9;color:#475569;font-weight:800;font-size:12px;">Cancel</button>
+        <button onclick="confirmSaveSlime()" class="btn-squish" style="padding:8px 16px;border-radius:10px;background:#10b981;color:#fff;font-weight:800;font-size:12px;">Save Jar ✨</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL 2: MY SLIME SHELF -->
+  <!-- MODAL 2: FULL SLIME SHELF -->
   <div id="shelfModal" class="modal-backdrop hidden">
     <div class="modal-box shelf-modal-box">
       <div style="padding:14px 16px;border-bottom:1px solid #e2e8f0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;background:linear-gradient(90deg,#eef2ff,#fdf2f8);">
         <div>
           <h3 style="font-size:17px;font-weight:800;color:#1e1b4b;">🫙 My Slime Shelf</h3>
-          <p style="font-size:11px;color:#64748b;font-weight:600;">Saved permanently on your device. Tap any jar to load &amp; remix!</p>
+          <p style="font-size:11px;color:#64748b;font-weight:600;">Tap any jar to load &amp; remix! Export or import JSON backups anytime.</p>
         </div>
         <div style="display:flex;align-items:center;gap:6px;">
           <button onclick="exportJarsJson()" class="btn-squish" style="padding:6px 10px;border-radius:10px;background:#fff;border:1px solid #c7d2fe;color:#4338ca;font-size:11px;font-weight:800;">📤 Export JSON</button>
           <button onclick="triggerImportJson()" class="btn-squish" style="padding:6px 10px;border-radius:10px;background:#fff;border:1px solid #c7d2fe;color:#4338ca;font-size:11px;font-weight:800;">📥 Import JSON</button>
           <input id="importJsonInput" type="file" accept=".json" style="display:none;" onchange="handleImportJson(event)" />
-          <button onclick="closeModal('shelfModal')" style="width:28px;height:28px;border-radius:50%;border:none;background:#fff;font-weight:800;cursor:pointer;">✕</button>
+          <button onclick="closeModal('shelfModal')" style="width:28px;height:28px;border-radius:50%;background:#fff;font-weight:800;">✕</button>
         </div>
       </div>
 
@@ -1080,8 +1208,8 @@
       <h4 style="font-size:15px;font-weight:800;color:#1e293b;">Delete this Slime Jar?</h4>
       <p style="font-size:11px;color:#64748b;">This slime will be removed from your shelf.</p>
       <div style="display:flex;justify-content:center;gap:8px;margin-top:4px;">
-        <button onclick="closeModal('confirmDeleteModal')" style="padding:7px 14px;border-radius:10px;border:none;background:#f1f5f9;color:#475569;font-weight:800;font-size:12px;cursor:pointer;">Keep It</button>
-        <button id="btnConfirmDeleteYes" class="btn-squish" style="padding:7px 14px;border-radius:10px;background:#f43f5e;color:#fff;font-weight:800;font-size:12px;">Delete</button>
+        <button onclick="closeModal('confirmDeleteModal')" style="padding:8px 14px;border-radius:10px;background:#f1f5f9;color:#475569;font-weight:800;font-size:12px;">Keep It</button>
+        <button id="btnConfirmDeleteYes" class="btn-squish" style="padding:8px 14px;border-radius:10px;background:#f43f5e;color:#fff;font-weight:800;font-size:12px;">Delete</button>
       </div>
     </div>
   </div>
@@ -1112,8 +1240,8 @@
       if (!soundEnabled) return;
       if (!('speechSynthesis' in window)) return;
       const now = performance.now();
-      if (!force && phrase === lastTtsPhrase && now - lastTtsTime < 1500) return;
-      if (!force && now - lastTtsTime < 450) return;
+      if (!force && phrase === lastTtsPhrase && now - lastTtsTime < 1400) return;
+      if (!force && now - lastTtsTime < 420) return;
 
       lastTtsTime = now;
       lastTtsPhrase = phrase;
@@ -1127,7 +1255,7 @@
         utter.volume = 0.95;
         window.speechSynthesis.speak(utter);
       } catch (e) {
-        // Completely isolated from Web Audio ASMR
+        // Safely isolated so SpeechSynthesis errors never affect Web Audio SFX
       }
     }
 
@@ -1235,6 +1363,43 @@
       osc.stop(now + 0.19);
     }
 
+    function playStretchPullSound(ratio = 0.5) {
+      if (!soundEnabled) return;
+      unlockAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      const f0 = 150 + ratio * 180;
+      osc.frequency.setValueAtTime(f0, now);
+      osc.frequency.exponentialRampToValueAtTime(f0 * 1.25, now + 0.1);
+      gain.gain.setValueAtTime(0.09, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.12);
+    }
+
+    function playStretchSnapSound() {
+      if (!soundEnabled) return;
+      unlockAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.exponentialRampToValueAtTime(110, now + 0.12);
+      gain.gain.setValueAtTime(0.32, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.14);
+    }
+
     function playAsmrCrack(intensity = 1.0) {
       if (!soundEnabled) return;
       unlockAudio();
@@ -1244,16 +1409,14 @@
       const len = Math.floor(audioCtx.sampleRate * dur);
       const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
       const data = buf.getChannelData(0);
-      const snaps = [0.005, 0.036, 0.078, 0.122, 0.168];
       for (let i = 0; i < len; i++) {
-        const t = i / audioCtx.sampleRate;
-        let v = (Math.random() * 2 - 1) * 0.14 * Math.exp(-t * 15);
-        for (let s = 0; s < snaps.length; s++) {
-          const dt = t - snaps[s];
-          if (dt >= 0 && dt < 0.02) {
-            v += (Math.random() * 2 - 1) * Math.exp(-dt * 210) * (1.1 - s * 0.12);
-          }
+        let v = 0;
+        if (Math.random() < 0.085) {
+          v = (Math.random() > 0.5 ? 1 : -1) * (0.65 + Math.random() * 0.35);
+        } else {
+          v = (Math.random() * 2 - 1) * 0.14;
         }
+        v *= Math.exp(-i / (audioCtx.sampleRate * 0.09));
         data[i] = Math.max(-1, Math.min(1, v));
       }
       const src = audioCtx.createBufferSource();
@@ -1460,7 +1623,6 @@
         c.fillStyle = 'rgba(255,255,255,0.85)';
         c.fill();
       } else {
-        // Rainbow Glitter Diamond
         c.beginPath();
         c.moveTo(0, -r * 1.3);
         c.lineTo(r * 1.05, 0);
@@ -1658,7 +1820,6 @@
       c.restore();
     }
 
-    // Build Left Sidebar Compact 2-Column Vector Buttons
     (function populateDecorButtons() {
       const tGrid = document.getElementById('toppingsGrid');
       const samplePalettes = {
@@ -1674,12 +1835,12 @@
         const btn = document.createElement('button');
         btn.className = 'btn-squish decor-card';
         const c = document.createElement('canvas');
-        c.width = 64;
-        c.height = 64;
+        c.width = 72;
+        c.height = 72;
         const cx = c.getContext('2d');
-        cx.scale(1.6, 1.6);
+        cx.scale(1.8, 1.8);
         const cols = samplePalettes[item.id];
-        [[11, 11, 3.5, 0.2], [28, 12, 3.2, -0.3], [13, 27, 3.3, 0.4], [27, 27, 3.6, -0.2]].forEach(([px, py, r, rot], i) => {
+        [[11, 11, 3.6, 0.2], [28, 12, 3.3, -0.3], [13, 27, 3.4, 0.4], [27, 27, 3.7, -0.2]].forEach(([px, py, r, rot], i) => {
           drawVectorTopping(cx, item.id, px, py, r, cols[i % cols.length], rot);
         });
         const lbl = document.createElement('span');
@@ -1695,11 +1856,11 @@
         const btn = document.createElement('button');
         btn.className = 'btn-squish decor-card';
         const c = document.createElement('canvas');
-        c.width = 64;
-        c.height = 64;
+        c.width = 72;
+        c.height = 72;
         const cx = c.getContext('2d');
-        cx.scale(1.65, 1.65);
-        drawVectorResinCharm(cx, item.id, 19.4, 19.4, 0.92, 0);
+        cx.scale(1.85, 1.85);
+        drawVectorResinCharm(cx, item.id, 19.4, 19.4, 0.94, 0);
         const lbl = document.createElement('span');
         lbl.textContent = item.name;
         btn.appendChild(c);
@@ -1710,7 +1871,7 @@
     })();
 
     // =========================================================================
-    // 3. PHYSICS, COLOR ADVECTION & 8 TEXTURE RHEOLOGY ENGINES
+    // 3. PHYSICS, COLOR ADVECTION, SUPER STRETCH & 8 TEXTURE RHEOLOGY ENGINES
     // =========================================================================
     const H_RES = 72;
     let heightCurr = new Float32Array(H_RES * H_RES);
@@ -1730,6 +1891,9 @@
     const simCtx = simCanvas.getContext('2d');
     const simImgData = simCtx.createImageData(C_RES, C_RES);
 
+    // Dedicated Glowy Neon Bioluminescent Color (independent of mixed bowl pigment)
+    const GLOWY_SIGNATURE_RGB = [36, 255, 186];
+
     let slimeState = {
       textureMode: 'viscous',
       viscosity: 55,
@@ -1746,16 +1910,17 @@
     let crackLines = [];
     let crackShards = [];
 
-    // Unified Maga (Volcano Magma Cracks) State:
-    // Tap 1: rigid dark volcanic crust, stone knock, hairline stress mark
-    // Tap 2: jagged branching fissures erupting bright glowing orange-red-yellow molten magma along the cracks!
+    // Unified Maga (Volcano Magma Cracks) State
     let magaPrimedSpots = [];
     let magaStressMarks = [];
     let magaGlowingFissures = [];
     let magaEmbers = [];
 
+    // Unclipped Full-Stage Super Stretch State (Supports 1-finger ribbon & 2-finger catenary web sheet)
     let interactionMode = 'mix';
-    let stretchVector = { active: false, x: 0, y: 0, vx: 0, vy: 0 };
+    let stretchStrands = new Map();
+    let twoFingerWeb = { active: false, p1: null, p2: null, tension: 0, snapFlash: 0 };
+    let stretchDrips = [];
 
     let glitters = [];
     let charms = [];
@@ -1891,7 +2056,7 @@
       }
 
       if (matchedIndex === -1) {
-        // FIRST POKE: Completely rigid dark volcanic stone crust (zero height movement)
+        // 1ST POKE: Completely rigid dark volcanic stone crust (zero movement)
         magaPrimedSpots.push({ nx, ny, time: performance.now() });
         if (magaPrimedSpots.length > 18) magaPrimedSpots.shift();
 
@@ -1908,9 +2073,9 @@
         if (magaStressMarks.length > 45) magaStressMarks.splice(0, 3);
 
         playStoneKnockSound();
-        showToast('🪨 Tap 1: Solid rock crust! Tap the crack again to ooze magma!');
+        showToast('🪨 Tap 1: Solid rock crust! Tap again to crack magma!');
       } else {
-        // SECOND POKE: Fractures into jagged fissures with glowing orange-red-yellow magma oozing out!
+        // 2ND POKE: Fractures into jagged fissures with glowing orange-red-yellow magma oozing out!
         const spot = magaPrimedSpots.splice(matchedIndex, 1)[0];
         const ex = (spot.nx + nx) * 0.5;
         const ey = (spot.ny + ny) * 0.5;
@@ -1919,7 +2084,7 @@
         pokeHeightField(ex, ey, -28, 0.16);
 
         const slimeRad = bowlRadius * 0.92;
-        for (let e = 0; e < 20; e++) {
+        for (let e = 0; e < 22; e++) {
           const ang = Math.random() * Math.PI * 2;
           const spd = 1.4 + Math.random() * 4.2;
           magaEmbers.push({
@@ -1942,9 +2107,14 @@
       interactionMode = mode;
       document.getElementById('btnModeMix').classList.toggle('active', mode === 'mix');
       document.getElementById('btnModeStretch').classList.toggle('active', mode === 'stretch');
-      stretchVector.active = false;
-      stretchVector.x = 0;
-      stretchVector.y = 0;
+      stretchStrands.clear();
+      twoFingerWeb = { active: false, p1: null, p2: null, tension: 0, snapFlash: 0 };
+      if (mode === 'stretch') {
+        speakText('Super Stretch mode!');
+        showToast('🙌 Pull 1 finger out of bowl OR spread 2 fingers into a slime sheet!');
+      } else {
+        showToast('👆 Mix & Poke mode!');
+      }
     }
 
     function pokeHeightField(nx, ny, depth = -24, radNorm = 0.14) {
@@ -1966,33 +2136,20 @@
       const cx = (nx * 0.5 + 0.5) * H_RES;
       const cy = (ny * 0.5 + 0.5) * H_RES;
 
-      const minX = Math.max(1, Math.floor(cx - effRad * 1.8));
-      const maxX = Math.min(H_RES - 2, Math.ceil(cx + effRad * 1.8));
-      const minY = Math.max(1, Math.floor(cy - effRad * 1.8));
-      const maxY = Math.min(H_RES - 2, Math.ceil(cy + effRad * 1.8));
+      const minX = Math.max(1, Math.floor(cx - effRad * 1.9));
+      const maxX = Math.min(H_RES - 2, Math.ceil(cx + effRad * 1.9));
+      const minY = Math.max(1, Math.floor(cy - effRad * 1.9));
+      const maxY = Math.min(H_RES - 2, Math.ceil(cy + effRad * 1.9));
 
       for (let y = minY; y <= maxY; y++) {
         for (let x = minX; x <= maxX; x++) {
-          const dx = x - cx;
-          const dy = y - cy;
-          const dSq = dx * dx + dy * dy;
-          if (dSq < radSq * 2.4) {
-            const normD = dSq / radSq;
-            let profile;
-            if (mode === 'fluffy' || mode === 'crackly') {
-              profile = normD < 0.55 ? 1.0 : Math.exp(-(normD - 0.55) * 3.0) - 0.16 * Math.exp(-normD * 1.2);
-            } else if (mode === 'puffer') {
-              profile = Math.exp(-normD * 1.3) - 0.25 * Math.exp(-Math.pow(normD - 1.1, 2) * 2.4);
-            } else if (mode === 'viscous') {
-              profile = Math.exp(-normD * 1.45);
-            } else {
-              profile = (1 - normD) * Math.exp(-normD * 1.35);
-            }
+          const dSq = (x - cx) ** 2 + (y - cy) ** 2;
+          if (dSq < radSq * 3.2) {
             const idx = y * H_RES + x;
-            heightCurr[idx] = Math.max(-55, Math.min(42, heightCurr[idx] + effDepth * profile));
-            if (mode !== 'watery') {
-              heightPrev[idx] = heightCurr[idx];
-            }
+            const pit = Math.exp(-dSq / (radSq * 0.36));
+            const rim = Math.exp(-Math.pow(Math.sqrt(dSq) - effRad * 1.12, 2) / (radSq * 0.32)) * 0.34;
+            heightCurr[idx] += effDepth * (pit - rim);
+            heightCurr[idx] = Math.max(-44, Math.min(34, heightCurr[idx]));
           }
         }
       }
@@ -2237,6 +2394,9 @@
     // 4. COLOR DISCOVERY, GRADUAL DOSING & 8 TEXTURE MODES
     // =========================================================================
     function getAverageBowlColor() {
+      if (slimeState.textureMode === 'glowy') {
+        return GLOWY_SIGNATURE_RGB;
+      }
       let r = 0, g = 0, b = 0, n = 0;
       const half = C_RES * 0.5;
       const maxR = half * 0.85;
@@ -2252,6 +2412,7 @@
     }
 
     function detectColorName(rgb) {
+      if (slimeState.textureMode === 'glowy') return 'Neon Bio-Glow';
       const [r, g, b] = rgb;
       const max = Math.max(r, g, b);
       const min = Math.min(r, g, b);
@@ -2285,7 +2446,7 @@
       if ((colorName === 'Green' || colorName === 'Mint') && c.includes('Yellow') && c.includes('Blue')) return 'Yellow and Blue make ' + colorName + '!';
       if ((colorName === 'Orange' || colorName === 'Peach') && c.includes('Red') && c.includes('Yellow')) return 'Red and Yellow make ' + colorName + '!';
       if (colorName === 'Pink' && c.includes('Red') && c.includes('White')) return 'Red and White make Pink!';
-      return 'New color: ' + colorName + '!';
+      return colorName + '!';
     }
 
     function updateUiAndMeters(announceColor = false) {
@@ -2325,7 +2486,7 @@
       document.getElementById('liveColorDot').style.backgroundColor = `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`;
       document.getElementById('discoveryText').textContent = `${cName} • ${labels[mode]}`;
 
-      if (announceColor && cName !== slimeState.lastAnnouncedColor && cName !== 'Pure Glossy Base') {
+      if (announceColor && mode !== 'glowy' && cName !== slimeState.lastAnnouncedColor && cName !== 'Pure Glossy Base') {
         slimeState.lastAnnouncedColor = cName;
         const phrase = formatFormulaAnnouncement(cName);
         speakText(phrase);
@@ -2348,14 +2509,14 @@
         slimeState.fluffiness = Math.max(0, slimeState.fluffiness - 5);
         slimeState.slimeFill = Math.min(0.46, slimeState.slimeFill + 0.02);
         spawnSideSplash('rgba(125, 211, 252, 0.9)');
-        speakText('Added Clear Glue');
+        speakText('Clear Glue!');
         showToast('🧴 +12% Clear Glue');
       } else if (type === 'activator') {
         slimeState.elasticity = Math.min(100, slimeState.elasticity + 12);
         slimeState.viscosity = Math.min(100, slimeState.viscosity + 6);
         slimeState.fluffiness = Math.max(0, slimeState.fluffiness - 5);
         spawnSideSplash('rgba(192, 132, 252, 0.9)');
-        speakText('Added Activator');
+        speakText('Activator!');
         showToast('⚗️ +12% Activator');
       } else if (type === 'foamClay') {
         slimeState.fluffiness = Math.min(100, slimeState.fluffiness + 12);
@@ -2363,7 +2524,7 @@
         slimeState.slimeFill = Math.min(0.48, slimeState.slimeFill + 0.025);
         injectColorBlob(nx, ny, [255, 250, 252], 0.15);
         spawnSideSplash('rgba(244, 114, 182, 0.9)');
-        speakText('Added Foam Clay');
+        speakText('Foam Clay!');
         showToast('☁️ +12% Foam Clay');
       } else if (type === 'water') {
         slimeState.viscosity = Math.max(15, slimeState.viscosity - 12);
@@ -2371,22 +2532,22 @@
         slimeState.fluffiness = Math.max(0, slimeState.fluffiness - 8);
         slimeState.gloss = 1.0;
         spawnSideSplash('rgba(34, 211, 238, 0.9)');
-        speakText('Added Water');
+        speakText('Water!');
         showToast('💧 +12% Water');
       } else if (type === 'glowSerum') {
         selectTextureMode('glowy', false);
-        speakText('Added Glow Serum');
-        showToast('✨ Glow Serum activated!');
+        speakText('Glow Serum!');
+        showToast('✨ Glowy Neon mode activated!');
         return;
       } else if (type === 'cracklyGlaze') {
         selectTextureMode('crackly', false);
         reglazeCracklyCrust();
-        speakText('Added Crackly Glaze');
+        speakText('Crackly Glaze!');
         return;
       } else if (type === 'magaCrust') {
         selectTextureMode('maga', false);
         recrustMagaVolcano();
-        speakText('Added Maga Crust');
+        speakText('Maga Crust!');
         return;
       }
 
@@ -2409,6 +2570,8 @@
     function selectTextureMode(mode, announce = true) {
       heightCurr.fill(0);
       heightPrev.fill(0);
+      stretchStrands.clear();
+      twoFingerWeb = { active: false, p1: null, p2: null, tension: 0, snapFlash: 0 };
       slimeState.textureMode = mode;
 
       if (mode === 'watery') {
@@ -2438,14 +2601,10 @@
         showToast('☁️ Fluffy Foam: Holds memory-foam finger dents!');
       } else if (mode === 'glowy') {
         slimeState.viscosity = 52; slimeState.elasticity = 64; slimeState.fluffiness = 24; slimeState.slimeFill = 0.38; slimeState.gloss = 0.95;
-        const dom = getAverageBowlColor();
-        if (dom[0] > 230 && dom[1] > 230 && dom[2] > 230) {
-          injectColorBlob(0, 0, [94, 245, 220], 0.55);
-        }
         pokeHeightField(0, 0, -26, 0.18);
         playAsmrPoke(0.95);
-        if (announce) speakText('Glowy slime!');
-        showToast('✨ Glowy: Neon bioluminescent aura!');
+        if (announce) speakText('Glowy neon slime!');
+        showToast('✨ Glowy: Signature neon bioluminescent aura!');
       } else if (mode === 'puffer') {
         slimeState.viscosity = 62; slimeState.elasticity = 72; slimeState.fluffiness = 94; slimeState.slimeFill = 0.47; slimeState.gloss = 0.25;
         pokeHeightField(0, 0, -30, 0.22);
@@ -2639,9 +2798,9 @@
       magaEmbers = [];
       giantBubble.active = false;
       giantBubble.radius = 0;
-      stretchVector.active = false;
-      stretchVector.x = 0;
-      stretchVector.y = 0;
+      stretchStrands.clear();
+      twoFingerWeb = { active: false, p1: null, p2: null, tension: 0, snapFlash: 0 };
+      stretchDrips = [];
       initBubbles();
 
       slimeState = {
@@ -2669,7 +2828,7 @@
     }
 
     // =========================================================================
-    // 5. DUAL CANVAS RENDERING (MAIN MIXING BOWL + WIDE SHALLOW SIDE-VIEW)
+    // 5. DUAL CANVAS RENDERING (MAIN BOWL + FULL-STAGE STRETCH + SIDE-VIEW)
     // =========================================================================
     const mainCanvas = document.getElementById('mainCanvas');
     const ctx = mainCanvas.getContext('2d');
@@ -2678,9 +2837,9 @@
 
     let bowlCenterX = 0;
     let bowlCenterY = 0;
-    let bowlRadius = 220;
+    let bowlRadius = 210;
     let sideW = 220;
-    let sideH = 96;
+    let sideH = 90;
 
     function resizeCanvases() {
       const dpr = window.devicePixelRatio || 1;
@@ -2691,17 +2850,17 @@
 
       bowlCenterX = mRect.width / 2;
       bowlCenterY = mRect.height / 2;
-      bowlRadius = Math.max(120, Math.min(mRect.width, mRect.height) * 0.47);
+      bowlRadius = Math.max(115, Math.min(mRect.width, mRect.height) * 0.45);
 
       const sRect = document.getElementById('sideBowlWrapper').getBoundingClientRect();
       sideW = Math.max(120, sRect.width);
-      sideH = Math.max(76, sRect.height);
+      sideH = Math.max(72, sRect.height);
       sideCanvas.width = sideW * dpr;
       sideCanvas.height = sideH * dpr;
       sideCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     window.addEventListener('resize', resizeCanvases);
-    setTimeout(resizeCanvases, 20);
+    setTimeout(resizeCanvases, 30);
     resizeCanvases();
 
     const activeTouches = new Map();
@@ -2735,12 +2894,37 @@
         return;
       }
 
-      if (interactionMode === 'stretch' && pos.dist <= bowlRadius) {
-        stretchVector.active = true;
-        stretchVector.x = pos.x - bowlCenterX;
-        stretchVector.y = pos.y - bowlCenterY;
-        playAsmrPoke(0.95);
-        return;
+      // FULL-STAGE UNCLIPPED SUPER STRETCH MODE (1-finger ribbon & 2-finger catenary web!)
+      if (interactionMode === 'stretch') {
+        const activeList = Array.from(stretchStrands.values()).filter(s => s.active);
+        if (pos.dist <= bowlRadius * 1.15 || activeList.length >= 1) {
+          const clampedDist = Math.min(pos.dist, bowlRadius * 0.58);
+          const ang = Math.atan2(pos.y - bowlCenterY, pos.x - bowlCenterX);
+          const ax = bowlCenterX + Math.cos(ang) * clampedDist * 0.55;
+          const ay = bowlCenterY + Math.sin(ang) * clampedDist * 0.55;
+
+          stretchStrands.set(e.pointerId, {
+            ax,
+            ay,
+            x: pos.x,
+            y: pos.y,
+            vx: 0,
+            vy: 0,
+            active: true,
+            broken: false,
+            lastSound: performance.now()
+          });
+
+          const nowActive = Array.from(stretchStrands.values()).filter(s => s.active);
+          if (nowActive.length >= 2) {
+            twoFingerWeb.active = true;
+            twoFingerWeb.p1 = nowActive[0];
+            twoFingerWeb.p2 = nowActive[1];
+            twoFingerWeb.tension = 0;
+          }
+          playAsmrPoke(0.95);
+          return;
+        }
       }
 
       if (Math.hypot(pos.nx, pos.ny) <= 1.02) {
@@ -2766,9 +2950,72 @@
 
     mainCanvas.addEventListener('pointermove', (e) => {
       const curr = getNormalizedPos(e.clientX, e.clientY);
-      if (interactionMode === 'stretch' && stretchVector.active) {
-        stretchVector.x = curr.x - bowlCenterX;
-        stretchVector.y = curr.y - bowlCenterY;
+
+      if (interactionMode === 'stretch' && stretchStrands.has(e.pointerId)) {
+        const st = stretchStrands.get(e.pointerId);
+        if (!st.active) return;
+        st.x = curr.x;
+        st.y = curr.y;
+
+        const mode = slimeState.textureMode;
+        const maxLimit = mode === 'watery' ? bowlRadius * 1.15
+                       : (mode === 'fluffy' ? bowlRadius * 1.65
+                       : (mode === 'chewy' || mode === 'maga' ? bowlRadius * 2.55 : bowlRadius * 2.1));
+
+        // 2-Finger Catenary Slime Sheet Stretch
+        const activeList = Array.from(stretchStrands.values()).filter(s => s.active);
+        if (activeList.length >= 2) {
+          const p1 = activeList[0];
+          const p2 = activeList[1];
+          const span = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+          twoFingerWeb.active = true;
+          twoFingerWeb.p1 = p1;
+          twoFingerWeb.p2 = p2;
+          twoFingerWeb.tension = Math.min(1.1, span / maxLimit);
+
+          const now = performance.now();
+          if (now - st.lastSound > 130 && span > 45) {
+            playStretchPullSound(twoFingerWeb.tension);
+            st.lastSound = now;
+          }
+
+          if (span > maxLimit) {
+            twoFingerWeb.active = false;
+            twoFingerWeb.snapFlash = 14;
+            activeList.forEach(s => { s.active = false; s.broken = true; });
+            playStretchSnapSound();
+            showToast('💥 SNAP! Stretched past elasticity limit!');
+          }
+          return;
+        }
+
+        // 1-Finger Pull Beyond Bowl Rim
+        const pullLen = Math.hypot(st.x - st.ax, st.y - st.ay);
+        const now = performance.now();
+        if (now - st.lastSound > 130 && pullLen > 30) {
+          playStretchPullSound(Math.min(1, pullLen / maxLimit));
+          st.lastSound = now;
+        }
+
+        if (mode === 'watery' && pullLen > bowlRadius * 0.85 && Math.random() < 0.4) {
+          const dom = getAverageBowlColor();
+          stretchDrips.push({
+            x: st.x + (Math.random() - 0.5) * 18,
+            y: st.y,
+            vx: (Math.random() - 0.5) * 2.2,
+            vy: 1.5 + Math.random() * 2.5,
+            r: 4 + Math.random() * 4,
+            color: `rgb(${dom[0]}, ${dom[1]}, ${dom[2]})`,
+            life: 36
+          });
+        }
+
+        if (pullLen > maxLimit) {
+          st.active = false;
+          st.broken = true;
+          playStretchSnapSound();
+          showToast('💥 SNAP! Slime snapped back into bowl!');
+        }
         return;
       }
 
@@ -2815,10 +3062,15 @@
     });
 
     function onPointerEnd(e) {
-      if (interactionMode === 'stretch' && stretchVector.active) {
-        stretchVector.active = false;
+      if (stretchStrands.has(e.pointerId)) {
+        const st = stretchStrands.get(e.pointerId);
+        st.active = false;
+        const activeLeft = Array.from(stretchStrands.values()).filter(s => s.active);
+        if (activeLeft.length < 2) {
+          twoFingerWeb.active = false;
+        }
         playAsmrPoke(1.0);
-        pokeHeightField(0, 0, -24, 0.25);
+        pokeHeightField(0, 0, -24, 0.24);
       }
       activeTouches.delete(e.pointerId);
       updateUiAndMeters(true);
@@ -2829,6 +3081,7 @@
     function renderSlimeSurfaceTexture() {
       const data = simImgData.data;
       const mode = slimeState.textureMode;
+      const isGlowy = mode === 'glowy';
       const gloss = (mode === 'fluffy' || mode === 'puffer' || mode === 'maga') ? 0.08 : (mode === 'watery' ? 1.25 : 0.6 + slimeState.gloss * 0.7);
       const fluffNoise = (mode === 'fluffy' || mode === 'puffer') ? 0.85 : slimeState.fluffiness / 100;
       const nScale = mode === 'fluffy' ? 0.22 : 0.17;
@@ -2851,12 +3104,17 @@
           const diff = Math.max(0.68, nx * lx + ny * ly + nz * lz + 0.44) * ao;
           const spec = Math.pow(Math.max(0, nx * lx + ny * ly + nz * lz), mode === 'watery' ? 18 : 13) * 150 * gloss;
 
-          let extraR = 0, extraG = 0, extraB = 0;
-          if (mode === 'glowy') {
-            const gBoost = Math.min(1.0, Math.abs(hVal) * 0.05);
-            extraR = 16 + gBoost * 50;
-            extraG = 42 + gBoost * 95;
-            extraB = 38 + gBoost * 90;
+          let baseR, baseG, baseB;
+          if (isGlowy) {
+            const gBoost = Math.min(1.0, Math.abs(hVal) * 0.06);
+            baseR = GLOWY_SIGNATURE_RGB[0] + gBoost * 80;
+            baseG = GLOWY_SIGNATURE_RGB[1];
+            baseB = GLOWY_SIGNATURE_RGB[2] + gBoost * 55;
+          } else {
+            const cIdx = y * C_RES + x;
+            baseR = colorR[cIdx];
+            baseG = colorG[cIdx];
+            baseB = colorB[cIdx];
           }
 
           let grain = 0;
@@ -2865,18 +3123,16 @@
             grain = ((hash - Math.floor(hash)) - 0.5) * fluffNoise * 14;
           }
 
-          const cIdx = y * C_RES + x;
-          const pIdx = cIdx * 4;
-          data[pIdx]     = Math.min(255, Math.max(0, colorR[cIdx] * diff + spec + grain + extraR));
-          data[pIdx + 1] = Math.min(255, Math.max(0, colorG[cIdx] * diff + spec + grain + extraG));
-          data[pIdx + 2] = Math.min(255, Math.max(0, colorB[cIdx] * diff + spec + grain + extraB));
+          const pIdx = (y * C_RES + x) * 4;
+          data[pIdx]     = Math.min(255, Math.max(0, baseR * diff + spec + grain));
+          data[pIdx + 1] = Math.min(255, Math.max(0, baseG * diff + spec + grain));
+          data[pIdx + 2] = Math.min(255, Math.max(0, baseB * diff + spec + grain));
           data[pIdx + 3] = 255;
         }
       }
       simCtx.putImageData(simImgData, 0, 0);
     }
 
-    // Wide Shallow Glass Bowl Path for Side-View Cross-Section (~34%-48% depth)
     function traceShallowBowl(c, xL, xR, yTop, yBot) {
       const midX = (xL + xR) * 0.5;
       const baseHalf = (xR - xL) * 0.27;
@@ -2891,19 +3147,32 @@
       pourSplashes.push({ nx: (Math.random() - 0.5) * 0.45, color, life: 22 });
     }
 
+    function getMaxStretchRatio() {
+      let maxR = 0;
+      stretchStrands.forEach(st => {
+        const r = Math.hypot(st.x - st.ax, st.y - st.ay) / (bowlRadius * 1.4);
+        if (r > maxR) maxR = r;
+      });
+      if (twoFingerWeb.active) {
+        maxR = Math.max(maxR, twoFingerWeb.tension);
+      }
+      return Math.min(1.0, maxR);
+    }
+
     function renderSideViewCrossSection() {
       sideCtx.clearRect(0, 0, sideW, sideH);
 
       const padX = 10;
       const availW = sideW - padX * 2;
-      const bowlH = Math.min(sideH - 12, availW * 0.38);
-      const yBot = sideH - 6;
+      const bowlH = Math.min(sideH - 10, availW * 0.37);
+      const yBot = sideH - 5;
       const yTop = yBot - bowlH;
       const xL = padX;
       const xR = sideW - padX;
       const spanW = xR - xL;
       const spanH = yBot - yTop;
       const mode = slimeState.textureMode;
+      const stretchPeak = getMaxStretchRatio();
 
       sideCtx.save();
       traceShallowBowl(sideCtx, xL, xR, yTop, yBot);
@@ -2928,8 +3197,9 @@
           if (v > maxH) maxH = v;
         }
         const combined = Math.abs(minH) >= Math.abs(maxH) ? minH : maxH;
-        const puffDome = mode === 'puffer' ? -Math.sin(u * Math.PI) * 4.5 : 0;
-        surfY[i] = Math.min(yBot - 3, Math.max(yTop + 4, baseSurfY - combined * 0.40 + puffDome));
+        const puffDome = mode === 'puffer' ? -Math.sin(u * Math.PI) * 5.0 : 0;
+        const pullPeak = stretchPeak > 0.05 ? -Math.exp(-Math.pow((u - 0.5) * 4.2, 2)) * stretchPeak * (spanH * 0.58) : 0;
+        surfY[i] = Math.min(yBot - 3, Math.max(yTop + 2, baseSurfY - combined * 0.40 + puffDome + pullPeak));
       }
 
       const slices = 24;
@@ -2948,37 +3218,38 @@
         sideCtx.lineTo(x0 + sW + 0.5, surfY[p2]);
         sideCtx.lineTo(x0 + sW + 0.5, yBot);
         sideCtx.closePath();
-        sideCtx.fillStyle = `rgba(${Math.round(colorR[idx])}, ${Math.round(colorG[idx])}, ${Math.round(colorB[idx])}, 0.92)`;
+        if (mode === 'glowy') {
+          sideCtx.fillStyle = `rgba(${GLOWY_SIGNATURE_RGB[0]}, ${GLOWY_SIGNATURE_RGB[1]}, ${GLOWY_SIGNATURE_RGB[2]}, 0.92)`;
+        } else {
+          sideCtx.fillStyle = `rgba(${Math.round(colorR[idx])}, ${Math.round(colorG[idx])}, ${Math.round(colorB[idx])}, 0.92)`;
+        }
         sideCtx.fill();
       }
 
-      // Internal bubbles
       internalBubbles.forEach(b => {
         b.phase += 0.035;
         const bx = xL + (b.nx * 0.5 + 0.5) * (spanW - 22) + 11 + Math.sin(b.phase) * 1.1;
         const cI = Math.min(cols, Math.max(0, Math.round(((bx - xL) / spanW) * cols)));
         const by = surfY[cI] + 2 + b.depthFrac * Math.max(3, yBot - surfY[cI] - 3);
         sideCtx.beginPath();
-        sideCtx.arc(bx, by, b.r * 0.82, 0, Math.PI * 2);
-        sideCtx.fillStyle = mode === 'glowy' ? 'rgba(94, 234, 212, 0.9)' : 'rgba(255, 255, 255, 0.52)';
+        sideCtx.arc(bx, by, b.r * 0.8, 0, Math.PI * 2);
+        sideCtx.fillStyle = mode === 'glowy' ? 'rgba(204, 251, 241, 0.95)' : 'rgba(255, 255, 255, 0.52)';
         sideCtx.fill();
       });
 
-      // Toppings & Charms in Side-View
       glitters.forEach(gl => {
         const gx = xL + (gl.nx * 0.5 + 0.5) * (spanW - 18) + 9;
         const cI = Math.min(cols, Math.max(0, Math.round(((gx - xL) / spanW) * cols)));
         const gy = surfY[cI] + 1.5 + gl.depthFrac * Math.max(2, yBot - surfY[cI] - 2);
-        drawVectorTopping(sideCtx, gl.type, gx, gy, gl.size * 0.6, gl.color, gl.rot || 0);
+        drawVectorTopping(sideCtx, gl.type, gx, gy, gl.size * 0.58, gl.color, gl.rot || 0);
       });
       charms.forEach(ch => {
         const cx = xL + (ch.nx * 0.5 + 0.5) * (spanW - 26) + 13;
         const cI = Math.min(cols, Math.max(0, Math.round(((cx - xL) / spanW) * cols)));
         const cy = surfY[cI] + 3 + ch.depthFrac * Math.max(4, yBot - surfY[cI] - 4);
-        drawVectorResinCharm(sideCtx, ch.id, cx, cy, 0.42, ch.rot * 0.4);
+        drawVectorResinCharm(sideCtx, ch.id, cx, cy, 0.4, ch.rot * 0.4);
       });
 
-      // Top Crust / Meniscus Line (Maga Volcanic Crust + Upward Magma Fissures / Crackly / Glossy)
       if (mode === 'maga') {
         sideCtx.beginPath();
         for (let i = 0; i <= cols; i++) {
@@ -2995,29 +3266,10 @@
           const mx = xL + (midPt.nx * 0.5 + 0.5) * spanW;
           const cI = Math.min(cols, Math.max(0, Math.round(((mx - xL) / spanW) * cols)));
           sideCtx.beginPath();
-          sideCtx.moveTo(mx - 2.5, yBot);
-          sideCtx.lineTo(mx, surfY[cI] - 2);
-          sideCtx.lineTo(mx + 2.5, yBot);
-          sideCtx.closePath();
-          sideCtx.fillStyle = '#fb923c';
+          sideCtx.arc(mx, surfY[cI], 4.5, 0, Math.PI * 2);
+          sideCtx.fillStyle = '#f97316';
           sideCtx.fill();
         });
-      } else if (mode === 'crackly') {
-        const segs = 12;
-        for (let s = 0; s < segs; s++) {
-          const i0 = Math.floor((s / segs) * cols);
-          const i1 = Math.floor(((s + 1) / segs) * cols);
-          const off = (1 - crustIntegrity) * (s % 2 === 0 ? -2.0 : 1.6);
-          sideCtx.beginPath();
-          for (let i = i0; i <= i1; i++) {
-            const px = xL + (i / cols) * spanW;
-            if (i === i0) sideCtx.moveTo(px, surfY[i] + off);
-            else sideCtx.lineTo(px, surfY[i] + off);
-          }
-          sideCtx.lineWidth = 2.8;
-          sideCtx.strokeStyle = '#fde047';
-          sideCtx.stroke();
-        }
       } else {
         sideCtx.beginPath();
         for (let i = 0; i <= cols; i++) {
@@ -3025,63 +3277,235 @@
           if (i === 0) sideCtx.moveTo(px, surfY[i]);
           else sideCtx.lineTo(px, surfY[i]);
         }
-        sideCtx.lineWidth = 2.5;
-        sideCtx.strokeStyle = mode === 'glowy' ? '#5eead4' : 'rgba(255,255,255,0.92)';
+        sideCtx.lineWidth = mode === 'crackly' ? 2.8 : 2;
+        sideCtx.strokeStyle = mode === 'crackly' ? 'rgba(251, 191, 36, 0.95)' : (mode === 'glowy' ? '#5eead4' : 'rgba(255, 255, 255, 0.85)');
         sideCtx.stroke();
       }
 
-      // Pouring Splash Droplets
       for (let i = pourSplashes.length - 1; i >= 0; i--) {
         const sp = pourSplashes[i];
         const sx = xL + (sp.nx * 0.5 + 0.5) * spanW;
-        const prog = 1 - sp.life / 22;
-        const sy = yTop + prog * (baseSurfY - yTop);
+        const cI = Math.min(cols, Math.max(0, Math.round(((sx - xL) / spanW) * cols)));
+        const sy = yTop + (1 - sp.life / 22) * (surfY[cI] - yTop);
         sideCtx.beginPath();
-        sideCtx.arc(sx, sy, 4, 0, Math.PI * 2);
-        sideCtx.fillStyle = sp.color;
-        sideCtx.fill();
+        sideCtx.moveTo(sx, yTop);
+        sideCtx.lineTo(sx, sy);
+        sideCtx.lineWidth = 4;
+        sideCtx.strokeStyle = sp.color;
+        sideCtx.stroke();
         sp.life--;
         if (sp.life <= 0) pourSplashes.splice(i, 1);
       }
 
       sideCtx.restore();
 
-      // Active Finger Indentation Indicator in Side-View
-      activeTouches.forEach(ptr => {
-        const fx = xL + (ptr.nx * 0.5 + 0.5) * spanW;
-        const cI = Math.min(cols, Math.max(0, Math.round(((fx - xL) / spanW) * cols)));
-        const fy = surfY[cI];
-        sideCtx.save();
-        sideCtx.beginPath();
-        sideCtx.roundRect(fx - 5.5, Math.max(2, yTop - 7), 11, Math.max(9, fy - Math.max(2, yTop - 7) + 3), [0, 0, 5.5, 5.5]);
-        sideCtx.fillStyle = 'rgba(253, 186, 116, 0.9)';
-        sideCtx.fill();
-        sideCtx.strokeStyle = '#f97316';
-        sideCtx.lineWidth = 1.3;
-        sideCtx.stroke();
-        sideCtx.restore();
+      traceShallowBowl(sideCtx, xL, xR, yTop, yBot);
+      sideCtx.lineWidth = 2.4;
+      sideCtx.strokeStyle = 'rgba(129, 140, 248, 0.72)';
+      sideCtx.stroke();
+    }
+
+    function drawSuperStretchStrands() {
+      const mode = slimeState.textureMode;
+      const dom = getAverageBowlColor();
+      const baseRgb = mode === 'maga' ? [249, 115, 22] : dom;
+      const darkRgb = [Math.max(0, baseRgb[0] - 48), Math.max(0, baseRgb[1] - 48), Math.max(0, baseRgb[2] - 48)];
+      const lightRgb = [Math.min(255, baseRgb[0] + 68), Math.min(255, baseRgb[1] + 68), Math.min(255, baseRgb[2] + 68)];
+
+      // 1. TWO-FINGER CATENARY SLIME SHEET STRETCHED BETWEEN FINGERS
+      if (twoFingerWeb.active && twoFingerWeb.p1 && twoFingerWeb.p2) {
+        const p1 = twoFingerWeb.p1;
+        const p2 = twoFingerWeb.p2;
+        const dx = p2.x - p1.x;
+        const dy = p2.y - p1.y;
+        const span = Math.hypot(dx, dy);
+        if (span > 16) {
+          const ang = Math.atan2(dy, dx);
+          const perpX = -Math.sin(ang);
+          const perpY = Math.cos(ang);
+          const midX = (p1.x + p2.x) * 0.5;
+          const midY = (p1.y + p2.y) * 0.5;
+          const sag = Math.min(48, span * 0.14);
+          const pinch = Math.max(14, 52 - twoFingerWeb.tension * 34);
+          const endRad = 24;
+
+          ctx.save();
+          ctx.shadowColor = 'rgba(15, 23, 42, 0.25)';
+          ctx.shadowBlur = 16;
+          ctx.shadowOffsetY = 10;
+
+          ctx.beginPath();
+          ctx.moveTo(bowlCenterX - 36, bowlCenterY);
+          ctx.quadraticCurveTo(midX - 18, midY + sag * 0.5, midX - pinch * 0.6, midY + sag);
+          ctx.lineTo(midX + pinch * 0.6, midY + sag);
+          ctx.quadraticCurveTo(midX + 18, midY + sag * 0.5, bowlCenterX + 36, bowlCenterY);
+          ctx.closePath();
+          ctx.fillStyle = `rgba(${darkRgb[0]}, ${darkRgb[1]}, ${darkRgb[2]}, 0.72)`;
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.moveTo(p1.x + perpX * endRad, p1.y + perpY * endRad);
+          ctx.quadraticCurveTo(midX + perpX * pinch, midY + perpY * pinch + sag, p2.x + perpX * endRad, p2.y + perpY * endRad);
+          ctx.arc(p2.x, p2.y, endRad, ang + Math.PI / 2, ang - Math.PI / 2, true);
+          ctx.quadraticCurveTo(midX - perpX * pinch, midY - perpY * pinch + sag, p1.x - perpX * endRad, p1.y - perpY * endRad);
+          ctx.arc(p1.x, p1.y, endRad, ang - Math.PI / 2, ang + Math.PI / 2, true);
+          ctx.closePath();
+
+          const sheetAlpha = Math.max(0.55, 0.94 - twoFingerWeb.tension * 0.36);
+          const sGrad = ctx.createLinearGradient(p1.x, p1.y, p2.x, p2.y);
+          sGrad.addColorStop(0, `rgba(${baseRgb[0]}, ${baseRgb[1]}, ${baseRgb[2]}, 0.95)`);
+          sGrad.addColorStop(0.5, `rgba(${lightRgb[0]}, ${lightRgb[1]}, ${lightRgb[2]}, ${sheetAlpha})`);
+          sGrad.addColorStop(1, `rgba(${baseRgb[0]}, ${baseRgb[1]}, ${baseRgb[2]}, 0.95)`);
+          ctx.fillStyle = sGrad;
+          ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.shadowOffsetY = 0;
+
+          ctx.strokeStyle = mode === 'glowy' ? 'rgba(204, 251, 241, 0.92)' : 'rgba(255, 255, 255, 0.68)';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y);
+          ctx.quadraticCurveTo(midX, midY + sag * 0.9, p2.x, p2.y);
+          ctx.stroke();
+
+          const carryGlitter = Math.min(14, glitters.length);
+          for (let g = 0; g < carryGlitter; g++) {
+            const gl = glitters[g];
+            const t = 0.15 + (g / Math.max(1, carryGlitter)) * 0.7;
+            const gx = p1.x + dx * t;
+            const gy = p1.y + dy * t + Math.sin(t * Math.PI) * sag * 0.8 + ((g % 3) - 1) * (pinch * 0.35);
+            drawVectorTopping(ctx, gl.type, gx, gy, gl.size * 0.92, gl.color, gl.rot || 0);
+          }
+          const carryCharms = Math.min(4, charms.length);
+          for (let c = 0; c < carryCharms; c++) {
+            const ch = charms[c];
+            const t = 0.28 + c * 0.16;
+            const cx = p1.x + dx * t;
+            const cy = p1.y + dy * t + Math.sin(t * Math.PI) * sag * 0.8;
+            drawVectorResinCharm(ctx, ch.id, cx, cy, 0.96, ch.rot);
+          }
+          ctx.restore();
+        }
+      }
+
+      // 2. SINGLE-FINGER & RECOILING STRETCH RIBBONS PULLING OUT OF THE BOWL
+      stretchStrands.forEach((st, pid) => {
+        if (!st.active) {
+          const stiffness = mode === 'chewy' ? 0.28 : (mode === 'fluffy' ? 0.14 : 0.2);
+          const damp = mode === 'chewy' ? 0.72 : 0.78;
+          st.vx += (st.ax - st.x) * stiffness;
+          st.vy += (st.ay - st.y) * stiffness;
+          st.vx *= damp;
+          st.vy *= damp;
+          st.x += st.vx;
+          st.y += st.vy;
+
+          if (Math.hypot(st.x - st.ax, st.y - st.ay) < 5 && Math.hypot(st.vx, st.vy) < 1.5) {
+            stretchStrands.delete(pid);
+            return;
+          }
+        }
+
+        if (twoFingerWeb.active && (st === twoFingerWeb.p1 || st === twoFingerWeb.p2)) return;
+
+        const dx = st.x - st.ax;
+        const dy = st.y - st.ay;
+        const len = Math.hypot(dx, dy);
+        if (len < 6) return;
+
+        const ang = Math.atan2(dy, dx);
+        const perpX = -Math.sin(ang);
+        const perpY = Math.cos(ang);
+
+        const baseHalfW = Math.max(30, bowlRadius * 0.45 - len * 0.05);
+        const midHalfW = Math.max(11, baseHalfW * (mode === 'watery' ? 0.28 : (mode === 'fluffy' ? 0.44 : 0.38)));
+        const tipRad = Math.max(19, 32 - len * 0.025);
+
+        const midX = (st.ax + st.x) * 0.5;
+        const midY = (st.ay + st.y) * 0.5;
+
+        ctx.save();
+        ctx.shadowColor = 'rgba(15, 23, 42, 0.26)';
+        ctx.shadowBlur = 14;
+        ctx.shadowOffsetY = 8;
+
+        ctx.beginPath();
+        ctx.moveTo(st.ax + perpX * baseHalfW, st.ay + perpY * baseHalfW);
+        ctx.quadraticCurveTo(midX + perpX * midHalfW, midY + perpY * midHalfW, st.x + perpX * tipRad, st.y + perpY * tipRad);
+        ctx.arc(st.x, st.y, tipRad, ang + Math.PI / 2, ang - Math.PI / 2, true);
+        ctx.quadraticCurveTo(midX - perpX * midHalfW, midY - perpY * midHalfW, st.ax - perpX * baseHalfW, st.ay - perpY * baseHalfW);
+        ctx.closePath();
+
+        const grad = ctx.createLinearGradient(
+          midX - perpX * baseHalfW, midY - perpY * baseHalfW,
+          midX + perpX * baseHalfW, midY + perpY * baseHalfW
+        );
+        grad.addColorStop(0, `rgb(${darkRgb[0]}, ${darkRgb[1]}, ${darkRgb[2]})`);
+        grad.addColorStop(0.45, `rgb(${baseRgb[0]}, ${baseRgb[1]}, ${baseRgb[2]})`);
+        grad.addColorStop(0.75, `rgb(${lightRgb[0]}, ${lightRgb[1]}, ${lightRgb[2]})`);
+        grad.addColorStop(1, `rgb(${baseRgb[0]}, ${baseRgb[1]}, ${baseRgb[2]})`);
+
+        ctx.fillStyle = grad;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.shadowOffsetY = 0;
+
+        if (mode === 'fluffy' || mode === 'puffer') {
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+          ctx.lineWidth = 1.5;
+          for (let f = -2; f <= 2; f++) {
+            const off = f * (midHalfW * 0.35);
+            ctx.beginPath();
+            ctx.moveTo(st.ax + perpX * off * 1.6, st.ay + perpY * off * 1.6);
+            ctx.quadraticCurveTo(midX + perpX * off, midY + perpY * off, st.x + perpX * off * 0.6, st.y + perpY * off * 0.6);
+            ctx.stroke();
+          }
+        } else {
+          ctx.strokeStyle = mode === 'glowy' ? 'rgba(204, 251, 241, 0.88)' : 'rgba(255, 255, 255, 0.65)';
+          ctx.lineWidth = 3.5;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(st.ax + perpX * baseHalfW * 0.3, st.ay + perpY * baseHalfW * 0.3);
+          ctx.quadraticCurveTo(midX + perpX * midHalfW * 0.35, midY + perpY * midHalfW * 0.35, st.x + perpX * tipRad * 0.25, st.y + perpY * tipRad * 0.25);
+          ctx.stroke();
+        }
+
+        const maxGlitterCarry = Math.min(10, glitters.length);
+        for (let g = 0; g < maxGlitterCarry; g++) {
+          const gl = glitters[g];
+          const t = 0.2 + (g / Math.max(1, maxGlitterCarry)) * 0.68;
+          const gx = st.ax + dx * t + perpX * Math.sin(g * 2.1) * midHalfW * 0.55;
+          const gy = st.ay + dy * t + perpY * Math.sin(g * 2.1) * midHalfW * 0.55;
+          drawVectorTopping(ctx, gl.type, gx, gy, gl.size * 0.9, gl.color, gl.rot || 0);
+        }
+        const maxCharmCarry = Math.min(3, charms.length);
+        for (let c = 0; c < maxCharmCarry; c++) {
+          const ch = charms[c];
+          const t = 0.35 + c * 0.22;
+          const cx = st.ax + dx * t;
+          const cy = st.ay + dy * t;
+          drawVectorResinCharm(ctx, ch.id, cx, cy, 0.95, ch.rot);
+        }
+
+        ctx.restore();
       });
 
-      // Outer Glass Bowl Outline
-      sideCtx.save();
-      traceShallowBowl(sideCtx, xL, xR, yTop, yBot);
-      sideCtx.lineWidth = 2.6;
-      sideCtx.strokeStyle = '#94a3b8';
-      sideCtx.stroke();
-      sideCtx.restore();
+      for (let i = stretchDrips.length - 1; i >= 0; i--) {
+        const dr = stretchDrips[i];
+        dr.x += dr.vx;
+        dr.y += dr.vy;
+        dr.vy += 0.22;
+        dr.life--;
+        ctx.beginPath();
+        ctx.arc(dr.x, dr.y, dr.r * (dr.life / 36), 0, Math.PI * 2);
+        ctx.fillStyle = dr.color;
+        ctx.fill();
+        if (dr.life <= 0) stretchDrips.splice(i, 1);
+      }
     }
 
     function animate() {
       ctx.clearRect(0, 0, mainCanvas.width, mainCanvas.height);
-
-      if (!stretchVector.active) {
-        stretchVector.vx += -stretchVector.x * 0.22;
-        stretchVector.vy += -stretchVector.y * 0.22;
-        stretchVector.vx *= 0.72;
-        stretchVector.vy *= 0.72;
-        stretchVector.x += stretchVector.vx;
-        stretchVector.y += stretchVector.vy;
-      }
 
       if (turboFrames > 0) {
         turboFrames--;
@@ -3103,7 +3527,7 @@
       ctx.save();
       ctx.beginPath();
       ctx.arc(bowlCenterX, bowlCenterY + 10, bowlRadius + 9, 0, Math.PI * 2);
-      ctx.fillStyle = mode === 'glowy' ? 'rgba(20, 184, 166, 0.28)' : (mode === 'maga' ? 'rgba(234, 88, 12, 0.26)' : 'rgba(79, 70, 229, 0.14)');
+      ctx.fillStyle = mode === 'glowy' ? 'rgba(34, 255, 186, 0.32)' : (mode === 'maga' ? 'rgba(234, 88, 12, 0.26)' : 'rgba(79, 70, 229, 0.14)');
       ctx.fill();
 
       const rimG = ctx.createLinearGradient(bowlCenterX - bowlRadius, bowlCenterY - bowlRadius, bowlCenterX + bowlRadius, bowlCenterY + bowlRadius);
@@ -3114,7 +3538,7 @@
       ctx.fillStyle = rimG;
       ctx.fill();
       ctx.lineWidth = 3.5;
-      ctx.strokeStyle = mode === 'glowy' ? '#5eead4' : (mode === 'maga' ? '#fb923c' : '#c7d2fe');
+      ctx.strokeStyle = mode === 'glowy' ? '#2dd4bf' : (mode === 'maga' ? '#fb923c' : '#c7d2fe');
       ctx.stroke();
 
       ctx.beginPath();
@@ -3122,27 +3546,6 @@
       ctx.fillStyle = (mode === 'glowy' || mode === 'maga') ? '#0f172a' : '#e2e8f0';
       ctx.fill();
       ctx.restore();
-
-      // Super Stretch Tendril
-      if (interactionMode === 'stretch' && Math.hypot(stretchVector.x, stretchVector.y) > 8) {
-        const dom = getAverageBowlColor();
-        const px = bowlCenterX + stretchVector.x;
-        const py = bowlCenterY + stretchVector.y;
-        const ang = Math.atan2(stretchVector.y, stretchVector.x);
-        ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(bowlCenterX + Math.cos(ang + Math.PI / 2) * slimeRad * 0.65, bowlCenterY + Math.sin(ang + Math.PI / 2) * slimeRad * 0.65);
-        ctx.quadraticCurveTo(bowlCenterX + stretchVector.x * 0.5, bowlCenterY + stretchVector.y * 0.5, px + Math.cos(ang + Math.PI / 2) * 30, py + Math.sin(ang + Math.PI / 2) * 30);
-        ctx.arc(px, py, 30, ang + Math.PI / 2, ang - Math.PI / 2, true);
-        ctx.quadraticCurveTo(bowlCenterX + stretchVector.x * 0.5, bowlCenterY + stretchVector.y * 0.5, bowlCenterX + Math.cos(ang - Math.PI / 2) * slimeRad * 0.65, bowlCenterY + Math.sin(ang - Math.PI / 2) * slimeRad * 0.65);
-        ctx.closePath();
-        ctx.fillStyle = `rgb(${dom[0]}, ${dom[1]}, ${dom[2]})`;
-        ctx.fill();
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = 'rgba(255,255,255,0.65)';
-        ctx.stroke();
-        ctx.restore();
-      }
 
       // Clipped Slime Bowl Interior
       ctx.save();
@@ -3170,7 +3573,6 @@
           ctx.fill();
         }
 
-        // Tap-1 Hairline Stress Marks
         magaStressMarks.forEach(sm => {
           if (sm.points.length < 2) return;
           ctx.beginPath();
@@ -3185,7 +3587,6 @@
           ctx.stroke();
         });
 
-        // Tap-1 Primed Pulse Indicator
         magaPrimedSpots.forEach(sp => {
           const sx = bowlCenterX + sp.nx * slimeRad;
           const sy = bowlCenterY + sp.ny * slimeRad;
@@ -3197,7 +3598,6 @@
           ctx.stroke();
         });
 
-        // Tap-2 Jagged Branching Fissures Oozing Molten Orange-Red-Yellow Magma Directly Along the Cracks
         ctx.save();
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
@@ -3242,7 +3642,7 @@
         ctx.restore();
       }
 
-      // CRACKLY MODE: Glossy Sugar/Clay Top Shell & Branching Crack Lines
+      // CRACKLY MODE
       if (mode === 'crackly') {
         if (crustIntegrity > 0.05) {
           const glazeG = ctx.createRadialGradient(bowlCenterX - slimeRad * 0.3, bowlCenterY - slimeRad * 0.3, slimeRad * 0.1, bowlCenterX, bowlCenterY, slimeRad);
@@ -3299,14 +3699,23 @@
         });
       }
 
-      // GLOWY Mode Neon Touch Aura
+      // GLOWY Mode Signature Neon Touch Aura & Glowing Floating Micro-Bubbles
       if (mode === 'glowy') {
+        internalBubbles.forEach(b => {
+          const bx = bowlCenterX + b.nx * slimeRad * 0.55 + Math.cos(b.phase) * 4;
+          const by = bowlCenterY + b.ny * slimeRad * 0.55 + Math.sin(b.phase) * 4;
+          ctx.beginPath();
+          ctx.arc(bx, by, b.r * 1.2, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(204, 251, 241, 0.72)';
+          ctx.fill();
+        });
         activeTouches.forEach(ptr => {
           const px = bowlCenterX + ptr.nx * slimeRad;
           const py = bowlCenterY + ptr.ny * slimeRad;
-          const halo = ctx.createRadialGradient(px, py, 6, px, py, 78);
-          halo.addColorStop(0, 'rgba(153, 246, 228, 0.72)');
-          halo.addColorStop(1, 'rgba(45, 212, 191, 0)');
+          const halo = ctx.createRadialGradient(px, py, 6, px, py, 86);
+          halo.addColorStop(0, 'rgba(204, 251, 241, 0.85)');
+          halo.addColorStop(0.5, 'rgba(34, 255, 186, 0.42)');
+          halo.addColorStop(1, 'rgba(34, 255, 186, 0)');
           ctx.fillStyle = halo;
           ctx.fillRect(bowlCenterX - slimeRad, bowlCenterY - slimeRad, slimeRad * 2, slimeRad * 2);
         });
@@ -3337,7 +3746,12 @@
         ctx.restore();
       }
 
-      ctx.restore();
+      ctx.restore(); // End bowl clip
+
+      // Render Unclipped Super Stretch Strands & Two-Finger Catenary Web OVER the bowl rim
+      if (stretchStrands.size > 0 || stretchDrips.length > 0 || twoFingerWeb.active) {
+        drawSuperStretchStrands();
+      }
 
       // Maga Rising Embers Overlay
       for (let i = magaEmbers.length - 1; i >= 0; i--) {
@@ -3387,7 +3801,7 @@
     animate();
 
     // =========================================================================
-    // 6. TABS, MODALS & PERSISTENT MY SLIME SHELF (localStorage + JSON)
+    // 6. TABS, MODALS, INLINE SAVED JARS SHELF & FULL SHELF (localStorage)
     // =========================================================================
     document.querySelectorAll('.left-tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -3402,7 +3816,7 @@
     function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
-    const SHELF_KEY = 'super_slime_lab_v11_jars';
+    const SHELF_KEY = 'super_slime_lab_v12_jars';
 
     function loadJars() {
       try {
@@ -3416,6 +3830,7 @@
       try {
         localStorage.setItem(SHELF_KEY, JSON.stringify(list));
         document.getElementById('shelfCountBadge').textContent = list.length;
+        renderInlineSavedJars();
       } catch (e) {
         showToast('Storage full! Export JSON backup.');
       }
@@ -3423,11 +3838,11 @@
 
     const SAMPLE_NAMES = [
       'Maga Volcano Fissure',
-      'Aurora Lava Swirl',
+      'Neon Bio-Glow Jelly',
       'Crackly Boba Crunch',
       'Puffer Unicorn Cloud',
-      'Glowy Starlight Jelly',
-      'Dragon Fruit Galaxy'
+      'Galaxy Starlight Swirl',
+      'Dragon Fruit Sorbet'
     ];
 
     function fillRandomSlimeName() {
@@ -3509,12 +3924,38 @@
       showToast(`🫙 Saved "${name}"!`);
     }
 
-    document.getElementById('btnOpenShelf').addEventListener('click', () => {
-      renderShelf();
-      openModal('shelfModal');
-    });
+    function renderInlineSavedJars() {
+      const row = document.getElementById('inlineJarsRow');
+      const list = loadJars();
+      row.innerHTML = '';
 
-    function renderShelf() {
+      if (list.length === 0) {
+        row.innerHTML = `<div class="inline-empty">No jars saved yet.<br/>Tap <strong>Save to Jar</strong>!</div>`;
+        return;
+      }
+
+      list.forEach(jar => {
+        const btn = document.createElement('button');
+        btn.className = 'btn-squish mini-jar-btn';
+        btn.innerHTML = `
+          <div class="mini-jar-lid"></div>
+          <div class="mini-jar-body"><img src="${jar.thumb}" alt="${jar.name}" /></div>
+          <div class="mini-jar-name">${jar.name}</div>
+          <div class="mini-jar-tex">${jar.textureMode}</div>
+        `;
+        btn.onclick = () => loadJar(jar.id);
+        row.appendChild(btn);
+      });
+    }
+
+    function openFullShelfModal() {
+      renderFullShelf();
+      openModal('shelfModal');
+    }
+
+    document.getElementById('btnOpenShelf').addEventListener('click', openFullShelfModal);
+
+    function renderFullShelf() {
       const grid = document.getElementById('shelfGrid');
       const list = loadJars();
       grid.innerHTML = '';
@@ -3533,7 +3974,7 @@
         const card = document.createElement('div');
         card.className = 'jar-card';
         card.innerHTML = `
-          <button onclick="askDeleteJar('${jar.id}', event)" style="position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;border:none;background:#ffe4e6;color:#e11d48;font-weight:800;font-size:11px;cursor:pointer;">✕</button>
+          <button onclick="askDeleteJar('${jar.id}', event)" style="position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;background:#ffe4e6;color:#e11d48;font-weight:800;font-size:11px;">✕</button>
           <div style="width:52px;height:8px;border-radius:4px 4px 0 0;background:linear-gradient(90deg,#6366f1,#a855f7,#ec4899);"></div>
           <img src="${jar.thumb}" alt="${jar.name}" style="width:74px;height:74px;border-radius:14px;border:2px solid #e2e8f0;object-fit:cover;" />
           <div style="font-size:11px;font-weight:800;color:#1e293b;margin-top:6px;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${jar.name}</div>
@@ -3555,6 +3996,8 @@
       charms = JSON.parse(JSON.stringify(jar.charms || []));
       heightCurr.fill(0);
       heightPrev.fill(0);
+      stretchStrands.clear();
+      twoFingerWeb = { active: false, p1: null, p2: null, tension: 0, snapFlash: 0 };
       crustIntegrity = 1.0;
       crackLines = [];
       crackShards = [];
@@ -3580,7 +4023,7 @@
       saveJars(loadJars().filter(j => j.id !== jarToDelete));
       jarToDelete = null;
       closeModal('confirmDeleteModal');
-      renderShelf();
+      renderFullShelf();
     });
 
     function exportJarsJson() {
@@ -3605,7 +4048,7 @@
           const arr = JSON.parse(ev.target.result);
           if (Array.isArray(arr)) {
             saveJars([...arr, ...loadJars()]);
-            renderShelf();
+            renderFullShelf();
             showToast(`📥 Imported ${arr.length} jars!`);
           }
         } catch (err) {
@@ -3618,6 +4061,7 @@
 
     // Initialize UI
     document.getElementById('shelfCountBadge').textContent = loadJars().length;
+    renderInlineSavedJars();
     updateUiAndMeters(false);
   </script>
 </body>
