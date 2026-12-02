@@ -1,0 +1,2810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Super Slime Lab</title>
+  <style>
+    :root {
+      --panel-bg: rgba(255, 255, 255, 0.94);
+      --border-soft: #dbeafe;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --indigo: #4f46e5;
+      --indigo-dark: #312e81;
+      --emerald: #10b981;
+      --pink: #ec4899;
+      --amber: #f59e0b;
+      --sky: #0ea5e9;
+      --violet: #7c3aed;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Trebuchet MS', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 50% 45%, #f0f9ff 0%, #e0e7ff 58%, #fae8ff 100%);
+      color: var(--text-main);
+      overscroll-behavior: none;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 1. COMPACT TOP HEADER BAR */
+    .top-header {
+      height: 52px;
+      padding: 0 12px;
+      background: var(--panel-bg);
+      border-bottom: 2px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 20;
+      flex-shrink: 0;
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #ec4899, #8b5cf6, #06b6d4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      color: #fff;
+      box-shadow: 0 3px 8px rgba(99, 102, 241, 0.25);
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--indigo-dark);
+      letter-spacing: -0.3px;
+    }
+
+    .preset-strip {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: #f1f5f9;
+      padding: 4px 6px;
+      border-radius: 999px;
+      border: 1.5px solid #e2e8f0;
+      overflow-x: auto;
+    }
+
+    .preset-btn {
+      border: 2px solid transparent;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.08s ease, box-shadow 0.12s ease;
+    }
+    .preset-btn:active { transform: scale(0.93); }
+    .preset-btn.active { border-color: #1e293b; box-shadow: 0 2px 5px rgba(0,0,0,0.12); }
+    .p-watery  { background: #e0f2fe; color: #0369a1; }
+    .p-viscous { background: #fef3c7; color: #92400e; }
+    .p-chewy   { background: #ede9fe; color: #5b21b6; }
+    .p-fluffy  { background: #fce7f3; color: #9d174d; }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 13px;
+      font-family: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: transform 0.08s ease;
+    }
+    .btn:active { transform: scale(0.94) translateY(1px); }
+
+    .btn-sound {
+      padding: 6px 10px;
+      background: #fef3c7;
+      border: 2px solid #fcd34d;
+      color: #92400e;
+      font-size: 11px;
+    }
+
+    .btn-shelf {
+      padding: 7px 12px;
+      background: var(--indigo);
+      color: #fff;
+      font-size: 12px;
+      box-shadow: 0 3px 0 var(--indigo-dark);
+    }
+
+    .badge-count {
+      background: rgba(255,255,255,0.25);
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 11px;
+    }
+
+    /* MAIN LANDSCAPE WORKSPACE */
+    .workspace {
+      flex: 1;
+      display: flex;
+      flex-direction: row;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    /* 2. LEFT SIDEBAR (~250px): INGREDIENTS & DECOR */
+    .left-panel {
+      width: 250px;
+      background: var(--panel-bg);
+      border-right: 2px solid var(--border-soft);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      z-index: 10;
+    }
+
+    .tab-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 6px;
+      background: #eef2ff;
+      border-bottom: 2px solid #e0e7ff;
+      flex-shrink: 0;
+    }
+
+    .tab-btn {
+      padding: 7px 4px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 11px;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: #fff;
+      color: var(--indigo);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.06);
+    }
+
+    .shelf-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .shelf-scroll::-webkit-scrollbar { width: 5px; }
+    .shelf-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
+
+    .section-label {
+      font-size: 10px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      padding: 2px 4px;
+    }
+
+    .ing-card {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 14px;
+      border: 2px solid #e2e8f0;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.08s ease;
+    }
+    .ing-card:active { transform: scale(0.95); }
+    .ing-card.glue { background: #ecfeff; border-color: #a5f3fc; }
+    .ing-card.act  { background: #f5f3ff; border-color: #ddd6fe; }
+    .ing-card.foam { background: #fdf2f8; border-color: #fbcfe8; }
+    .ing-card.wat  { background: #eff6ff; border-color: #bfdbfe; }
+
+    .ing-emoji { font-size: 22px; line-height: 1; }
+    .ing-name { font-size: 12.5px; font-weight: 800; color: var(--text-main); }
+    .ing-desc { font-size: 10px; font-weight: 700; color: var(--text-muted); }
+
+    .color-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+    }
+
+    .color-btn {
+      padding: 9px 6px;
+      border-radius: 14px;
+      border: 2px solid #e2e8f0;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .color-btn:active { transform: scale(0.94); }
+
+    .swatch-circle {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+
+    .charm-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    .charm-btn {
+      padding: 7px 4px;
+      border-radius: 12px;
+      border: 2px solid #e2e8f0;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .charm-btn:active { transform: scale(0.94); }
+
+    .hidden { display: none !important; }
+
+    /* 3. CENTER STAGE: MAXIMUM AVAILABLE WIDTH & HEIGHT FOR MAIN BOWL */
+    .center-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .color-discovery-float {
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 12;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 2px solid #c7d2fe;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.12);
+      pointer-events: none;
+    }
+
+    .color-dot {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+      flex-shrink: 0;
+    }
+
+    .discovery-text {
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--indigo-dark);
+      white-space: nowrap;
+    }
+
+    .top-bowl-wrap {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    .toast-banner {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.86);
+      color: #fff;
+      padding: 6px 15px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.22s ease;
+      white-space: nowrap;
+      z-index: 15;
+    }
+
+    /* 4. RIGHT SIDEBAR (~260px): CONTROLS, SCIENCE METERS & SHALLOW SIDE-VIEW BOWL */
+    .right-panel {
+      width: 260px;
+      background: var(--panel-bg);
+      border-left: 2px solid var(--border-soft);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 7px;
+      flex-shrink: 0;
+      z-index: 10;
+      overflow-y: auto;
+    }
+
+    /* Top Section: Fun & Action Buttons */
+    .actions-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .tool-btn {
+      padding: 8px 6px;
+      border-radius: 13px;
+      border: none;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: transform 0.08s ease;
+    }
+    .tool-btn:active { transform: scale(0.94) translateY(1px); }
+
+    .btn-turbo { background: linear-gradient(135deg, #4f46e5, #2563eb); box-shadow: 0 2.5px 0 #1e40af; }
+    .btn-mega  { background: linear-gradient(135deg, #d946ef, #ec4899); box-shadow: 0 2.5px 0 #9d174d; }
+    .btn-bubb  { background: linear-gradient(135deg, #f59e0b, #ea580c); box-shadow: 0 2.5px 0 #9a3412; }
+    .btn-save  { background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 2.5px 0 #047857; }
+    .btn-reset { background: #e2e8f0; color: #334155; box-shadow: 0 2.5px 0 #cbd5e1; grid-column: span 2; padding: 6px; }
+
+    /* Middle Section: Compact Science Lab Meters */
+    .science-card {
+      background: #fff;
+      border: 2px solid #e0e7ff;
+      border-radius: 15px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .science-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .science-title {
+      font-size: 10px;
+      font-weight: 900;
+      text-transform: uppercase;
+      color: var(--indigo);
+    }
+
+    .status-chip {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .meter-row {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .meter-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .meter-track {
+      width: 100%;
+      height: 7px;
+      background: #f1f5f9;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    .fill-visc { background: linear-gradient(90deg, #22d3ee, #3b82f6); }
+    .fill-elas { background: linear-gradient(90deg, #a855f7, #ec4899); }
+    .fill-fluf { background: linear-gradient(90deg, #f472b6, #fb7185); }
+
+    /* Bottom Section: Wide, Shallow Glass Bowl Side-View Cross-Section */
+    .side-view-card {
+      flex: 1;
+      min-height: 128px;
+      max-height: 175px;
+      background: #fff;
+      border: 2px solid #c7d2fe;
+      border-radius: 16px;
+      padding: 7px 8px 6px 8px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.06);
+    }
+
+    .side-view-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 3px;
+      flex-shrink: 0;
+    }
+
+    .side-view-title {
+      font-size: 10px;
+      font-weight: 900;
+      color: var(--indigo-dark);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .side-depth-tag {
+      font-size: 9.5px;
+      font-weight: 800;
+      background: #eef2ff;
+      color: var(--indigo);
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    .side-canvas-wrap {
+      flex: 1;
+      width: 100%;
+      position: relative;
+      min-height: 0;
+    }
+
+    /* MODALS */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: #fff;
+      border-radius: 24px;
+      border: 2px solid #e0e7ff;
+      padding: 20px;
+      width: 100%;
+      max-width: 410px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .modal-box.wide {
+      max-width: 780px;
+      max-height: 86vh;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .shelf-header {
+      padding: 14px 18px;
+      background: linear-gradient(90deg, #eef2ff, #fdf2f8);
+      border-bottom: 2px solid #e0e7ff;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .close-circle {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: #f1f5f9;
+      font-weight: 900;
+      color: #475569;
+      cursor: pointer;
+    }
+
+    .text-input {
+      flex: 1;
+      padding: 10px 13px;
+      border-radius: 13px;
+      border: 2px solid #c7d2fe;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-main);
+      outline: none;
+    }
+    .text-input:focus { border-color: var(--indigo); }
+
+    .shelf-grid {
+      flex: 1;
+      overflow-y: auto;
+      padding: 15px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 12px;
+      background: #f8fafc;
+    }
+
+    .jar-card {
+      background: #fff;
+      border-radius: 18px;
+      border: 2px solid #e0e7ff;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .jar-lid {
+      width: 62px;
+      height: 11px;
+      border-radius: 6px 6px 2px 2px;
+      background: linear-gradient(90deg, #818cf8, #c084fc, #f472b6);
+    }
+
+    .jar-body {
+      width: 86px;
+      height: 86px;
+      border-radius: 16px;
+      border: 3px solid #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      font-size: 18px;
+    }
+
+    .jar-del {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      width: 23px;
+      height: 23px;
+      border-radius: 50%;
+      border: none;
+      background: #ffe4e6;
+      color: #e11d48;
+      font-weight: 900;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    @media (max-width: 820px) {
+      .left-panel { width: 195px; }
+      .right-panel { width: 210px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. COMPACT TOP HEADER BAR -->
+  <header class="top-header">
+    <div class="brand-box">
+      <div class="brand-icon">🧪</div>
+      <div class="brand-title">Super Slime Lab</div>
+    </div>
+
+    <!-- Quick Rheology Switcher Pills -->
+    <div class="preset-strip" role="group" aria-label="Texture Physics Presets">
+      <button id="preset-watery" onclick="applyTexturePreset('watery')" class="preset-btn p-watery">💧 Watery</button>
+      <button id="preset-viscous" onclick="applyTexturePreset('viscous')" class="preset-btn p-viscous active">🍯 Viscous</button>
+      <button id="preset-chewy" onclick="applyTexturePreset('chewy')" class="preset-btn p-chewy">🫧 Chewy</button>
+      <button id="preset-fluffy" onclick="applyTexturePreset('fluffy')" class="preset-btn p-fluffy">☁️ Fluffy Foam</button>
+    </div>
+
+    <div class="header-actions">
+      <button id="btnSoundToggle" class="btn btn-sound">
+        <span id="soundIcon">🔊</span>
+        <span id="soundText">ASMR ON</span>
+      </button>
+
+      <button id="btnOpenShelf" class="btn btn-shelf">
+        <span>🫙</span>
+        <span>My Slime Shelf</span>
+        <span id="jarCountBadge" class="badge-count">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN LANDSCAPE WORKSPACE -->
+  <main class="workspace">
+
+    <!-- 2. LEFT SIDEBAR (~250px): INGREDIENTS & DECOR -->
+    <aside class="left-panel">
+      <div class="tab-bar">
+        <button data-tab="lab" class="tab-btn active">⚗️ Texture</button>
+        <button data-tab="colors" class="tab-btn">🎨 Colors</button>
+        <button data-tab="toppings" class="tab-btn">🦄 Decor</button>
+      </div>
+
+      <div class="shelf-scroll">
+        <!-- Base & Texture Lab (~12% per tap) -->
+        <div id="tab-lab" class="tab-panel" style="display:flex; flex-direction:column; gap:7px;">
+          <div class="section-label">Gradual Dosing (+12% / Tap)</div>
+
+          <button onclick="addIngredient('clearGlue')" class="ing-card glue">
+            <span class="ing-emoji">🧴</span>
+            <div>
+              <div class="ing-name">Clear Glue</div>
+              <div class="ing-desc">+12% Viscous & Gloss</div>
+            </div>
+          </button>
+
+          <button onclick="addIngredient('activator')" class="ing-card act">
+            <span class="ing-emoji">🧪</span>
+            <div>
+              <div class="ing-name">Activator</div>
+              <div class="ing-desc">+12% Chewy & Snap</div>
+            </div>
+          </button>
+
+          <button onclick="addIngredient('foamClay')" class="ing-card foam">
+            <span class="ing-emoji">☁️</span>
+            <div>
+              <div class="ing-name">Foam Clay</div>
+              <div class="ing-desc">+12% Fluffy & Matte</div>
+            </div>
+          </button>
+
+          <button onclick="addIngredient('water')" class="ing-card wat">
+            <span class="ing-emoji">💧</span>
+            <div>
+              <div class="ing-name">Water</div>
+              <div class="ing-desc">+12% Liquid Ripples</div>
+            </div>
+          </button>
+        </div>
+
+        <!-- Primary Color Drops -->
+        <div id="tab-colors" class="tab-panel hidden" style="display:flex; flex-direction:column; gap:8px;">
+          <div class="section-label">Drop & Swirl Pigments</div>
+          <div class="color-grid">
+            <button onclick="dropPaint('Red', [239, 68, 68])" class="color-btn">
+              <span class="swatch-circle" style="background:#ef4444;"></span>
+              <span class="ing-name">Red</span>
+              <span class="ing-desc">PRIMARY</span>
+            </button>
+
+            <button onclick="dropPaint('Yellow', [250, 204, 21])" class="color-btn">
+              <span class="swatch-circle" style="background:#facc15;"></span>
+              <span class="ing-name">Yellow</span>
+              <span class="ing-desc">PRIMARY</span>
+            </button>
+
+            <button onclick="dropPaint('Blue', [37, 99, 235])" class="color-btn">
+              <span class="swatch-circle" style="background:#2563eb;"></span>
+              <span class="ing-name">Blue</span>
+              <span class="ing-desc">PRIMARY</span>
+            </button>
+
+            <button onclick="dropPaint('White', [255, 255, 255])" class="color-btn">
+              <span class="swatch-circle" style="background:#ffffff; border-color:#cbd5e1;"></span>
+              <span class="ing-name">White</span>
+              <span class="ing-desc">PASTEL</span>
+            </button>
+
+            <button onclick="dropPaint('Black', [24, 30, 44])" class="color-btn" style="grid-column: span 2;">
+              <span class="swatch-circle" style="background:#181e2c;"></span>
+              <span class="ing-name">Black</span>
+              <span class="ing-desc">DEEP SHADE</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Toppings & Charms -->
+        <div id="tab-toppings" class="tab-panel hidden" style="display:flex; flex-direction:column; gap:7px;">
+          <div class="section-label">Glitter & Foam Beads</div>
+          <button onclick="sprinkleTopping('sparkle')" class="ing-card" style="background:#fffbeb; border-color:#fde68a;">
+            <span class="ing-emoji">✨</span>
+            <div class="ing-name">Sparkle Glitter</div>
+          </button>
+          <button onclick="sprinkleTopping('foam')" class="ing-card" style="background:#f0f9ff; border-color:#bae6fd;">
+            <span class="ing-emoji">⚪</span>
+            <div class="ing-name">Foam Beads</div>
+          </button>
+
+          <div class="section-label" style="margin-top:3px;">Fun 3D Charms</div>
+          <div id="charmGrid" class="charm-grid"></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 3. CENTER STAGE: EXPANSIVE MAIN TOP-DOWN MIXING BOWL -->
+    <section class="center-stage">
+      <div class="color-discovery-float">
+        <span id="colorSwatch" class="color-dot" style="background-color: #f4f7fc;"></span>
+        <span id="colorNameLabel" class="discovery-text">Pure Glossy Base</span>
+      </div>
+
+      <div id="canvasWrapper" class="top-bowl-wrap">
+        <canvas id="slimeCanvas"></canvas>
+      </div>
+
+      <div id="toastMessage" class="toast-banner">Tap or swirl inside the bowl!</div>
+    </section>
+
+    <!-- 4. RIGHT SIDEBAR (~260px): CONTROLS, SCIENCE METERS & SHALLOW SIDE-VIEW BOWL -->
+    <aside class="right-panel">
+      <!-- Top Section: Fun & Action Buttons -->
+      <div class="actions-grid">
+        <button onclick="triggerTurboMixer()" class="tool-btn btn-turbo">
+          <span>🌪️</span>
+          <span>Turbo Mixer</span>
+        </button>
+
+        <button onclick="triggerMegaDrop()" class="tool-btn btn-mega">
+          <span>🚀</span>
+          <span>Mega Drop</span>
+        </button>
+
+        <button onclick="blowGiantBubble()" class="tool-btn btn-bubb">
+          <span>🫧</span>
+          <span>Blow Bubble</span>
+        </button>
+
+        <button id="btnOpenSave" class="tool-btn btn-save">
+          <span>🫙</span>
+          <span>Save to Jar</span>
+        </button>
+
+        <button onclick="resetBowl()" class="tool-btn btn-reset">
+          <span>🧼</span>
+          <span>Reset Bowl</span>
+        </button>
+      </div>
+
+      <!-- Middle Section: Compact Science Lab Meters -->
+      <div class="science-card">
+        <div class="science-head">
+          <span class="science-title">Science Lab</span>
+          <span id="slimeStatusBadge" class="status-chip">Thick & Viscous</span>
+        </div>
+
+        <div class="meter-row">
+          <div class="meter-labels">
+            <span>Viscosity</span>
+            <span id="valViscosity">48%</span>
+          </div>
+          <div class="meter-track">
+            <div id="barViscosity" class="meter-fill fill-visc" style="width: 48%"></div>
+          </div>
+        </div>
+
+        <div class="meter-row">
+          <div class="meter-labels">
+            <span>Elasticity</span>
+            <span id="valElasticity">45%</span>
+          </div>
+          <div class="meter-track">
+            <div id="barElasticity" class="meter-fill fill-elas" style="width: 45%"></div>
+          </div>
+        </div>
+
+        <div class="meter-row">
+          <div class="meter-labels">
+            <span>Fluffiness</span>
+            <span id="valFluffiness">14%</span>
+          </div>
+          <div class="meter-track">
+            <div id="barFluffiness" class="meter-fill fill-fluf" style="width: 14%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Section: Wide, Shallow Glass Bowl Side-View Cross-Section -->
+      <div class="side-view-card">
+        <div class="side-view-header">
+          <span class="side-view-title">📐 Side-View Cross-Section</span>
+          <span id="sideDepthTag" class="side-depth-tag">Fill: 34%</span>
+        </div>
+        <div id="sideCanvasWrapper" class="side-canvas-wrap">
+          <canvas id="sideCanvas"></canvas>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- MODAL 1: SAVE TO JAR -->
+  <div id="saveModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 style="font-size:17px; font-weight:900; color:var(--indigo-dark);">🫙 Save Slime to Jar</h3>
+        <button onclick="closeModal('saveModal')" class="close-circle">✕</button>
+      </div>
+      <p style="font-size:12px; font-weight:700; color:var(--text-muted);">
+        Name your slime recipe to keep it on your shelf forever!
+      </p>
+      <div style="display:flex; gap:8px;">
+        <input id="slimeNameInput" type="text" maxlength="28" placeholder="e.g., Aurora Galaxy Swirl" class="text-input" />
+        <button onclick="generateRandomName()" class="btn btn-sound" style="padding:0 11px;">🎲 Dice</button>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:4px;">
+        <button onclick="closeModal('saveModal')" class="btn" style="background:#e2e8f0; color:#334155; padding:8px 14px;">Cancel</button>
+        <button onclick="confirmSaveSlime()" class="btn btn-save" style="padding:8px 16px;">Save Forever ✨</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: MY SLIME SHELF -->
+  <div id="shelfModal" class="modal-backdrop">
+    <div class="modal-box wide">
+      <div class="shelf-header">
+        <div>
+          <h3 style="font-size:18px; font-weight:900; color:var(--indigo-dark);">🫙 My Slime Shelf</h3>
+          <p style="font-size:11px; font-weight:700; color:var(--text-muted);">Tap any jar to remix it back in your bowl!</p>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <button onclick="exportShelfBackup()" class="btn btn-sound" style="background:#fff; border-color:#c7d2fe; color:var(--indigo);">📤 Export JSON</button>
+          <button onclick="triggerImportBackup()" class="btn btn-sound" style="background:#fff; border-color:#c7d2fe; color:var(--indigo);">📥 Import</button>
+          <input type="file" id="importFileInput" accept=".json" class="hidden" onchange="handleImportBackup(event)" />
+          <button onclick="closeModal('shelfModal')" class="close-circle">✕</button>
+        </div>
+      </div>
+      <div id="shelfGrid" class="shelf-grid"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: DELETE CONFIRMATION -->
+  <div id="confirmDialog" class="modal-backdrop">
+    <div class="modal-box" style="max-width:330px; text-align:center;">
+      <div style="font-size:34px;">🗑️</div>
+      <h3 style="font-size:16px; font-weight:900;">Remove this Slime Jar?</h3>
+      <p style="font-size:12px; font-weight:700; color:var(--text-muted);">This slime will be removed from your shelf.</p>
+      <div style="display:flex; justify-content:center; gap:10px;">
+        <button onclick="closeModal('confirmDialog')" class="btn" style="background:#e2e8f0; color:#334155; padding:8px 15px;">Keep It</button>
+        <button id="confirmYesBtn" class="btn" style="background:#f43f5e; color:#fff; padding:8px 15px;">Remove</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. WEB AUDIO SYNTHESIZER (RHEOLOGY ASMR & SPEECH)
+    // ==========================================
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playPokeASMR(intensity = 0.85) {
+      if (!soundEnabled) return;
+      initAudio();
+      if (!audioCtx) return;
+
+      const mode = getCurrentTextureMode();
+      const now = audioCtx.currentTime;
+
+      if (mode === 'fluffy') {
+        const bufferSize = Math.floor(audioCtx.sampleRate * 0.14);
+        const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * (Math.random() > 0.72 ? 1.0 : 0.18);
+        }
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = noiseBuffer;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1950, now);
+        filter.Q.setValueAtTime(1.8, now);
+
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.28 * intensity, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        noise.start(now);
+        return;
+      }
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      const filter = audioCtx.createBiquadFilter();
+
+      if (mode === 'watery') {
+        osc.type = 'sine';
+        const f0 = 340 + Math.random() * 140;
+        osc.frequency.setValueAtTime(f0, now);
+        osc.frequency.exponentialRampToValueAtTime(f0 * 2.5, now + 0.09);
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1250, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.24 * intensity, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+      } else if (mode === 'chewy') {
+        osc.type = 'triangle';
+        const f0 = 220 + Math.random() * 60;
+        osc.frequency.setValueAtTime(f0, now);
+        osc.frequency.exponentialRampToValueAtTime(540, now + 0.045);
+        osc.frequency.exponentialRampToValueAtTime(140, now + 0.11);
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(900, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.32 * intensity, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+      } else {
+        osc.type = 'sine';
+        const f0 = 115 + Math.random() * 45;
+        osc.frequency.setValueAtTime(f0, now);
+        osc.frequency.exponentialRampToValueAtTime(f0 * 1.9, now + 0.08);
+        osc.frequency.exponentialRampToValueAtTime(85, now + 0.19);
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(520, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.3 * intensity, now + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+      }
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.21);
+    }
+
+    function playSwirlSquelch(speed = 0.5) {
+      if (!soundEnabled) return;
+      initAudio();
+      if (!audioCtx) return;
+
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      const filter = audioCtx.createBiquadFilter();
+
+      osc.type = 'triangle';
+      const freq = 110 + Math.min(180, speed * 6) + Math.random() * 40;
+      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.exponentialRampToValueAtTime(freq * 0.65, now + 0.12);
+
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(480 + speed * 12, now);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.14, now + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.14);
+    }
+
+    function playPourDoseSound(type) {
+      if (!soundEnabled) return;
+      initAudio();
+      if (!audioCtx) return;
+
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type === 'foamClay' ? 'triangle' : 'sine';
+      const baseF = type === 'water' ? 520 : (type === 'clearGlue' ? 240 : 380);
+      osc.frequency.setValueAtTime(baseF, now);
+      osc.frequency.exponentialRampToValueAtTime(baseF * 1.45, now + 0.09);
+      gain.gain.setValueAtTime(0.2, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.12);
+    }
+
+    function playComicBubblePop() {
+      if (!soundEnabled) return;
+      initAudio();
+      if (!audioCtx) return;
+
+      const now = audioCtx.currentTime;
+      const popOsc = audioCtx.createOscillator();
+      const popGain = audioCtx.createGain();
+      popOsc.type = 'sine';
+      popOsc.frequency.setValueAtTime(220, now);
+      popOsc.frequency.exponentialRampToValueAtTime(980, now + 0.06);
+      popGain.gain.setValueAtTime(0.38, now);
+      popGain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+      popOsc.connect(popGain);
+      popGain.connect(audioCtx.destination);
+      popOsc.start(now);
+      popOsc.stop(now + 0.09);
+
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((freq, idx) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        const t = now + 0.07 + idx * 0.055;
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.14, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(t);
+        osc.stop(t + 0.13);
+      });
+    }
+
+    function playTurboMotor() {
+      if (!soundEnabled) return;
+      initAudio();
+      if (!audioCtx) return;
+
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      const filter = audioCtx.createBiquadFilter();
+
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(95, now);
+      osc.frequency.linearRampToValueAtTime(380, now + 0.65);
+      osc.frequency.linearRampToValueAtTime(120, now + 1.45);
+
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(680, now);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.16, now + 0.15);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 1.5);
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 1.55);
+    }
+
+    function announceSpeech(text) {
+      if (!soundEnabled || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'en-US';
+        utter.rate = 1.05;
+        utter.pitch = 1.18;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
+
+    document.getElementById('btnSoundToggle').addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
+      document.getElementById('soundText').textContent = soundEnabled ? 'ASMR ON' : 'Muted';
+      if (soundEnabled) playPokeASMR(0.8);
+    });
+
+    // ==========================================
+    // 2. CHARMS CATALOG & UI SETUP
+    // ==========================================
+    const CHARM_ITEMS = [
+      { id: 'dragon', emoji: '🐉', name: 'Dragon' },
+      { id: 'unicorn', emoji: '🦄', name: 'Unicorn' },
+      { id: 'star', emoji: '⭐', name: 'Star' },
+      { id: 'car', emoji: '🏎️', name: 'Race Car' },
+      { id: 'dino', emoji: '🦖', name: 'Dino' },
+      { id: 'flag', emoji: '🏁', name: 'Flag' },
+      { id: 'dragonfruit', emoji: '🍉', name: 'Dragon Fruit' },
+      { id: 'orange', emoji: '🍊', name: 'Orange' }
+    ];
+
+    const charmGridEl = document.getElementById('charmGrid');
+    CHARM_ITEMS.forEach(item => {
+      const btn = document.createElement('button');
+      btn.className = 'charm-btn';
+      btn.innerHTML = `<span style="font-size:20px;">${item.emoji}</span><span style="font-size:10px; font-weight:800; color:#334155;">${item.name}</span>`;
+      btn.onclick = () => addCharm(item.emoji, item.name);
+      charmGridEl.appendChild(btn);
+    });
+
+    // ==========================================
+    // 3. 2D HEIGHT-FIELD (72x72) & FLUID COLOR BUFFER (140x140)
+    // ==========================================
+    const H_RES = 72;
+    let heightCurr = new Float32Array(H_RES * H_RES);
+    let heightPrev = new Float32Array(H_RES * H_RES);
+
+    const C_RES = 140;
+    let colorR = new Float32Array(C_RES * C_RES);
+    let colorG = new Float32Array(C_RES * C_RES);
+    let colorB = new Float32Array(C_RES * C_RES);
+    let nextR = new Float32Array(C_RES * C_RES);
+    let nextG = new Float32Array(C_RES * C_RES);
+    let nextB = new Float32Array(C_RES * C_RES);
+
+    const simCanvas = document.createElement('canvas');
+    simCanvas.width = C_RES;
+    simCanvas.height = C_RES;
+    const simCtx = simCanvas.getContext('2d');
+    const simImgData = simCtx.createImageData(C_RES, C_RES);
+
+    // Shallow fill fraction (~25% to 48% of shallow bowl height)
+    let slimeProps = {
+      viscosity: 48,
+      elasticity: 45,
+      fluffiness: 14,
+      slimeFill: 0.34,
+      gloss: 0.85,
+      addedColors: [],
+      lastDetectedColor: 'Pure Glossy Base'
+    };
+
+    let glitters = [];
+    let charms = [];
+    let internalBubbles = [];
+    let pourSplashes = [];
+    let turboFrames = 0;
+    let giantBubble = { active: false, radius: 0, wobble: 0 };
+    let confettiBurst = [];
+
+    function seedInternalBubbles() {
+      internalBubbles = [];
+      for (let i = 0; i < 22; i++) {
+        internalBubbles.push({
+          nx: (Math.random() - 0.5) * 1.65,
+          ny: (Math.random() - 0.5) * 1.65,
+          depthFrac: 0.2 + Math.random() * 0.65,
+          r: 1.8 + Math.random() * 2.8,
+          wobbleOffset: Math.random() * Math.PI * 2
+        });
+      }
+    }
+    seedInternalBubbles();
+
+    function fillFluidBase(r, g, b) {
+      colorR.fill(r);
+      colorG.fill(g);
+      colorB.fill(b);
+      heightCurr.fill(0);
+      heightPrev.fill(0);
+    }
+    fillFluidBase(244, 247, 252);
+
+    function getCurrentTextureMode() {
+      if (slimeProps.fluffiness >= 55) return 'fluffy';
+      if (slimeProps.viscosity <= 36) return 'watery';
+      if (slimeProps.elasticity >= 65 && slimeProps.viscosity >= 55) return 'chewy';
+      return 'viscous';
+    }
+
+    function pokeHeightMap(nx, ny, depth = -22, radiusNorm = 0.14) {
+      const mode = getCurrentTextureMode();
+      let effDepth = depth;
+      let effRad = radiusNorm;
+
+      if (mode === 'watery') {
+        effDepth = depth * 0.95;
+        effRad = radiusNorm * 0.85;
+      } else if (mode === 'viscous') {
+        effDepth = depth * 1.38;
+        effRad = radiusNorm * 1.24;
+      } else if (mode === 'chewy') {
+        effDepth = depth * 0.82;
+        effRad = radiusNorm * 0.78;
+      } else if (mode === 'fluffy') {
+        effDepth = depth * 1.32;
+        effRad = radiusNorm * 1.15;
+      }
+
+      const cx = (nx * 0.5 + 0.5) * H_RES;
+      const cy = (ny * 0.5 + 0.5) * H_RES;
+      const rad = effRad * H_RES;
+      const radSq = rad * rad;
+
+      const minX = Math.max(1, Math.floor(cx - rad * 1.7));
+      const maxX = Math.min(H_RES - 2, Math.ceil(cx + rad * 1.7));
+      const minY = Math.max(1, Math.floor(cy - rad * 1.7));
+      const maxY = Math.min(H_RES - 2, Math.ceil(cy + rad * 1.7));
+
+      for (let y = minY; y <= maxY; y++) {
+        for (let x = minX; x <= maxX; x++) {
+          const dx = x - cx;
+          const dy = y - cy;
+          const dSq = dx * dx + dy * dy;
+          if (dSq < radSq * 2.4) {
+            const normD = dSq / radSq;
+            let profile;
+            if (mode === 'fluffy') {
+              profile = normD < 0.55 ? 1.0 : Math.exp(-(normD - 0.55) * 3.2) - 0.18 * Math.exp(-normD * 1.2);
+            } else if (mode === 'viscous') {
+              profile = Math.exp(-normD * 1.45);
+            } else {
+              profile = (1 - normD) * Math.exp(-normD * 1.35);
+            }
+            const idx = y * H_RES + x;
+            heightCurr[idx] += effDepth * profile;
+            heightCurr[idx] = Math.max(-52, Math.min(40, heightCurr[idx]));
+            if (mode !== 'watery') {
+              heightPrev[idx] = heightCurr[idx];
+            }
+          }
+        }
+      }
+    }
+
+    function kneadSmoothHeightMap(nx, ny, radiusNorm = 0.22) {
+      const cx = (nx * 0.5 + 0.5) * H_RES;
+      const cy = (ny * 0.5 + 0.5) * H_RES;
+      const rad = radiusNorm * H_RES;
+      const radSq = rad * rad;
+
+      const minX = Math.max(1, Math.floor(cx - rad * 1.4));
+      const maxX = Math.min(H_RES - 2, Math.ceil(cx + rad * 1.4));
+      const minY = Math.max(1, Math.floor(cy - rad * 1.4));
+      const maxY = Math.min(H_RES - 2, Math.ceil(cy + rad * 1.4));
+
+      for (let y = minY; y <= maxY; y++) {
+        for (let x = minX; x <= maxX; x++) {
+          const dx = x - cx;
+          const dy = y - cy;
+          const dSq = dx * dx + dy * dy;
+          if (dSq < radSq) {
+            const w = Math.exp(-dSq / (radSq * 0.5)) * 0.35;
+            const idx = y * H_RES + x;
+            heightCurr[idx] *= (1 - w);
+            heightPrev[idx] = heightCurr[idx];
+          }
+        }
+      }
+    }
+
+    function advectFluidStroke(nx1, ny1, nx2, ny2) {
+      const dx = nx2 - nx1;
+      const dy = ny2 - ny1;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 0.001) return;
+
+      const mode = getCurrentTextureMode();
+      const brushRad = mode === 'viscous' ? 0.28 : (mode === 'chewy' ? 0.21 : (mode === 'fluffy' ? 0.25 : 0.22));
+      const pullStrength = mode === 'viscous' ? 0.90 : (mode === 'chewy' ? 0.72 : (mode === 'fluffy' ? 0.78 : 0.65));
+      const brushRadSq = brushRad * brushRad;
+
+      glitters.forEach(gl => {
+        const gdx = gl.nx - nx2;
+        const gdy = gl.ny - ny2;
+        const dSq = gdx * gdx + gdy * gdy;
+        if (dSq < brushRadSq * 1.5) {
+          const influence = Math.exp(-dSq / (brushRadSq * 0.7));
+          gl.nx += (dx * 0.65 - gdy * 0.14) * influence;
+          gl.ny += (dy * 0.65 + gdx * 0.14) * influence;
+          const r = Math.hypot(gl.nx, gl.ny);
+          if (r > 0.92) {
+            gl.nx *= 0.92 / r;
+            gl.ny *= 0.92 / r;
+          }
+        }
+      });
+
+      charms.forEach(ch => {
+        const cdx = ch.nx - nx2;
+        const cdy = ch.ny - ny2;
+        const dSq = cdx * cdx + cdy * cdy;
+        if (dSq < brushRadSq * 1.8) {
+          const influence = Math.exp(-dSq / (brushRadSq * 0.8));
+          ch.nx += (dx * 0.55 - cdy * 0.12) * influence;
+          ch.ny += (dy * 0.55 + cdx * 0.12) * influence;
+          ch.angle += (dx * cdy - dy * cdx) * 2.2 * influence;
+          const r = Math.hypot(ch.nx, ch.ny);
+          if (r > 0.84) {
+            ch.nx *= 0.84 / r;
+            ch.ny *= 0.84 / r;
+          }
+        }
+      });
+
+      const cx = (nx2 * 0.5 + 0.5) * C_RES;
+      const cy = (ny2 * 0.5 + 0.5) * C_RES;
+      const px = dx * C_RES * 0.5;
+      const py = dy * C_RES * 0.5;
+      const radPx = brushRad * (C_RES * 0.5);
+      const radPxSq = radPx * radPx;
+
+      const minX = Math.max(1, Math.floor(cx - radPx * 1.6));
+      const maxX = Math.min(C_RES - 2, Math.ceil(cx + radPx * 1.6));
+      const minY = Math.max(1, Math.floor(cy - radPx * 1.6));
+      const maxY = Math.min(C_RES - 2, Math.ceil(cy + radPx * 1.6));
+
+      nextR.set(colorR);
+      nextG.set(colorG);
+      nextB.set(colorB);
+
+      for (let y = minY; y <= maxY; y++) {
+        for (let x = minX; x <= maxX; x++) {
+          const rx = x - cx;
+          const ry = y - cy;
+          const dSq = rx * rx + ry * ry;
+          if (dSq < radPxSq * 2.4) {
+            const w = Math.exp(-dSq / (radPxSq * 0.65));
+            const srcX = Math.max(1, Math.min(C_RES - 2, x - (px * pullStrength - ry * 0.14) * w));
+            const srcY = Math.max(1, Math.min(C_RES - 2, y - (py * pullStrength + rx * 0.14) * w));
+
+            const x0 = Math.floor(srcX);
+            const y0 = Math.floor(srcY);
+            const fx = srcX - x0;
+            const fy = srcY - y0;
+
+            const i00 = y0 * C_RES + x0;
+            const i10 = i00 + 1;
+            const i01 = i00 + C_RES;
+            const i11 = i01 + 1;
+
+            const rVal = (colorR[i00] * (1 - fx) + colorR[i10] * fx) * (1 - fy) +
+                         (colorR[i01] * (1 - fx) + colorR[i11] * fx) * fy;
+            const gVal = (colorG[i00] * (1 - fx) + colorG[i10] * fx) * (1 - fy) +
+                         (colorG[i01] * (1 - fx) + colorG[i11] * fx) * fy;
+            const bVal = (colorB[i00] * (1 - fx) + colorB[i10] * fx) * (1 - fy) +
+                         (colorB[i01] * (1 - fx) + colorB[i11] * fx) * fy;
+
+            const idx = y * C_RES + x;
+            const blend = (mode === 'watery' ? 0.08 : 0.035) * w;
+            const avgR = (colorR[idx - 1] + colorR[idx + 1] + colorR[idx - C_RES] + colorR[idx + C_RES]) * 0.25;
+            const avgG = (colorG[idx - 1] + colorG[idx + 1] + colorG[idx - C_RES] + colorG[idx + C_RES]) * 0.25;
+            const avgB = (colorB[idx - 1] + colorB[idx + 1] + colorB[idx - C_RES] + colorB[idx + C_RES]) * 0.25;
+
+            nextR[idx] = rVal * (1 - blend) + avgR * blend;
+            nextG[idx] = gVal * (1 - blend) + avgG * blend;
+            nextB[idx] = bVal * (1 - blend) + avgB * blend;
+          }
+        }
+      }
+
+      colorR.set(nextR);
+      colorG.set(nextG);
+      colorB.set(nextB);
+    }
+
+    function applyTurboVortexStep() {
+      const cx = C_RES * 0.5;
+      const cy = C_RES * 0.5;
+      nextR.set(colorR);
+      nextG.set(colorG);
+      nextB.set(colorB);
+
+      for (let y = 1; y < C_RES - 1; y++) {
+        for (let x = 1; x < C_RES - 1; x++) {
+          const rx = x - cx;
+          const ry = y - cy;
+          const dist = Math.hypot(rx, ry);
+          if (dist < cx * 0.98) {
+            const angle = 0.14 * (1 - dist / (cx * 1.2));
+            const cosA = Math.cos(-angle);
+            const sinA = Math.sin(-angle);
+            const srcX = Math.max(1, Math.min(C_RES - 2, cx + rx * cosA - ry * sinA));
+            const srcY = Math.max(1, Math.min(C_RES - 2, cy + rx * sinA + ry * cosA));
+
+            const x0 = Math.floor(srcX);
+            const y0 = Math.floor(srcY);
+            const fx = srcX - x0;
+            const fy = srcY - y0;
+
+            const i00 = y0 * C_RES + x0;
+            const i10 = i00 + 1;
+            const i01 = i00 + C_RES;
+            const i11 = i01 + 1;
+
+            const rVal = (colorR[i00] * (1 - fx) + colorR[i10] * fx) * (1 - fy) +
+                         (colorR[i01] * (1 - fx) + colorR[i11] * fx) * fy;
+            const gVal = (colorG[i00] * (1 - fx) + colorG[i10] * fx) * (1 - fy) +
+                         (colorG[i01] * (1 - fx) + colorG[i11] * fx) * fy;
+            const bVal = (colorB[i00] * (1 - fx) + colorB[i10] * fx) * (1 - fy) +
+                         (colorB[i01] * (1 - fx) + colorB[i11] * fx) * fy;
+
+            const idx = y * C_RES + x;
+            const avgR = (colorR[idx - 1] + colorR[idx + 1] + colorR[idx - C_RES] + colorR[idx + C_RES]) * 0.25;
+            const avgG = (colorG[idx - 1] + colorG[idx + 1] + colorG[idx - C_RES] + colorG[idx + C_RES]) * 0.25;
+            const avgB = (colorB[idx - 1] + colorB[idx + 1] + colorB[idx - C_RES] + colorB[idx + C_RES]) * 0.25;
+
+            nextR[idx] = rVal * 0.94 + avgR * 0.06;
+            nextG[idx] = gVal * 0.94 + avgG * 0.06;
+            nextB[idx] = bVal * 0.94 + avgB * 0.06;
+          }
+        }
+      }
+
+      colorR.set(nextR);
+      colorG.set(nextG);
+      colorB.set(nextB);
+
+      glitters.forEach(gl => {
+        const nx = gl.nx * Math.cos(0.11) - gl.ny * Math.sin(0.11);
+        const ny = gl.nx * Math.sin(0.11) + gl.ny * Math.cos(0.11);
+        gl.nx = nx;
+        gl.ny = ny;
+      });
+      charms.forEach(ch => {
+        const nx = ch.nx * Math.cos(0.11) - ch.ny * Math.sin(0.11);
+        const ny = ch.nx * Math.sin(0.11) + ch.ny * Math.cos(0.11);
+        ch.nx = nx;
+        ch.ny = ny;
+        ch.angle += 0.14;
+      });
+    }
+
+    function stepHeightField() {
+      const mode = getCurrentTextureMode();
+
+      if (mode === 'watery') {
+        const damping = 0.968;
+        for (let y = 1; y < H_RES - 1; y++) {
+          for (let x = 1; x < H_RES - 1; x++) {
+            const idx = y * H_RES + x;
+            const neighbors =
+              heightCurr[idx - 1] +
+              heightCurr[idx + 1] +
+              heightCurr[idx - H_RES] +
+              heightCurr[idx + H_RES];
+            heightPrev[idx] = (neighbors * 0.5 - heightPrev[idx]) * damping;
+          }
+        }
+        const temp = heightCurr;
+        heightCurr = heightPrev;
+        heightPrev = temp;
+      } else if (mode === 'viscous') {
+        const levelRate = 0.986;
+        const spread = 0.065;
+        for (let y = 1; y < H_RES - 1; y++) {
+          for (let x = 1; x < H_RES - 1; x++) {
+            const idx = y * H_RES + x;
+            const avgNeighbors = (
+              heightCurr[idx - 1] +
+              heightCurr[idx + 1] +
+              heightCurr[idx - H_RES] +
+              heightCurr[idx + H_RES]
+            ) * 0.25;
+            heightPrev[idx] = (heightCurr[idx] * (1 - spread) + avgNeighbors * spread) * levelRate;
+          }
+        }
+        heightCurr.set(heightPrev);
+      } else if (mode === 'chewy') {
+        const snapReturn = 0.88;
+        const tension = 0.14;
+        for (let y = 1; y < H_RES - 1; y++) {
+          for (let x = 1; x < H_RES - 1; x++) {
+            const idx = y * H_RES + x;
+            const avgNeighbors = (
+              heightCurr[idx - 1] +
+              heightCurr[idx + 1] +
+              heightCurr[idx - H_RES] +
+              heightCurr[idx + H_RES]
+            ) * 0.25;
+            heightPrev[idx] = (heightCurr[idx] * (1 - tension) + avgNeighbors * tension) * snapReturn;
+          }
+        }
+        heightCurr.set(heightPrev);
+      } else {
+        const memoryRetention = 0.9992;
+        const microCreep = 0.008;
+        for (let y = 1; y < H_RES - 1; y++) {
+          for (let x = 1; x < H_RES - 1; x++) {
+            const idx = y * H_RES + x;
+            const avgNeighbors = (
+              heightCurr[idx - 1] +
+              heightCurr[idx + 1] +
+              heightCurr[idx - H_RES] +
+              heightCurr[idx + H_RES]
+            ) * 0.25;
+            heightPrev[idx] = (heightCurr[idx] * (1 - microCreep) + avgNeighbors * microCreep) * memoryRetention;
+          }
+        }
+        heightCurr.set(heightPrev);
+      }
+    }
+
+    // ==========================================
+    // 4. COLOR DISCOVERY & SCIENCE METERS
+    // ==========================================
+    function sampleDominantColor() {
+      let sumR = 0, sumG = 0, sumB = 0, count = 0;
+      const half = C_RES * 0.5;
+      const maxR = half * 0.85;
+
+      for (let y = 16; y < C_RES - 16; y += 4) {
+        for (let x = 16; x < C_RES - 16; x += 4) {
+          if (Math.hypot(x - half, y - half) <= maxR) {
+            const idx = y * C_RES + x;
+            sumR += colorR[idx];
+            sumG += colorG[idx];
+            sumB += colorB[idx];
+            count++;
+          }
+        }
+      }
+      if (count === 0) return [244, 247, 252];
+      return [Math.round(sumR / count), Math.round(sumG / count), Math.round(sumB / count)];
+    }
+
+    function classifyColorName(rgb) {
+      const [r, g, b] = rgb;
+      const max = Math.max(r, g, b);
+      const min = Math.min(r, g, b);
+      const lightness = (max + min) / 2;
+      const sat = max === min ? 0 : (max - min) / (255 - Math.abs(2 * lightness - 255));
+
+      if (lightness > 235 && sat < 0.14) return 'Pure Glossy Base';
+      if (lightness < 52) return 'Galaxy Black';
+      if (sat < 0.16) return 'Cloud Silver';
+
+      let hue = 0;
+      if (max === r) hue = ((g - b) / (max - min)) * 60;
+      else if (max === g) hue = (2 + (b - r) / (max - min)) * 60;
+      else hue = (4 + (r - g) / (max - min)) * 60;
+      if (hue < 0) hue += 360;
+
+      const isPastel = lightness > 180;
+      const prefix = isPastel ? 'Pastel ' : (lightness < 95 ? 'Deep ' : '');
+
+      if (hue < 16 || hue >= 342) return isPastel ? 'Strawberry Pink' : 'Ruby Red';
+      if (hue >= 16 && hue < 44) return prefix + 'Tangerine Orange';
+      if (hue >= 44 && hue < 68) return prefix + 'Sunny Yellow';
+      if (hue >= 68 && hue < 155) return isPastel ? 'Mint Green' : 'Emerald Green';
+      if (hue >= 155 && hue < 200) return prefix + 'Aqua Cyan';
+      if (hue >= 200 && hue < 255) return prefix + 'Ocean Blue';
+      if (hue >= 255 && hue < 308) return prefix + 'Royal Purple';
+      return prefix + 'Bubblegum Pink';
+    }
+
+    function getFormulaPrefix(newColorName) {
+      const c = slimeProps.addedColors;
+      if (newColorName.includes('Purple') && c.includes('Red') && c.includes('Blue')) {
+        return 'Red + Blue = ' + newColorName + '!';
+      }
+      if (newColorName.includes('Green') && c.includes('Yellow') && c.includes('Blue')) {
+        return 'Yellow + Blue = ' + newColorName + '!';
+      }
+      if (newColorName.includes('Orange') && c.includes('Red') && c.includes('Yellow')) {
+        return 'Red + Yellow = ' + newColorName + '!';
+      }
+      if (newColorName.includes('Pink') && c.includes('Red') && c.includes('White')) {
+        return 'Red + White = ' + newColorName + '!';
+      }
+      return newColorName;
+    }
+
+    function updateScienceAndColorUI(announceNew = false) {
+      const v = Math.round(slimeProps.viscosity);
+      const e = Math.round(slimeProps.elasticity);
+      const f = Math.round(slimeProps.fluffiness);
+      const fillPct = Math.round(slimeProps.slimeFill * 100);
+
+      document.getElementById('valViscosity').textContent = v + '%';
+      document.getElementById('barViscosity').style.width = v + '%';
+
+      document.getElementById('valElasticity').textContent = e + '%';
+      document.getElementById('barElasticity').style.width = e + '%';
+
+      document.getElementById('valFluffiness').textContent = f + '%';
+      document.getElementById('barFluffiness').style.width = f + '%';
+
+      document.getElementById('sideDepthTag').textContent = `Fill: ${fillPct}%`;
+
+      const mode = getCurrentTextureMode();
+      const badge = document.getElementById('slimeStatusBadge');
+
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+      const activePresetBtn = document.getElementById('preset-' + mode);
+      if (activePresetBtn) activePresetBtn.classList.add('active');
+
+      if (mode === 'watery') {
+        badge.textContent = 'Watery Ripples';
+        badge.style.background = '#e0f2fe';
+        badge.style.color = '#0369a1';
+      } else if (mode === 'fluffy') {
+        badge.textContent = 'Fluffy Memory Foam';
+        badge.style.background = '#fce7f3';
+        badge.style.color = '#9d174d';
+      } else if (mode === 'chewy') {
+        badge.textContent = 'Chewy & Snappy';
+        badge.style.background = '#ede9fe';
+        badge.style.color = '#5b21b6';
+      } else {
+        badge.textContent = 'Thick & Viscous';
+        badge.style.background = '#fef3c7';
+        badge.style.color = '#92400e';
+      }
+
+      const domRgb = sampleDominantColor();
+      const detected = classifyColorName(domRgb);
+      const bannerText = getFormulaPrefix(detected);
+
+      document.getElementById('colorSwatch').style.backgroundColor = `rgb(${domRgb[0]}, ${domRgb[1]}, ${domRgb[2]})`;
+      document.getElementById('colorNameLabel').textContent = bannerText;
+
+      if (announceNew && detected !== slimeProps.lastDetectedColor && detected !== 'Pure Glossy Base') {
+        slimeProps.lastDetectedColor = detected;
+        announceSpeech(bannerText);
+        showToast('🎨 ' + bannerText);
+      }
+    }
+
+    // ==========================================
+    // 5. GRADUAL DOSING (~12% PER TAP) & ACTIONS
+    // ==========================================
+    function showToast(msg) {
+      const toast = document.getElementById('toastMessage');
+      toast.textContent = msg;
+      toast.style.opacity = '1';
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => {
+        toast.style.opacity = '0';
+      }, 2100);
+    }
+
+    function spawnPourSplash(color) {
+      pourSplashes.push({
+        nx: (Math.random() - 0.5) * 0.45,
+        color,
+        life: 24
+      });
+    }
+
+    // Gradual ~12% dosing per tap (7-8 taps to fill)
+    function addIngredient(type) {
+      playPourDoseSound(type);
+      const dropX = (Math.random() - 0.5) * 0.35;
+      const dropY = (Math.random() - 0.5) * 0.35;
+      pokeHeightMap(dropX, dropY, -16, 0.18);
+
+      if (type === 'clearGlue') {
+        slimeProps.viscosity = Math.min(100, slimeProps.viscosity + 12);
+        slimeProps.gloss = Math.min(1.0, slimeProps.gloss + 0.08);
+        slimeProps.fluffiness = Math.max(0, slimeProps.fluffiness - 6);
+        slimeProps.slimeFill = Math.min(0.48, slimeProps.slimeFill + 0.02);
+        spawnPourSplash('rgba(165, 243, 252, 0.9)');
+        showToast(`🧴 +12% Clear Glue (Viscosity ${Math.round(slimeProps.viscosity)}%)`);
+      } else if (type === 'activator') {
+        slimeProps.elasticity = Math.min(100, slimeProps.elasticity + 12);
+        slimeProps.viscosity = Math.min(100, slimeProps.viscosity + 7);
+        slimeProps.fluffiness = Math.max(0, slimeProps.fluffiness - 6);
+        spawnPourSplash('rgba(196, 181, 253, 0.9)');
+        showToast(`🧪 +12% Activator (Elasticity ${Math.round(slimeProps.elasticity)}%)`);
+      } else if (type === 'foamClay') {
+        slimeProps.fluffiness = Math.min(100, slimeProps.fluffiness + 12);
+        slimeProps.gloss = Math.max(0.12, slimeProps.gloss - 0.1);
+        slimeProps.slimeFill = Math.min(0.50, slimeProps.slimeFill + 0.025);
+        dropPaintBlob((Math.random() - 0.5) * 0.25, (Math.random() - 0.5) * 0.25, [255, 250, 252], 0.16);
+        spawnPourSplash('rgba(251, 207, 232, 0.95)');
+        showToast(`☁️ +12% Foam Clay (Fluffiness ${Math.round(slimeProps.fluffiness)}%)`);
+      } else if (type === 'water') {
+        slimeProps.viscosity = Math.max(12, slimeProps.viscosity - 12);
+        slimeProps.elasticity = Math.max(15, slimeProps.elasticity - 9);
+        slimeProps.fluffiness = Math.max(0, slimeProps.fluffiness - 9);
+        slimeProps.gloss = Math.min(1.0, slimeProps.gloss + 0.07);
+        slimeProps.slimeFill = Math.min(0.48, slimeProps.slimeFill + 0.015);
+        spawnPourSplash('rgba(147, 197, 253, 0.9)');
+        showToast(`💧 +12% Water (Viscosity ${Math.round(slimeProps.viscosity)}%)`);
+      }
+      updateScienceAndColorUI(false);
+    }
+
+    function applyTexturePreset(preset) {
+      heightCurr.fill(0);
+      heightPrev.fill(0);
+      if (preset === 'watery') {
+        slimeProps.viscosity = 22;
+        slimeProps.elasticity = 30;
+        slimeProps.fluffiness = 5;
+        slimeProps.gloss = 1.0;
+        pokeHeightMap(0, 0, -28, 0.15);
+        playPokeASMR(0.95);
+        showToast('💧 Watery: Fast concentric ripples!');
+      } else if (preset === 'viscous') {
+        slimeProps.viscosity = 56;
+        slimeProps.elasticity = 52;
+        slimeProps.fluffiness = 10;
+        slimeProps.gloss = 0.92;
+        pokeHeightMap(0, 0, -30, 0.22);
+        playPokeASMR(0.95);
+        showToast('🍯 Viscous: Deep slow-relaxing honey dimples!');
+      } else if (preset === 'chewy') {
+        slimeProps.viscosity = 78;
+        slimeProps.elasticity = 86;
+        slimeProps.fluffiness = 12;
+        slimeProps.gloss = 0.78;
+        pokeHeightMap(0, 0, -26, 0.14);
+        playPokeASMR(0.95);
+        showToast('🫧 Chewy: Firm dimples that snap back briskly!');
+      } else if (preset === 'fluffy') {
+        slimeProps.viscosity = 65;
+        slimeProps.elasticity = 48;
+        slimeProps.fluffiness = 85;
+        slimeProps.gloss = 0.15;
+        pokeHeightMap(-0.22, 0, -28, 0.18);
+        pokeHeightMap(0.22, 0, -28, 0.18);
+        playPokeASMR(0.95);
+        showToast('☁️ Fluffy Foam: Holds memory-foam finger dents!');
+      }
+      updateScienceAndColorUI(false);
+    }
+
+    function dropPaintBlob(nx, ny, rgb, radNorm = 0.22) {
+      const cx = (nx * 0.5 + 0.5) * C_RES;
+      const cy = (ny * 0.5 + 0.5) * C_RES;
+      const rad = radNorm * (C_RES * 0.5);
+      const radSq = rad * rad;
+
+      const minX = Math.max(1, Math.floor(cx - rad * 1.4));
+      const maxX = Math.min(C_RES - 2, Math.ceil(cx + rad * 1.4));
+      const minY = Math.max(1, Math.floor(cy - rad * 1.4));
+      const maxY = Math.min(C_RES - 2, Math.ceil(cy + rad * 1.4));
+
+      for (let y = minY; y <= maxY; y++) {
+        for (let x = minX; x <= maxX; x++) {
+          const dx = x - cx;
+          const dy = y - cy;
+          const dSq = dx * dx + dy * dy;
+          if (dSq < radSq * 1.6) {
+            const alpha = Math.max(0, Math.min(1, 1 - Math.pow(dSq / radSq, 2.2)));
+            if (alpha > 0.01) {
+              const idx = y * C_RES + x;
+              colorR[idx] = colorR[idx] * (1 - alpha) + rgb[0] * alpha;
+              colorG[idx] = colorG[idx] * (1 - alpha) + rgb[1] * alpha;
+              colorB[idx] = colorB[idx] * (1 - alpha) + rgb[2] * alpha;
+            }
+          }
+        }
+      }
+      pokeHeightMap(nx, ny, -18, radNorm * 0.85);
+    }
+
+    function dropPaint(colorName, rgb) {
+      playPourDoseSound('clearGlue');
+      const angle = Math.random() * Math.PI * 2;
+      const dist = 0.15 + Math.random() * 0.42;
+      const nx = Math.cos(angle) * dist;
+      const ny = Math.sin(angle) * dist;
+
+      dropPaintBlob(nx, ny, rgb, 0.25);
+
+      if (!slimeProps.addedColors.includes(colorName)) {
+        slimeProps.addedColors.push(colorName);
+      }
+      showToast(`🎨 Dropped ${colorName}! Swirl slowly to marble & blend`);
+    }
+
+    function sprinkleTopping(type) {
+      playPourDoseSound('water');
+      const palettes = {
+        sparkle: ['#fbbf24', '#f59e0b', '#fef08a', '#ec4899', '#38bdf8', '#ffffff'],
+        foam: ['#ffffff', '#f8fafc', '#cbd5e1']
+      };
+      const cols = palettes[type] || ['#ffffff'];
+
+      for (let i = 0; i < 28; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const dist = Math.random() * 0.84;
+        glitters.push({
+          nx: Math.cos(angle) * dist,
+          ny: Math.sin(angle) * dist,
+          depthFrac: 0.15 + Math.random() * 0.72,
+          size: type === 'foam' ? (4.5 + Math.random() * 3.5) : (2.2 + Math.random() * 2.5),
+          color: cols[Math.floor(Math.random() * cols.length)],
+          type
+        });
+      }
+      if (glitters.length > 260) {
+        glitters.splice(0, glitters.length - 260);
+      }
+      pokeHeightMap((Math.random() - 0.5) * 0.4, (Math.random() - 0.5) * 0.4, -12, 0.22);
+      showToast(`✨ Sprinkled ${type === 'foam' ? 'Foam Beads' : 'Sparkle Glitter'}!`);
+    }
+
+    function addCharm(emoji, name) {
+      playPokeASMR(0.9);
+      const angle = Math.random() * Math.PI * 2;
+      const dist = Math.random() * 0.68;
+      const nx = Math.cos(angle) * dist;
+      const ny = Math.sin(angle) * dist;
+
+      charms.push({
+        nx,
+        ny,
+        depthFrac: 0.25 + Math.random() * 0.52,
+        emoji,
+        angle: (Math.random() - 0.5) * 0.7
+      });
+      if (charms.length > 26) charms.shift();
+
+      pokeHeightMap(nx, ny, -22, 0.16);
+      showToast(`${emoji} Dropped ${name} charm into the bowl!`);
+    }
+
+    function triggerTurboMixer() {
+      playTurboMotor();
+      turboFrames = 85;
+      showToast('🌪️ TURBO MIXER! Vortex swirling!');
+    }
+
+    function triggerMegaDrop() {
+      playComicBubblePop();
+      sprinkleTopping('sparkle');
+      sprinkleTopping('foam');
+      for (let i = 0; i < 6; i++) {
+        const item = CHARM_ITEMS[Math.floor(Math.random() * CHARM_ITEMS.length)];
+        addCharm(item.emoji, item.name);
+      }
+      for (let i = 0; i < 48; i++) {
+        confettiBurst.push({
+          x: centerX + (Math.random() - 0.5) * bowlRadius * 1.4,
+          y: centerY - bowlRadius * 0.5,
+          vx: (Math.random() - 0.5) * 8,
+          vy: -4 - Math.random() * 7,
+          color: ['#ef4444', '#f59e0b', '#10b981', '#3b82f6', '#ec4899'][i % 5],
+          size: 6 + Math.random() * 5,
+          life: 65
+        });
+      }
+      showToast('🚀 MEGA DROP! Topping explosion!');
+    }
+
+    function blowGiantBubble() {
+      playPokeASMR(1.0);
+      giantBubble.active = true;
+      giantBubble.radius = Math.min(bowlRadius * 0.92, (giantBubble.radius || bowlRadius * 0.34) + bowlRadius * 0.25);
+      showToast('🫧 Tap the giant slime bubble to POP it!');
+    }
+
+    function resetBowl() {
+      playPourDoseSound('water');
+      fillFluidBase(244, 247, 252);
+      glitters = [];
+      charms = [];
+      seedInternalBubbles();
+      giantBubble.active = false;
+      giantBubble.radius = 0;
+      slimeProps = {
+        viscosity: 48,
+        elasticity: 45,
+        fluffiness: 14,
+        slimeFill: 0.34,
+        gloss: 0.85,
+        addedColors: [],
+        lastDetectedColor: 'Pure Glossy Base'
+      };
+      pokeHeightMap(0, 0, -24, 0.32);
+      updateScienceAndColorUI(false);
+      showToast('🧼 Fresh clean bowl ready!');
+    }
+
+    // ==========================================
+    // 6. DUAL CANVAS RENDERING: EXPANSIVE TOP BOWL & WIDE SHALLOW SIDE BOWL
+    // ==========================================
+    const canvas = document.getElementById('slimeCanvas');
+    const ctx = canvas.getContext('2d');
+    const sideCanvas = document.getElementById('sideCanvas');
+    const sideCtx = sideCanvas.getContext('2d');
+
+    let centerX = 0;
+    let centerY = 0;
+    let bowlRadius = 240;
+    let sideW = 230;
+    let sideH = 120;
+
+    function resizeCanvases() {
+      const topWrap = document.getElementById('canvasWrapper');
+      const topRect = topWrap.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+
+      canvas.width = topRect.width * dpr;
+      canvas.height = topRect.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      centerX = topRect.width / 2;
+      centerY = topRect.height / 2;
+      // Fill almost the entire center stage without being squeezed
+      bowlRadius = Math.min(topRect.width, topRect.height) * 0.475;
+      bowlRadius = Math.max(130, bowlRadius);
+
+      const sideWrap = document.getElementById('sideCanvasWrapper');
+      const sideRect = sideWrap.getBoundingClientRect();
+      sideW = sideRect.width;
+      sideH = sideRect.height;
+      sideCanvas.width = sideW * dpr;
+      sideCanvas.height = sideH * dpr;
+      sideCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resizeCanvases);
+    resizeCanvases();
+
+    const activePointers = new Map();
+    let stirMixCounter = 0;
+
+    function screenToNormalizedBowl(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+      const slimeRad = bowlRadius * 0.92;
+      return {
+        nx: (x - centerX) / slimeRad,
+        ny: (y - centerY) / slimeRad,
+        distFromCenter: Math.hypot(x - centerX, y - centerY)
+      };
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      initAudio();
+      canvas.setPointerCapture(e.pointerId);
+      const pos = screenToNormalizedBowl(e.clientX, e.clientY);
+
+      if (giantBubble.active && pos.distFromCenter <= giantBubble.radius + 18) {
+        giantBubble.active = false;
+        giantBubble.radius = 0;
+        playComicBubblePop();
+        pokeHeightMap(pos.nx * 0.5, pos.ny * 0.5, -34, 0.35);
+        showToast('💥 POP!! Giant bubble burst!');
+        return;
+      }
+
+      if (Math.hypot(pos.nx, pos.ny) <= 1.02) {
+        activePointers.set(e.pointerId, {
+          nx: pos.nx,
+          ny: pos.ny,
+          lastSoundTime: performance.now()
+        });
+        pokeHeightMap(pos.nx, pos.ny, -28, 0.14);
+        playPokeASMR(0.85);
+      }
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (!activePointers.has(e.pointerId)) return;
+      const prev = activePointers.get(e.pointerId);
+      const curr = screenToNormalizedBowl(e.clientX, e.clientY);
+
+      if (Math.hypot(curr.nx, curr.ny) <= 1.05) {
+        const strokeDist = Math.hypot(curr.nx - prev.nx, curr.ny - prev.ny);
+        if (strokeDist > 0.004) {
+          const mode = getCurrentTextureMode();
+          if (mode === 'fluffy') {
+            kneadSmoothHeightMap(curr.nx, curr.ny, 0.24);
+          } else {
+            pokeHeightMap(curr.nx, curr.ny, -14, 0.13);
+          }
+          advectFluidStroke(prev.nx, prev.ny, curr.nx, curr.ny);
+
+          const now = performance.now();
+          if (now - prev.lastSoundTime > 120 && strokeDist > 0.015) {
+            playSwirlSquelch(strokeDist * 120);
+            prev.lastSoundTime = now;
+          }
+
+          stirMixCounter++;
+          if (stirMixCounter % 18 === 0) {
+            updateScienceAndColorUI(true);
+          }
+        }
+        prev.nx = curr.nx;
+        prev.ny = curr.ny;
+      }
+    });
+
+    function releasePointer(e) {
+      activePointers.delete(e.pointerId);
+      updateScienceAndColorUI(true);
+    }
+    canvas.addEventListener('pointerup', releasePointer);
+    canvas.addEventListener('pointercancel', releasePointer);
+
+    function renderViscousSurfaceTexture() {
+      const data = simImgData.data;
+      const mode = getCurrentTextureMode();
+      const glossStrength = mode === 'fluffy' ? 0.05 : (mode === 'watery' ? 1.25 : (0.45 + slimeProps.gloss * 0.8));
+      const fluffGrain = mode === 'fluffy' ? Math.max(0.65, slimeProps.fluffiness / 100) : (slimeProps.fluffiness / 100);
+      const normalScale = mode === 'fluffy' ? 0.22 : (mode === 'watery' ? 0.19 : 0.16);
+
+      const lx = -0.55;
+      const ly = -0.65;
+      const lz = 0.52;
+
+      for (let y = 0; y < C_RES; y++) {
+        const hy = Math.min(H_RES - 2, Math.max(1, Math.floor((y / C_RES) * H_RES)));
+        for (let x = 0; x < C_RES; x++) {
+          const hx = Math.min(H_RES - 2, Math.max(1, Math.floor((x / C_RES) * H_RES)));
+          const hIdx = hy * H_RES + hx;
+          const hVal = heightCurr[hIdx];
+
+          const dX = (heightCurr[hIdx - 1] - heightCurr[hIdx + 1]) * normalScale;
+          const dY = (heightCurr[hIdx - H_RES] - heightCurr[hIdx + H_RES]) * normalScale;
+
+          const invLen = 1.0 / Math.hypot(dX, dY, 1.0);
+          const nx = dX * invLen;
+          const ny = dY * invLen;
+          const nz = invLen;
+
+          const dentAO = hVal < 0 ? Math.max(0.76, 1.0 + hVal * 0.0055) : 1.0;
+          const diff = Math.max(0.68, (nx * lx + ny * ly + nz * lz + 0.44)) * dentAO;
+
+          const specDot = Math.max(0, nx * lx + ny * ly + nz * lz);
+          const specPower = mode === 'watery' ? 18 : 13;
+          const specular = Math.pow(specDot, specPower) * 155 * glossStrength;
+
+          let microFluff = 0;
+          if (fluffGrain > 0.12) {
+            const hash = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
+            const noise = (hash - Math.floor(hash)) - 0.5;
+            microFluff = noise * fluffGrain * 15.0;
+          }
+
+          const cIdx = y * C_RES + x;
+          const pIdx = cIdx * 4;
+
+          data[pIdx]     = Math.min(255, Math.max(0, colorR[cIdx] * diff + specular + microFluff));
+          data[pIdx + 1] = Math.min(255, Math.max(0, colorG[cIdx] * diff + specular + microFluff));
+          data[pIdx + 2] = Math.min(255, Math.max(0, colorB[cIdx] * diff + specular + microFluff));
+          data[pIdx + 3] = 255;
+        }
+      }
+
+      simCtx.putImageData(simImgData, 0, 0);
+    }
+
+    // ==========================================
+    // WIDE, SHALLOW KITCHEN MIXING BOWL SIDE-VIEW CROSS-SECTION
+    // ==========================================
+    function traceShallowBowlPath(c, leftTopX, rightTopX, topY, botY) {
+      const midX = (leftTopX + rightTopX) * 0.5;
+      const baseHalfW = (rightTopX - leftTopX) * 0.27;
+      c.beginPath();
+      c.moveTo(leftTopX, topY);
+      // Curved outward-flaring kitchen mixing bowl left wall
+      c.bezierCurveTo(
+        leftTopX + 2, topY + (botY - topY) * 0.62,
+        midX - baseHalfW - 14, botY,
+        midX - baseHalfW, botY
+      );
+      // Flat stable base
+      c.lineTo(midX + baseHalfW, botY);
+      // Curved outward-flaring right wall
+      c.bezierCurveTo(
+        midX + baseHalfW + 14, botY,
+        rightTopX - 2, topY + (botY - topY) * 0.62,
+        rightTopX, topY
+      );
+    }
+
+    function renderSideCrossSection() {
+      sideCtx.clearRect(0, 0, sideW, sideH);
+
+      // Wide, shallow proportions (e.g., ~2.6:1 width-to-height ratio)
+      const padX = 10;
+      const availW = sideW - padX * 2;
+      const maxBowlH = Math.min(sideH - 18, availW * 0.40);
+      const botY = sideH - 9;
+      const topY = botY - maxBowlH;
+      const leftTopX = padX;
+      const rightTopX = sideW - padX;
+      const bowlSpanW = rightTopX - leftTopX;
+      const bowlSpanH = botY - topY;
+
+      // 1. Glass Bowl Interior Fill & Clip
+      sideCtx.save();
+      traceShallowBowlPath(sideCtx, leftTopX, rightTopX, topY, botY);
+      sideCtx.closePath();
+      sideCtx.fillStyle = 'rgba(241, 245, 249, 0.85)';
+      sideCtx.fill();
+      sideCtx.clip();
+
+      // Shallow slime fill (~25% to 48% of the shallow bowl's height)
+      const fillHeightPx = bowlSpanH * slimeProps.slimeFill;
+      const baseSurfaceY = botY - fillHeightPx;
+
+      // Sample 1D cross-section surface profile across X
+      const cols = 48;
+      const profileY = new Float32Array(cols + 1);
+
+      for (let i = 0; i <= cols; i++) {
+        const u = i / cols;
+        const hx = Math.min(H_RES - 2, Math.max(1, Math.floor(u * (H_RES - 1))));
+
+        let minH = heightCurr[Math.floor(H_RES * 0.5) * H_RES + hx];
+        let maxH = minH;
+        for (let hy = 6; hy < H_RES - 6; hy += 3) {
+          const val = heightCurr[hy * H_RES + hx];
+          if (val < minH) minH = val;
+          if (val > maxH) maxH = val;
+        }
+        const combinedH = Math.abs(minH) >= Math.abs(maxH) ? minH : maxH;
+        // Realistic shallow deformation proportional to shallow slime thickness
+        const dispPx = -combinedH * 0.42;
+        profileY[i] = Math.min(botY - 3, Math.max(topY + 4, baseSurfaceY + dispPx));
+      }
+
+      // Draw Marbled Cross-Section Slime Layer
+      const sliceCount = 24;
+      const sliceW = bowlSpanW / sliceCount;
+      const midRow = Math.floor(C_RES * 0.5);
+
+      for (let s = 0; s < sliceCount; s++) {
+        const cx = Math.min(C_RES - 1, Math.floor(((s + 0.5) / sliceCount) * C_RES));
+        const idx = midRow * C_RES + cx;
+        const r = Math.round(colorR[idx]);
+        const g = Math.round(colorG[idx]);
+        const b = Math.round(colorB[idx]);
+
+        const xLeft = leftTopX + s * sliceW;
+        const pIdx1 = Math.floor((s / sliceCount) * cols);
+        const pIdx2 = Math.min(cols, Math.ceil(((s + 1) / sliceCount) * cols));
+
+        sideCtx.beginPath();
+        sideCtx.moveTo(xLeft - 0.5, botY);
+        sideCtx.lineTo(xLeft - 0.5, profileY[pIdx1]);
+        sideCtx.lineTo(xLeft + sliceW + 0.5, profileY[pIdx2]);
+        sideCtx.lineTo(xLeft + sliceW + 0.5, botY);
+        sideCtx.closePath();
+
+        const alpha = getCurrentTextureMode() === 'fluffy' ? 0.98 : 0.88;
+        sideCtx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha})`;
+        sideCtx.fill();
+      }
+
+      // Internal Air Bubbles inside shallow slime layer
+      const mode = getCurrentTextureMode();
+      internalBubbles.forEach(bub => {
+        bub.wobbleOffset += 0.03;
+        const bx = leftTopX + (bub.nx * 0.5 + 0.5) * (bowlSpanW - 24) + 12 + Math.sin(bub.wobbleOffset) * 1.2;
+        const colI = Math.min(cols, Math.max(0, Math.round(((bx - leftTopX) / bowlSpanW) * cols)));
+        const surfAtX = profileY[colI];
+        const availableH = Math.max(3, botY - surfAtX - 3);
+        const by = surfAtX + 2 + bub.depthFrac * availableH;
+
+        sideCtx.beginPath();
+        sideCtx.arc(bx, by, mode === 'fluffy' ? bub.r * 0.65 : bub.r * 0.85, 0, Math.PI * 2);
+        sideCtx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+        sideCtx.fill();
+      });
+
+      // Glitter Flecks inside shallow slime
+      glitters.forEach(gl => {
+        const gx = leftTopX + (gl.nx * 0.5 + 0.5) * (bowlSpanW - 18) + 9;
+        const colI = Math.min(cols, Math.max(0, Math.round(((gx - leftTopX) / bowlSpanW) * cols)));
+        const surfAtX = profileY[colI];
+        const availableH = Math.max(2, botY - surfAtX - 2);
+        const gy = surfAtX + 1.5 + (gl.depthFrac || 0.35) * availableH;
+
+        sideCtx.beginPath();
+        sideCtx.arc(gx, gy, gl.size * 0.72, 0, Math.PI * 2);
+        sideCtx.fillStyle = gl.color;
+        sideCtx.fill();
+      });
+
+      // Embedded Charms inside shallow slime
+      sideCtx.font = '14px sans-serif';
+      sideCtx.textAlign = 'center';
+      sideCtx.textBaseline = 'middle';
+      charms.forEach(ch => {
+        const cx = leftTopX + (ch.nx * 0.5 + 0.5) * (bowlSpanW - 28) + 14;
+        const colI = Math.min(cols, Math.max(0, Math.round(((cx - leftTopX) / bowlSpanW) * cols)));
+        const surfAtX = profileY[colI];
+        const availableH = Math.max(4, botY - surfAtX - 4);
+        const cy = surfAtX + 3 + (ch.depthFrac || 0.4) * availableH;
+
+        sideCtx.save();
+        sideCtx.translate(cx, cy);
+        sideCtx.rotate(ch.angle * 0.4);
+        sideCtx.fillText(ch.emoji, 0, 0);
+        sideCtx.restore();
+      });
+
+      // Top Meniscus Highlight Line
+      sideCtx.beginPath();
+      for (let i = 0; i <= cols; i++) {
+        const px = leftTopX + (i / cols) * bowlSpanW;
+        const py = profileY[i];
+        if (i === 0) sideCtx.moveTo(px, py);
+        else sideCtx.lineTo(px, py);
+      }
+      sideCtx.lineWidth = mode === 'fluffy' ? 2.0 : 2.8;
+      sideCtx.strokeStyle = mode === 'fluffy' ? 'rgba(255,255,255,0.7)' : 'rgba(255,255,255,0.95)';
+      sideCtx.stroke();
+
+      // Pouring Splash Droplets
+      for (let i = pourSplashes.length - 1; i >= 0; i--) {
+        const sp = pourSplashes[i];
+        const sx = leftTopX + (sp.nx * 0.5 + 0.5) * bowlSpanW;
+        const progress = 1 - sp.life / 24;
+        const sy = topY + progress * (baseSurfaceY - topY);
+
+        sideCtx.beginPath();
+        sideCtx.arc(sx, sy, 4.5 * (1 - progress * 0.35), 0, Math.PI * 2);
+        sideCtx.fillStyle = sp.color;
+        sideCtx.fill();
+        sp.life--;
+        if (sp.life <= 0) pourSplashes.splice(i, 1);
+      }
+
+      sideCtx.restore();
+
+      // Active Finger Pressing Indicator at matching X position
+      activePointers.forEach(ptr => {
+        const fx = leftTopX + (ptr.nx * 0.5 + 0.5) * bowlSpanW;
+        const colI = Math.min(cols, Math.max(0, Math.round(((fx - leftTopX) / bowlSpanW) * cols)));
+        const fy = profileY[colI];
+
+        sideCtx.save();
+        sideCtx.beginPath();
+        sideCtx.roundRect(fx - 7, Math.max(2, topY - 10), 14, Math.max(12, fy - Math.max(2, topY - 10) + 4), [0, 0, 7, 7]);
+        sideCtx.fillStyle = 'rgba(253, 186, 116, 0.88)';
+        sideCtx.fill();
+        sideCtx.lineWidth = 1.5;
+        sideCtx.strokeStyle = '#f97316';
+        sideCtx.stroke();
+        sideCtx.restore();
+      });
+
+      // 2. Glass Mixing Bowl Outer Rim & Foot Ring
+      sideCtx.save();
+      traceShallowBowlPath(sideCtx, leftTopX, rightTopX, topY, botY);
+      sideCtx.lineWidth = 3;
+      sideCtx.strokeStyle = '#94a3b8';
+      sideCtx.stroke();
+
+      // Rolled glass lip at top edges
+      sideCtx.lineCap = 'round';
+      sideCtx.lineWidth = 4.5;
+      sideCtx.strokeStyle = '#cbd5e1';
+      sideCtx.beginPath();
+      sideCtx.moveTo(leftTopX - 3, topY);
+      sideCtx.lineTo(leftTopX + 4, topY);
+      sideCtx.moveTo(rightTopX - 4, topY);
+      sideCtx.lineTo(rightTopX + 3, topY);
+      sideCtx.stroke();
+
+      // Base foot ring
+      const midX = (leftTopX + rightTopX) * 0.5;
+      const footHalfW = bowlSpanW * 0.24;
+      sideCtx.beginPath();
+      sideCtx.moveTo(midX - footHalfW, botY + 2);
+      sideCtx.lineTo(midX + footHalfW, botY + 2);
+      sideCtx.lineWidth = 3;
+      sideCtx.strokeStyle = '#94a3b8';
+      sideCtx.stroke();
+      sideCtx.restore();
+    }
+
+    function mainLoop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (turboFrames > 0) {
+        turboFrames--;
+        applyTurboVortexStep();
+        pokeHeightMap(
+          Math.cos(turboFrames * 0.35) * 0.35,
+          Math.sin(turboFrames * 0.35) * 0.35,
+          -14,
+          0.16
+        );
+        if (turboFrames % 15 === 0) {
+          updateScienceAndColorUI(true);
+        }
+      }
+
+      stepHeightField();
+      renderViscousSurfaceTexture();
+      renderSideCrossSection();
+
+      // Expansive Top-Down Ceramic Mixing Bowl
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(centerX, centerY + 12, bowlRadius + 10, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(79, 70, 229, 0.14)';
+      ctx.fill();
+
+      const rimGrad = ctx.createLinearGradient(centerX - bowlRadius, centerY - bowlRadius, centerX + bowlRadius, centerY + bowlRadius);
+      rimGrad.addColorStop(0, '#ffffff');
+      rimGrad.addColorStop(1, '#e0e7ff');
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, bowlRadius + 9, 0, Math.PI * 2);
+      ctx.fillStyle = rimGrad;
+      ctx.fill();
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = '#c7d2fe';
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, bowlRadius - 3, 0, Math.PI * 2);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fill();
+      ctx.restore();
+
+      // Slime Surface inside Top Bowl
+      const slimeRad = bowlRadius * 0.92;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, slimeRad, 0, Math.PI * 2);
+      ctx.clip();
+
+      ctx.drawImage(
+        simCanvas,
+        centerX - slimeRad,
+        centerY - slimeRad,
+        slimeRad * 2,
+        slimeRad * 2
+      );
+
+      const rimShadow = ctx.createRadialGradient(centerX, centerY, slimeRad * 0.74, centerX, centerY, slimeRad);
+      rimShadow.addColorStop(0, 'rgba(15, 23, 42, 0)');
+      rimShadow.addColorStop(1, 'rgba(15, 23, 42, 0.16)');
+      ctx.fillStyle = rimShadow;
+      ctx.fillRect(centerX - slimeRad, centerY - slimeRad, slimeRad * 2, slimeRad * 2);
+
+      // Glitters & Foam Beads
+      glitters.forEach(gl => {
+        const hx = Math.min(H_RES - 1, Math.max(0, Math.floor((gl.nx * 0.5 + 0.5) * H_RES)));
+        const hy = Math.min(H_RES - 1, Math.max(0, Math.floor((gl.ny * 0.5 + 0.5) * H_RES)));
+        const hDisp = heightCurr[hy * H_RES + hx] * 0.35;
+
+        const gx = centerX + gl.nx * slimeRad;
+        const gy = centerY + gl.ny * slimeRad - hDisp;
+
+        ctx.beginPath();
+        ctx.arc(gx, gy, gl.size, 0, Math.PI * 2);
+        ctx.fillStyle = gl.color;
+        ctx.fill();
+        if (gl.type === 'foam') {
+          ctx.lineWidth = 0.8;
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.5)';
+          ctx.stroke();
+        }
+      });
+
+      // 3D Charms
+      ctx.font = '32px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      charms.forEach(ch => {
+        const hx = Math.min(H_RES - 1, Math.max(0, Math.floor((ch.nx * 0.5 + 0.5) * H_RES)));
+        const hy = Math.min(H_RES - 1, Math.max(0, Math.floor((ch.ny * 0.5 + 0.5) * H_RES)));
+        const hDisp = heightCurr[hy * H_RES + hx] * 0.45;
+
+        const cx = centerX + ch.nx * slimeRad;
+        const cy = centerY + ch.ny * slimeRad - hDisp;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(ch.angle);
+        ctx.shadowColor = 'rgba(15, 23, 42, 0.25)';
+        ctx.shadowBlur = 5;
+        ctx.shadowOffsetY = 3;
+        ctx.fillText(ch.emoji, 0, 0);
+        ctx.restore();
+      });
+
+      // Studio Gloss Reflection Arc
+      const mode = getCurrentTextureMode();
+      if (slimeProps.gloss > 0.35 && mode !== 'fluffy') {
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(
+          centerX - slimeRad * 0.36,
+          centerY - slimeRad * 0.38,
+          slimeRad * 0.34,
+          slimeRad * 0.13,
+          -Math.PI / 4,
+          0,
+          Math.PI * 2
+        );
+        ctx.fillStyle = `rgba(255, 255, 255, ${0.18 + slimeProps.gloss * 0.38})`;
+        ctx.fill();
+        ctx.restore();
+      }
+
+      ctx.restore();
+
+      // Giant Bubble Overlay
+      if (giantBubble.active && giantBubble.radius > 0) {
+        giantBubble.wobble += 0.08;
+        const rx = giantBubble.radius + Math.sin(giantBubble.wobble) * 4;
+        const ry = giantBubble.radius + Math.cos(giantBubble.wobble) * 4;
+        const dom = sampleDominantColor();
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(centerX, centerY, rx, ry, 0, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${dom[0]}, ${dom[1]}, ${dom[2]}, 0.34)`;
+        ctx.fill();
+        ctx.lineWidth = 3.5;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.ellipse(centerX - rx * 0.34, centerY - ry * 0.34, rx * 0.22, ry * 0.1, -Math.PI / 4, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Confetti Burst
+      for (let i = confettiBurst.length - 1; i >= 0; i--) {
+        const p = confettiBurst[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.32;
+        p.life--;
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x, p.y, p.size, p.size * 0.6);
+        if (p.life <= 0) confettiBurst.splice(i, 1);
+      }
+
+      requestAnimationFrame(mainLoop);
+    }
+    mainLoop();
+
+    // ==========================================
+    // 7. TABS, MODALS & PERSISTENT SLIME SHELF
+    // ==========================================
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        const target = btn.getAttribute('data-tab');
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+        document.getElementById('tab-' + target).classList.remove('hidden');
+      });
+    });
+
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    const STORAGE_KEY = 'super_slime_lab_v5_shelf';
+
+    function loadSavedJars() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveJarsToStorage(jars) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(jars));
+        updateJarCountBadge();
+      } catch (e) {
+        showToast('Storage full! Export a JSON backup first.');
+      }
+    }
+
+    function updateJarCountBadge() {
+      document.getElementById('jarCountBadge').textContent = loadSavedJars().length;
+    }
+
+    const RANDOM_SLIME_NAMES = [
+      'Aurora Galaxy Swirl',
+      'Dragon Fruit Crunch',
+      'Turbo Dino Marble',
+      'Unicorn Cloud Butter',
+      'Rainbow Starlight Goo',
+      'Mint Bubblegum Dream',
+      'Cosmic Berry Vortex',
+      'Golden Treasure Slime'
+    ];
+
+    function generateRandomName() {
+      const pick = RANDOM_SLIME_NAMES[Math.floor(Math.random() * RANDOM_SLIME_NAMES.length)];
+      document.getElementById('slimeNameInput').value = pick;
+    }
+
+    document.getElementById('btnOpenSave').addEventListener('click', () => {
+      const dom = sampleDominantColor();
+      const colorName = classifyColorName(dom);
+      document.getElementById('slimeNameInput').value = `${colorName} Slime`;
+      openModal('saveModal');
+    });
+
+    function captureFluidSnapshot() {
+      const snapCanvas = document.createElement('canvas');
+      snapCanvas.width = 64;
+      snapCanvas.height = 64;
+      const sCtx = snapCanvas.getContext('2d');
+      sCtx.drawImage(simCanvas, 0, 0, 64, 64);
+      const img = sCtx.getImageData(0, 0, 64, 64).data;
+      const rArr = [], gArr = [], bArr = [];
+      for (let i = 0; i < img.length; i += 4) {
+        rArr.push(img[i]);
+        gArr.push(img[i + 1]);
+        bArr.push(img[i + 2]);
+      }
+      return { rArr, gArr, bArr };
+    }
+
+    function restoreFluidSnapshot(snap) {
+      if (!snap || !snap.rArr) return;
+      const snapCanvas = document.createElement('canvas');
+      snapCanvas.width = 64;
+      snapCanvas.height = 64;
+      const sCtx = snapCanvas.getContext('2d');
+      const imgData = sCtx.createImageData(64, 64);
+      for (let i = 0; i < snap.rArr.length; i++) {
+        imgData.data[i * 4] = snap.rArr[i];
+        imgData.data[i * 4 + 1] = snap.gArr[i];
+        imgData.data[i * 4 + 2] = snap.bArr[i];
+        imgData.data[i * 4 + 3] = 255;
+      }
+      sCtx.putImageData(imgData, 0, 0);
+
+      const upCanvas = document.createElement('canvas');
+      upCanvas.width = C_RES;
+      upCanvas.height = C_RES;
+      const uCtx = upCanvas.getContext('2d');
+      uCtx.drawImage(snapCanvas, 0, 0, C_RES, C_RES);
+      const upData = uCtx.getImageData(0, 0, C_RES, C_RES).data;
+      for (let i = 0; i < C_RES * C_RES; i++) {
+        colorR[i] = upData[i * 4];
+        colorG[i] = upData[i * 4 + 1];
+        colorB[i] = upData[i * 4 + 2];
+      }
+    }
+
+    function confirmSaveSlime() {
+      const name = document.getElementById('slimeNameInput').value.trim() || 'My Magic Slime';
+      const domRgb = sampleDominantColor();
+      const colorLabel = classifyColorName(domRgb);
+
+      renderViscousSurfaceTexture();
+      const thumbDataUrl = simCanvas.toDataURL('image/png');
+
+      const newJar = {
+        id: 'jar_' + Date.now(),
+        name,
+        colorLabel,
+        domRgb,
+        thumbDataUrl,
+        snapshot: captureFluidSnapshot(),
+        props: JSON.parse(JSON.stringify(slimeProps)),
+        glitters: JSON.parse(JSON.stringify(glitters)),
+        charms: JSON.parse(JSON.stringify(charms))
+      };
+
+      const jars = loadSavedJars();
+      jars.unshift(newJar);
+      saveJarsToStorage(jars);
+
+      closeModal('saveModal');
+      playComicBubblePop();
+      announceSpeech('Saved to your shelf!');
+      showToast(`🫙 Saved "${name}" to My Slime Shelf!`);
+    }
+
+    document.getElementById('btnOpenShelf').addEventListener('click', () => {
+      renderShelfGrid();
+      openModal('shelfModal');
+    });
+
+    function renderShelfGrid() {
+      const grid = document.getElementById('shelfGrid');
+      const jars = loadSavedJars();
+      grid.innerHTML = '';
+
+      if (jars.length === 0) {
+        grid.innerHTML = `
+          <div style="grid-column: 1 / -1; text-align:center; padding: 36px 12px;">
+            <div style="font-size:44px; margin-bottom:8px;">🫙</div>
+            <h4 style="font-size:16px; font-weight:900; color:#334155;">Your Slime Shelf is Empty!</h4>
+            <p style="font-size:12px; font-weight:700; color:#64748b; margin-top:4px;">Mix colors and charms in the bowl, then tap <b>Save to Jar</b> to keep your slime forever.</p>
+          </div>
+        `;
+        return;
+      }
+
+      jars.forEach(jar => {
+        const topCharms = (jar.charms || []).slice(0, 4).map(c => c.emoji).join(' ');
+        const bgStyle = jar.thumbDataUrl
+          ? `background-image: url('${jar.thumbDataUrl}'); background-size: cover; background-position: center;`
+          : `background-color: rgb(${jar.domRgb[0]}, ${jar.domRgb[1]}, ${jar.domRgb[2]});`;
+
+        const card = document.createElement('div');
+        card.className = 'jar-card';
+        card.innerHTML = `
+          <button onclick="askDeleteJar('${jar.id}', event)" class="jar-del" title="Delete Jar">✕</button>
+          <div onclick="loadJarIntoBowl('${jar.id}')" style="display:flex; flex-direction:column; align-items:center; width:100%;">
+            <div class="jar-lid"></div>
+            <div class="jar-body" style="${bgStyle}">
+              <span>${topCharms || '✨'}</span>
+            </div>
+            <div style="font-size:13px; font-weight:900; color:#1e293b; margin-top:8px;">${jar.name}</div>
+            <div style="font-size:11px; font-weight:800; color:var(--indigo);">${jar.colorLabel}</div>
+            <span style="margin-top:6px; padding:4px 10px; border-radius:999px; background:#eef2ff; color:var(--indigo); font-size:10px; font-weight:900;">Remix in Bowl</span>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function loadJarIntoBowl(id) {
+      const jars = loadSavedJars();
+      const found = jars.find(j => j.id === id);
+      if (!found) return;
+
+      restoreFluidSnapshot(found.snapshot);
+      slimeProps = JSON.parse(JSON.stringify(found.props));
+      if (typeof slimeProps.slimeFill !== 'number') slimeProps.slimeFill = 0.34;
+      glitters = JSON.parse(JSON.stringify(found.glitters || []));
+      charms = JSON.parse(JSON.stringify(found.charms || []));
+      heightCurr.fill(0);
+      heightPrev.fill(0);
+      giantBubble.active = false;
+      giantBubble.radius = 0;
+
+      pokeHeightMap(0, 0, -24, 0.25);
+      updateScienceAndColorUI(false);
+      closeModal('shelfModal');
+      playPokeASMR(0.95);
+      showToast(`🫙 Loaded "${found.name}"! Tap to squish or add more!`);
+    }
+
+    let pendingDeleteId = null;
+    function askDeleteJar(id, event) {
+      event.stopPropagation();
+      pendingDeleteId = id;
+      openModal('confirmDialog');
+    }
+
+    document.getElementById('confirmYesBtn').addEventListener('click', () => {
+      if (!pendingDeleteId) return;
+      const jars = loadSavedJars().filter(j => j.id !== pendingDeleteId);
+      saveJarsToStorage(jars);
+      pendingDeleteId = null;
+      closeModal('confirmDialog');
+      renderShelfGrid();
+      showToast('Jar removed from shelf.');
+    });
+
+    function exportShelfBackup() {
+      const jars = loadSavedJars();
+      const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(jars));
+      const dlAnchor = document.createElement('a');
+      dlAnchor.setAttribute('href', dataStr);
+      dlAnchor.setAttribute('download', 'super_slime_shelf_backup.json');
+      document.body.appendChild(dlAnchor);
+      dlAnchor.click();
+      dlAnchor.remove();
+      showToast('📤 Backup file exported!');
+    }
+
+    function triggerImportBackup() {
+      document.getElementById('importFileInput').click();
+    }
+
+    function handleImportBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (Array.isArray(imported)) {
+            const current = loadSavedJars();
+            saveJarsToStorage([...imported, ...current]);
+            renderShelfGrid();
+            showToast(`📥 Imported ${imported.length} slime jars!`);
+          }
+        } catch (err) {
+          showToast('Invalid backup file.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    updateScienceAndColorUI(false);
+    updateJarCountBadge();
+  </script>
+</body>
+</html>
