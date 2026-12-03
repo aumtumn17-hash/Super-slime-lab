@@ -8,7 +8,7 @@
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap');
 
-    /* Eliminate all Android/Chrome blue tap highlights, outlines, and accidental text selections */
+    /* Eliminate blue mobile/tablet tap flashes, focus outlines, and accidental text selections */
     *, *::before, *::after {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent !important;
@@ -16,6 +16,7 @@
       user-select: none !important;
       -webkit-user-select: none !important;
       -webkit-touch-callout: none !important;
+      touch-action: manipulation;
     }
 
     input[type="text"] {
@@ -26,17 +27,13 @@
     html, body {
       width: 100%;
       height: 100dvh;
+      max-height: 100dvh;
       margin: 0;
       padding: 0;
       overflow: hidden;
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       background: linear-gradient(135deg, #eef2ff 0%, #fdf2f8 50%, #ecfeff 100%);
-      color: #1e293b;
-    }
-
-    button {
-      touch-action: manipulation;
-      cursor: pointer;
+      color: #0f172a;
     }
 
     canvas {
@@ -44,14 +41,14 @@
       display: block;
     }
 
-    .btn-squish {
-      transition: transform 0.1s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.15s ease;
+    .btn-press {
+      transition: transform 0.09s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.14s ease, background-color 0.14s ease;
     }
-    .btn-squish:active:not(:disabled) {
+    .btn-press:active:not(:disabled) {
       transform: scale(0.94);
     }
-    .btn-squish:disabled {
-      opacity: 0.38;
+    .btn-press:disabled {
+      opacity: 0.36;
       cursor: not-allowed;
       pointer-events: none;
     }
@@ -70,195 +67,191 @@
     }
   </style>
 </head>
-<body class="flex flex-col h-[100dvh] w-full overflow-hidden">
+<body class="flex flex-col h-[100dvh] max-h-[100dvh] w-full overflow-hidden">
 
   <!-- ===================================================================== -->
-  <!-- 1. TOP HEADER BAR: BRAND, MODE SWITCHER, UNDO/REDO, STATUS & SHELF    -->
+  <!-- 1. TOP BAR: TITLE, 8 TEXTURE COMMANDS, MODE SWITCH, UNDO/REDO         -->
   <!-- ===================================================================== -->
-  <header class="h-[52px] shrink-0 bg-white/95 backdrop-blur-md border-b border-indigo-100 px-3 flex items-center justify-between gap-2 shadow-sm z-20">
-    <!-- Left Brand -->
+  <header class="h-[52px] shrink-0 bg-white/95 backdrop-blur-md border-b border-indigo-100 px-2.5 flex items-center justify-between gap-2 shadow-xs z-20">
+    <!-- Brand -->
     <div class="flex items-center gap-2 shrink-0">
-      <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 flex items-center justify-center text-white shadow">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 flex items-center justify-center text-white shadow-xs">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
           <path d="M9 3h6" />
           <path d="M10 3v4.5L4.5 17A2.5 2.5 0 0 0 6.7 20.5h10.6A2.5 2.5 0 0 0 19.5 17L14 7.5V3" />
           <path d="M7.5 14h9" />
         </svg>
       </div>
-      <div class="leading-tight">
-        <div class="text-[15px] font-black bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 bg-clip-text text-transparent">
+      <div class="leading-none">
+        <div class="text-[14px] font-black tracking-tight bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 bg-clip-text text-transparent">
           Super Slime Lab
         </div>
-        <div class="text-[8.5px] font-extrabold tracking-wider text-slate-400 uppercase hidden sm:block">
-          INTERACTIVE RHEOLOGY &amp; MIXING STUDIO
+        <div class="text-[8px] font-extrabold tracking-widest text-slate-400 uppercase mt-0.5 hidden xl:block">
+          AURORA'S STUDIO
         </div>
       </div>
     </div>
 
-    <!-- Center Mode Switcher + Undo/Redo + Live Status -->
-    <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
-      <!-- Mix & Poke vs Flashlight -->
-      <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200 shrink-0">
-        <button id="btnModeMix" onclick="setInteractionMode('mix')" class="btn-squish px-2.5 py-1 rounded-lg text-[11.5px] font-extrabold bg-indigo-600 text-white shadow-sm">
+    <!-- SYSTEM A: 8 Immediate Standalone Texture Command Pills -->
+    <div id="textureCommandBar" class="flex items-center gap-1 overflow-x-auto py-0.5 px-1 min-w-0">
+      <button data-tex="watery"   onclick="setActiveTexture('watery')"   class="tex-cmd-btn btn-press shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold bg-cyan-50 text-cyan-900 border border-cyan-200">💧 Watery</button>
+      <button data-tex="viscous"  onclick="setActiveTexture('viscous')"  class="tex-cmd-btn btn-press shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold bg-indigo-600 text-white border border-indigo-700 shadow-xs">🍯 Viscous</button>
+      <button data-tex="chewy"    onclick="setActiveTexture('chewy')"    class="tex-cmd-btn btn-press shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold bg-purple-50 text-purple-900 border border-purple-200">🫧 Chewy</button>
+      <button data-tex="fluffy"   onclick="setActiveTexture('fluffy')"   class="tex-cmd-btn btn-press shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold bg-pink-50 text-pink-900 border border-pink-200">☁️ Fluffy Foam</button>
+      <button data-tex="glowy"    onclick="setActiveTexture('glowy')"    class="tex-cmd-btn btn-press shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold bg-emerald-50 text-emerald-900 border border-emerald-200">✨ Glowy</button>
+      <button data-tex="puffer"   onclick="setActiveTexture('puffer')"   class="tex-cmd-btn btn-press shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold bg-fuchsia-50 text-fuchsia-900 border border-fuchsia-200">🎈 Puffer</button>
+      <button data-tex="crackly"  onclick="setActiveTexture('crackly')"  class="tex-cmd-btn btn-press shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold bg-amber-50 text-amber-900 border border-amber-200">🥐 Crackly</button>
+      <button data-tex="maga"     onclick="setActiveTexture('maga')"     class="tex-cmd-btn btn-press shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold bg-orange-50 text-orange-900 border border-orange-200">🌋 Maga</button>
+    </div>
+
+    <!-- Right Controls: Mode Switch, 10-Step Undo/Redo, Sound -->
+    <div class="flex items-center gap-1.5 shrink-0">
+      <div class="inline-flex bg-slate-100 p-0.5 rounded-xl border border-slate-200">
+        <button id="btnModeMix" onclick="setInteractionMode('mix')" class="btn-press px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-indigo-600 text-white shadow-xs">
           👆 Mix &amp; Poke
         </button>
-        <button id="btnModeFlashlight" onclick="setInteractionMode('flashlight')" class="btn-squish px-2.5 py-1 rounded-lg text-[11.5px] font-extrabold text-slate-600">
+        <button id="btnModeFlashlight" onclick="setInteractionMode('flashlight')" class="btn-press px-2.5 py-1 rounded-lg text-[11px] font-extrabold text-slate-600">
           🔦 Flashlight
         </button>
       </div>
 
-      <!-- 10-Step Undo / Redo Buttons -->
-      <div class="inline-flex items-center gap-1 bg-amber-50/90 p-1 rounded-xl border border-amber-200 shrink-0">
-        <button id="btnUndo" onclick="performUndo()" disabled class="btn-squish px-2.5 py-1 rounded-lg bg-white border border-amber-200 text-amber-900 text-[11px] font-extrabold shadow-xs" title="Undo last step">
+      <div class="inline-flex items-center gap-1 bg-amber-50 p-0.5 rounded-xl border border-amber-200">
+        <button id="btnUndo" onclick="performUndo()" disabled class="btn-press px-2 py-1 rounded-lg bg-white border border-amber-200 text-amber-950 text-[11px] font-extrabold" title="Undo (up to 10 steps)">
           ↩ Undo
         </button>
-        <button id="btnRedo" onclick="performRedo()" disabled class="btn-squish px-2.5 py-1 rounded-lg bg-white border border-amber-200 text-amber-900 text-[11px] font-extrabold shadow-xs" title="Redo step">
+        <button id="btnRedo" onclick="performRedo()" disabled class="btn-press px-2 py-1 rounded-lg bg-white border border-amber-200 text-amber-950 text-[11px] font-extrabold" title="Redo">
           ↪ Redo
         </button>
       </div>
 
-      <!-- Live Color & Additive Blend Status Badge -->
-      <div class="hidden md:flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-[11px] font-extrabold text-indigo-900 truncate max-w-[270px]">
-        <span id="liveColorDot" class="w-3 h-3 rounded-full border border-white shadow-xs shrink-0" style="background:#f5f8ff;"></span>
-        <span id="discoveryText" class="truncate">Crystal Clear • Viscous</span>
-      </div>
-    </div>
-
-    <!-- Right Sound, Shelf & Reset -->
-    <div class="flex items-center gap-1.5 shrink-0">
-      <button id="btnSoundToggle" class="btn-squish px-2.5 py-1.5 rounded-xl bg-amber-100 border border-amber-300 text-amber-950 text-[11px] font-extrabold flex items-center gap-1">
+      <button id="btnSoundToggle" class="btn-press px-2.5 py-1.5 rounded-xl bg-amber-100 border border-amber-300 text-amber-950 text-[11px] font-extrabold flex items-center gap-1">
         <span id="soundIcon">🔊</span>
-        <span id="soundLabel" class="hidden sm:inline">Sound ON</span>
-      </button>
-
-      <button id="btnOpenShelf" class="btn-squish px-2.5 py-1.5 rounded-xl bg-indigo-600 text-white text-[11px] font-extrabold flex items-center gap-1 shadow-xs">
-        <span>🫙 Shelf</span>
-        <span id="shelfCountBadge" class="px-1.5 py-0.2 rounded-full bg-white/25 text-[10px]">0</span>
-      </button>
-
-      <button id="btnClearBowl" class="btn-squish px-2.5 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-extrabold" title="Reset Bowl">
-        🧼 Reset
       </button>
     </div>
   </header>
 
   <!-- ===================================================================== -->
-  <!-- MAIN 3-COLUMN WORKSPACE (FITS 100dvh - 52px WITH ZERO SCROLLBARS)      -->
+  <!-- MAIN 3-COLUMN WORKSPACE (STRICTLY 100dvh - 52px)                      -->
   <!-- ===================================================================== -->
   <main class="flex-1 flex min-h-0 overflow-hidden">
 
     <!-- =================================================================== -->
-    <!-- 2. LEFT SIDEBAR: ENLARGED 2-COLUMN INGREDIENTS & 16 VECTOR DECORS   -->
+    <!-- 2. LEFT SIDEBAR: ENLARGED 2-COL INGREDIENTS & 16 VECTOR DECORATIONS -->
     <!-- =================================================================== -->
-    <aside class="w-[274px] shrink-0 bg-white/95 backdrop-blur-md border-r border-indigo-100 flex flex-col min-h-0 z-10">
-      <!-- Top Tabs -->
+    <aside class="w-[272px] shrink-0 bg-white/95 backdrop-blur-md border-r border-indigo-100 flex flex-col min-h-0 z-10">
+      <!-- Left Sidebar Tabs -->
       <div class="grid grid-cols-2 gap-1.5 p-1.5 bg-slate-100 border-b border-slate-200 shrink-0">
-        <button data-tab="ingredients" class="left-tab-btn btn-squish py-2 rounded-xl text-[12px] font-extrabold bg-white text-indigo-600 shadow-xs">
+        <button data-tab="ingredients" class="left-tab-btn btn-press py-2 rounded-xl text-[12px] font-extrabold bg-white text-indigo-600 shadow-xs">
           🧪 Ingredients
         </button>
-        <button data-tab="decor" class="left-tab-btn btn-squish py-2 rounded-xl text-[12px] font-extrabold text-slate-500">
+        <button data-tab="decor" class="left-tab-btn btn-press py-2 rounded-xl text-[12px] font-extrabold text-slate-500">
           ✨ Decor &amp; Charms
         </button>
       </div>
 
-      <!-- TAB 1: ADDITIVE INGREDIENTS & RYB PRIMARY COLORS -->
+      <!-- TAB 1: 7 GRADUAL INGREDIENTS + 5 PRIMARY COLORS + MIX SWIRL / RESET -->
       <div id="tab-ingredients" class="left-panel flex-1 flex flex-col justify-between p-2 overflow-y-auto min-h-0 gap-2">
         <div class="flex flex-col gap-1.5">
           <div class="flex items-center justify-between px-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
-            <span>Additive Formula</span>
-            <span class="text-indigo-600">Blends Together!</span>
+            <span>Add Mix-In</span>
+            <span class="text-indigo-600">Updates Latest</span>
           </div>
 
           <div class="grid grid-cols-2 gap-1.5">
-            <button onclick="doseIngredient('clearGlue')" class="btn-squish min-h-[48px] p-2 rounded-2xl bg-sky-50 border border-sky-200 flex items-center gap-2 text-left">
-              <span class="w-7 h-7 rounded-xl bg-sky-200/70 flex items-center justify-center text-[15px] shrink-0">🧴</span>
+            <button onclick="addIngredientItem('glue')" class="btn-press min-h-[48px] p-2 rounded-2xl bg-sky-50 border border-sky-200 flex items-center gap-2 text-left">
+              <span class="w-7 h-7 rounded-xl bg-sky-200/75 flex items-center justify-center text-[15px] shrink-0">🧴</span>
               <div class="min-w-0">
                 <div class="text-[11.5px] font-extrabold text-slate-800 leading-tight">Clear Glue</div>
-                <div class="text-[9px] font-bold text-sky-700 leading-tight">+Viscosity &amp; Gloss</div>
+                <div class="text-[9px] font-bold text-sky-700 leading-tight">+Glossy Body</div>
               </div>
             </button>
 
-            <button onclick="doseIngredient('activator')" class="btn-squish min-h-[48px] p-2 rounded-2xl bg-purple-50 border border-purple-200 flex items-center gap-2 text-left">
-              <span class="w-7 h-7 rounded-xl bg-purple-200/70 flex items-center justify-center text-[15px] shrink-0">⚗️</span>
+            <button onclick="addIngredientItem('activator')" class="btn-press min-h-[48px] p-2 rounded-2xl bg-purple-50 border border-purple-200 flex items-center gap-2 text-left">
+              <span class="w-7 h-7 rounded-xl bg-purple-200/75 flex items-center justify-center text-[15px] shrink-0">⚗️</span>
               <div class="min-w-0">
                 <div class="text-[11.5px] font-extrabold text-slate-800 leading-tight">Activator</div>
-                <div class="text-[9px] font-bold text-purple-700 leading-tight">+Chewy Bounce</div>
+                <div class="text-[9px] font-bold text-purple-700 leading-tight">+Stretch Snap</div>
               </div>
             </button>
 
-            <button onclick="doseIngredient('foamClay')" class="btn-squish min-h-[48px] p-2 rounded-2xl bg-pink-50 border border-pink-200 flex items-center gap-2 text-left">
-              <span class="w-7 h-7 rounded-xl bg-pink-200/70 flex items-center justify-center text-[15px] shrink-0">☁️</span>
+            <button onclick="addIngredientItem('clay')" class="btn-press min-h-[48px] p-2 rounded-2xl bg-pink-50 border border-pink-200 flex items-center gap-2 text-left">
+              <span class="w-7 h-7 rounded-xl bg-pink-200/75 flex items-center justify-center text-[15px] shrink-0">☁️</span>
               <div class="min-w-0">
                 <div class="text-[11.5px] font-extrabold text-slate-800 leading-tight">Foam Clay</div>
-                <div class="text-[9px] font-bold text-pink-700 leading-tight">+Velvet Fluffy</div>
+                <div class="text-[9px] font-bold text-pink-700 leading-tight">+Soft Cloud</div>
               </div>
             </button>
 
-            <button onclick="doseIngredient('water')" class="btn-squish min-h-[48px] p-2 rounded-2xl bg-cyan-50 border border-cyan-200 flex items-center gap-2 text-left">
-              <span class="w-7 h-7 rounded-xl bg-cyan-200/70 flex items-center justify-center text-[15px] shrink-0">💧</span>
+            <button onclick="addIngredientItem('water')" class="btn-press min-h-[48px] p-2 rounded-2xl bg-cyan-50 border border-cyan-200 flex items-center gap-2 text-left">
+              <span class="w-7 h-7 rounded-xl bg-cyan-200/75 flex items-center justify-center text-[15px] shrink-0">💧</span>
               <div class="min-w-0">
                 <div class="text-[11.5px] font-extrabold text-slate-800 leading-tight">Water</div>
-                <div class="text-[9px] font-bold text-cyan-700 leading-tight">+Ripples &amp; Flow</div>
+                <div class="text-[9px] font-bold text-cyan-700 leading-tight">+Liquid Ripple</div>
               </div>
             </button>
 
-            <button onclick="doseIngredient('glowSerum')" class="btn-squish min-h-[48px] p-2 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center gap-2 text-left">
-              <span class="w-7 h-7 rounded-xl bg-emerald-200/70 flex items-center justify-center text-[15px] shrink-0">✨</span>
+            <button onclick="addIngredientItem('glowSerum')" class="btn-press min-h-[48px] p-2 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center gap-2 text-left">
+              <span class="w-7 h-7 rounded-xl bg-emerald-200/75 flex items-center justify-center text-[15px] shrink-0">✨</span>
               <div class="min-w-0">
                 <div class="text-[11.5px] font-extrabold text-slate-800 leading-tight">Glow Serum</div>
-                <div class="text-[9px] font-bold text-emerald-700 leading-tight">+Glow Aura Layer</div>
+                <div class="text-[9px] font-bold text-emerald-700 leading-tight">+Neon Shimmer</div>
               </div>
             </button>
 
-            <button onclick="doseIngredient('cracklyGlaze')" class="btn-squish min-h-[48px] p-2 rounded-2xl bg-amber-50 border border-amber-200 flex items-center gap-2 text-left">
-              <span class="w-7 h-7 rounded-xl bg-amber-200/70 flex items-center justify-center text-[15px] shrink-0">🥐</span>
+            <button onclick="addIngredientItem('glaze')" class="btn-press min-h-[48px] p-2 rounded-2xl bg-amber-50 border border-amber-200 flex items-center gap-2 text-left">
+              <span class="w-7 h-7 rounded-xl bg-amber-200/75 flex items-center justify-center text-[15px] shrink-0">🥐</span>
               <div class="min-w-0">
                 <div class="text-[11.5px] font-extrabold text-slate-800 leading-tight">Crackly Glaze</div>
-                <div class="text-[9px] font-bold text-amber-700 leading-tight">+Sugar Crust Top</div>
+                <div class="text-[9px] font-bold text-amber-700 leading-tight">+Sugar Sheen</div>
               </div>
             </button>
 
-            <button onclick="doseIngredient('magaCrust')" class="btn-squish col-span-2 min-h-[48px] p-2 rounded-2xl bg-orange-50 border border-orange-200 flex items-center gap-2.5 text-left">
-              <span class="w-7 h-7 rounded-xl bg-orange-200/70 flex items-center justify-center text-[15px] shrink-0">🌋</span>
+            <button onclick="addIngredientItem('magaAsh')" class="btn-press col-span-2 min-h-[46px] p-2 rounded-2xl bg-orange-50 border border-orange-200 flex items-center gap-2.5 text-left">
+              <span class="w-7 h-7 rounded-xl bg-orange-200/75 flex items-center justify-center text-[15px] shrink-0">🌋</span>
               <div class="min-w-0">
                 <div class="text-[11.5px] font-extrabold text-slate-800 leading-tight">Maga Crust</div>
-                <div class="text-[9px] font-bold text-orange-800 leading-tight">+Color-Tinted Volcanic Rock &amp; Magma Fissures</div>
+                <div class="text-[9px] font-bold text-orange-800 leading-tight">+Volcanic Mineral Dust</div>
               </div>
             </button>
           </div>
         </div>
 
-        <!-- Primary Colors -->
+        <!-- Primary Colors + Mix Swirl / Reset Bowl -->
         <div class="pt-2 border-t border-slate-200 flex flex-col gap-1.5 shrink-0">
           <div class="flex items-center justify-between px-1">
             <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Primary Colors</span>
-            <button onclick="triggerMixSwirlHelper()" class="btn-squish px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-700 text-[10px] font-extrabold">
-              🌀 Mix Swirl
-            </button>
+            <div class="flex items-center gap-1">
+              <button onclick="triggerMixSwirlHelper()" class="btn-press px-2 py-1 rounded-lg bg-indigo-600 text-white text-[10px] font-extrabold shadow-xs">
+                🌀 Mix Swirl
+              </button>
+              <button onclick="resetBowlClean()" class="btn-press px-2 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-[10px] font-extrabold">
+                🧼 Reset
+              </button>
+            </div>
           </div>
 
           <div class="grid grid-cols-5 gap-1.5">
-            <button onclick="dropPigment('Red')" class="btn-squish min-h-[54px] py-1.5 rounded-2xl bg-red-50 border border-red-200 flex flex-col items-center justify-center gap-1">
+            <button onclick="dropPrimaryColor('Red')" class="btn-press min-h-[52px] py-1 rounded-2xl bg-red-50 border border-red-200 flex flex-col items-center justify-center gap-1">
               <span class="w-6 h-6 rounded-full bg-red-500 border-2 border-white shadow-xs"></span>
               <span class="text-[9.5px] font-extrabold text-red-700">Red</span>
             </button>
 
-            <button onclick="dropPigment('Yellow')" class="btn-squish min-h-[54px] py-1.5 rounded-2xl bg-yellow-50 border border-yellow-200 flex flex-col items-center justify-center gap-1">
+            <button onclick="dropPrimaryColor('Yellow')" class="btn-press min-h-[52px] py-1 rounded-2xl bg-yellow-50 border border-yellow-200 flex flex-col items-center justify-center gap-1">
               <span class="w-6 h-6 rounded-full bg-yellow-400 border-2 border-white shadow-xs"></span>
               <span class="text-[9.5px] font-extrabold text-yellow-800">Yellow</span>
             </button>
 
-            <button onclick="dropPigment('Blue')" class="btn-squish min-h-[54px] py-1.5 rounded-2xl bg-blue-50 border border-blue-200 flex flex-col items-center justify-center gap-1">
+            <button onclick="dropPrimaryColor('Blue')" class="btn-press min-h-[52px] py-1 rounded-2xl bg-blue-50 border border-blue-200 flex flex-col items-center justify-center gap-1">
               <span class="w-6 h-6 rounded-full bg-blue-500 border-2 border-white shadow-xs"></span>
               <span class="text-[9.5px] font-extrabold text-blue-700">Blue</span>
             </button>
 
-            <button onclick="dropPigment('White')" class="btn-squish min-h-[54px] py-1.5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col items-center justify-center gap-1">
+            <button onclick="dropPrimaryColor('White')" class="btn-press min-h-[52px] py-1 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col items-center justify-center gap-1">
               <span class="w-6 h-6 rounded-full bg-white border-2 border-slate-300 shadow-xs"></span>
               <span class="text-[9.5px] font-extrabold text-slate-700">White</span>
             </button>
 
-            <button onclick="dropPigment('Black')" class="btn-squish min-h-[54px] py-1.5 rounded-2xl bg-slate-100 border border-slate-300 flex flex-col items-center justify-center gap-1">
+            <button onclick="dropPrimaryColor('Black')" class="btn-press min-h-[52px] py-1 rounded-2xl bg-slate-100 border border-slate-300 flex flex-col items-center justify-center gap-1">
               <span class="w-6 h-6 rounded-full bg-slate-800 border-2 border-white shadow-xs"></span>
               <span class="text-[9.5px] font-extrabold text-slate-800">Black</span>
             </button>
@@ -266,7 +259,7 @@
         </div>
       </div>
 
-      <!-- TAB 2: DECOR & CHARMS (16 CUSTOM VECTOR ART ITEMS IN ENLARGED 2-COL GRID) -->
+      <!-- TAB 2: 16 CUSTOM VECTOR ART DECORATIONS (6 TOPPINGS + 10 RESIN CHARMS) -->
       <div id="tab-decor" class="left-panel hidden flex-1 flex flex-col p-2 overflow-y-auto min-h-0 gap-2">
         <div class="px-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
           Scatter Toppings (6)
@@ -281,56 +274,57 @@
     </aside>
 
     <!-- =================================================================== -->
-    <!-- 3. CENTER STAGE: 8 TEXTURE PRESETS + BOWL + FLASHLIGHT COLOR PICKER -->
+    <!-- 3. CENTER STAGE: STATUS PILL (SYSTEM A + B + COLOR) & MIXING BOWL   -->
     <!-- =================================================================== -->
     <section class="flex-1 flex flex-col min-w-0 relative overflow-hidden">
-      <!-- 8 Quick Texture Preset Pills -->
-      <div class="px-2 pt-1.5 pb-0.5 flex flex-wrap items-center justify-center gap-1.5 shrink-0 z-10">
-        <button data-tex="watery" class="tex-pill btn-squish px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-cyan-100 text-cyan-900 border border-cyan-300">💧 Watery</button>
-        <button data-tex="viscous" class="tex-pill btn-squish px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-indigo-100 text-indigo-900 border border-indigo-300 ring-2 ring-slate-900">🍯 Viscous</button>
-        <button data-tex="chewy" class="tex-pill btn-squish px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-purple-100 text-purple-900 border border-purple-300">🫧 Chewy</button>
-        <button data-tex="fluffy" class="tex-pill btn-squish px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-pink-100 text-pink-900 border border-pink-300">☁️ Fluffy Foam</button>
-        <button data-tex="glowy" class="tex-pill btn-squish px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-900 border border-emerald-300">✨ Glowy</button>
-        <button data-tex="puffer" class="tex-pill btn-squish px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-fuchsia-100 text-fuchsia-900 border border-fuchsia-300">🎈 Puffer</button>
-        <button data-tex="crackly" class="tex-pill btn-squish px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300">🥐 Crackly</button>
-        <button data-tex="maga" class="tex-pill btn-squish px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-orange-100 text-orange-900 border border-orange-300">🌋 Maga</button>
+      <!-- Top Status Pill showing Decoupled System A, Color, and System B -->
+      <div class="px-2 pt-1.5 pb-0.5 flex items-center justify-center shrink-0 z-10">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/95 border border-indigo-200 shadow-xs text-[11px] font-extrabold text-slate-800 max-w-full truncate">
+          <span id="liveColorDot" class="w-3.5 h-3.5 rounded-full border border-slate-300 shrink-0" style="background:#f5f8ff;"></span>
+          <span id="statusColorText" class="text-indigo-900">Crystal Clear</span>
+          <span class="text-slate-300">|</span>
+          <span id="statusTextureText" class="text-purple-700">Mode: Viscous</span>
+          <span class="text-slate-300">|</span>
+          <span class="text-slate-500">Latest Mix-In:</span>
+          <span id="statusLatestText" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px]">None yet</span>
+        </div>
       </div>
 
-      <!-- Mixing Bowl Canvas Stage -->
+      <!-- Mixing Bowl Canvas Container -->
       <div id="mainBowlContainer" class="flex-1 relative flex items-center justify-center min-h-0 w-full">
         <canvas id="mainCanvas" class="w-full h-full"></canvas>
 
-        <!-- Floating Status Toast -->
+        <!-- Action Feedback Toast -->
         <div id="toastPill" class="pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full bg-slate-900/90 text-white text-[11.5px] font-bold opacity-0 transition-opacity duration-200 whitespace-nowrap shadow-lg z-20">
           Ready to mix!
         </div>
 
-        <!-- Bottom-Left Re-glaze / Re-crust Action Pills -->
+        <!-- Bottom-Left Quick Reset Buttons for Crackly / Maga Shells -->
         <div class="absolute bottom-3 left-3 z-20 flex gap-2">
-          <button id="btnReglazeCrust" onclick="reglazeCracklyCrust()" class="hidden btn-squish px-3.5 py-2 rounded-full bg-amber-400 border-2 border-amber-500 text-amber-950 text-[11.5px] font-extrabold shadow-md">
+          <button id="btnReglazeCrust" onclick="reglazeCracklyCrust()" class="hidden btn-press px-3.5 py-2 rounded-full bg-amber-400 border-2 border-amber-500 text-amber-950 text-[11.5px] font-extrabold shadow-md">
             ✨ Re-glaze Crust
           </button>
-          <button id="btnRecrustMaga" onclick="recrustMagaVolcano()" class="hidden btn-squish px-3.5 py-2 rounded-full bg-orange-500 border-2 border-orange-600 text-white text-[11.5px] font-extrabold shadow-md">
+          <button id="btnRecrustMaga" onclick="recrustMagaVolcano()" class="hidden btn-press px-3.5 py-2 rounded-full bg-orange-500 border-2 border-orange-600 text-white text-[11.5px] font-extrabold shadow-md">
             🪨 Re-crust Maga
           </button>
         </div>
 
-        <!-- Bottom-Center Flashlight Color Selector Bar -->
-        <div id="flashlightColorBar" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-20 bg-slate-900/90 backdrop-blur-md border border-slate-700 px-3 py-1.5 rounded-2xl shadow-xl flex items-center gap-2">
-          <span class="text-[10.5px] font-extrabold text-slate-300 uppercase tracking-wider mr-1">🔦 Beam:</span>
-          <button data-beam="white" onclick="setFlashlightBeam('white')" class="beam-btn btn-squish px-2.5 py-1 rounded-xl bg-white text-slate-900 text-[11px] font-extrabold flex items-center gap-1.5 ring-2 ring-amber-400">
+        <!-- Bottom-Center 5-Color Flashlight Beam Selector -->
+        <div id="flashlightColorBar" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-20 bg-slate-900/90 backdrop-blur-md border border-slate-700 px-3 py-1.5 rounded-2xl shadow-xl flex items-center gap-1.5">
+          <span class="text-[10px] font-extrabold text-slate-300 uppercase tracking-wider mr-1">🔦 Beam:</span>
+          <button data-beam="white" onclick="setFlashlightBeam('white')" class="beam-btn btn-press px-2.5 py-1 rounded-xl bg-white text-slate-900 text-[11px] font-extrabold flex items-center gap-1 ring-2 ring-amber-400">
             <span class="w-2.5 h-2.5 rounded-full bg-white border border-slate-400"></span>White
           </button>
-          <button data-beam="uv" onclick="setFlashlightBeam('uv')" class="beam-btn btn-squish px-2.5 py-1 rounded-xl bg-purple-950/90 text-purple-200 border border-purple-500/50 text-[11px] font-extrabold flex items-center gap-1.5">
+          <button data-beam="uv" onclick="setFlashlightBeam('uv')" class="beam-btn btn-press px-2.5 py-1 rounded-xl bg-purple-950/90 text-purple-200 border border-purple-500/50 text-[11px] font-extrabold flex items-center gap-1">
             <span class="w-2.5 h-2.5 rounded-full bg-purple-400"></span>UV Purple
           </button>
-          <button data-beam="gold" onclick="setFlashlightBeam('gold')" class="beam-btn btn-squish px-2.5 py-1 rounded-xl bg-amber-950/90 text-amber-200 border border-amber-500/50 text-[11px] font-extrabold flex items-center gap-1.5">
+          <button data-beam="gold" onclick="setFlashlightBeam('gold')" class="beam-btn btn-press px-2.5 py-1 rounded-xl bg-amber-950/90 text-amber-200 border border-amber-500/50 text-[11px] font-extrabold flex items-center gap-1">
             <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>Warm Gold
           </button>
-          <button data-beam="cyan" onclick="setFlashlightBeam('cyan')" class="beam-btn btn-squish px-2.5 py-1 rounded-xl bg-cyan-950/90 text-cyan-200 border border-cyan-500/50 text-[11px] font-extrabold flex items-center gap-1.5">
+          <button data-beam="cyan" onclick="setFlashlightBeam('cyan')" class="beam-btn btn-press px-2.5 py-1 rounded-xl bg-cyan-950/90 text-cyan-200 border border-cyan-500/50 text-[11px] font-extrabold flex items-center gap-1">
             <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>Cyan Blue
           </button>
-          <button data-beam="pink" onclick="setFlashlightBeam('pink')" class="beam-btn btn-squish px-2.5 py-1 rounded-xl bg-rose-950/90 text-rose-200 border border-rose-500/50 text-[11px] font-extrabold flex items-center gap-1.5">
+          <button data-beam="pink" onclick="setFlashlightBeam('pink')" class="beam-btn btn-press px-2.5 py-1 rounded-xl bg-rose-950/90 text-rose-200 border border-rose-500/50 text-[11px] font-extrabold flex items-center gap-1">
             <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>Ruby Pink
           </button>
         </div>
@@ -338,71 +332,76 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- 4. RIGHT SIDEBAR: 5 LAB ACTIONS (WITH BLOW AIR) + METERS + BOWL/JAR -->
+    <!-- 4. RIGHT SIDEBAR: SEPARATE BLOW AIR & BLOW FIRE + METERS + BOWL/JAR -->
     <!-- =================================================================== -->
-    <aside class="w-[262px] shrink-0 bg-white/95 backdrop-blur-md border-l border-indigo-100 p-2 flex flex-col gap-1.5 min-h-0 overflow-hidden z-10">
-      <!-- Lab Actions Grid (Turbo Mixer, Mega Drop, Blow Bubble, Blow Air, Save to Jar) -->
+    <aside class="w-[264px] shrink-0 bg-white/95 backdrop-blur-md border-l border-indigo-100 p-2 flex flex-col gap-1.5 min-h-0 overflow-hidden z-10">
+      <!-- Lab Actions Grid with SEPARATE Blow Air & Blow Fire Buttons -->
       <div class="grid grid-cols-3 gap-1 shrink-0">
-        <button onclick="triggerTurboMixer()" class="btn-squish py-1.5 px-1 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 text-white text-[9.5px] font-extrabold flex flex-col items-center shadow-xs">
-          <span class="text-[13px] leading-tight">🌪️</span>
-          <span>Turbo Mix</span>
-        </button>
-
-        <button onclick="triggerMegaDrop()" class="btn-squish py-1.5 px-1 rounded-xl bg-gradient-to-br from-fuchsia-500 to-pink-600 text-white text-[9.5px] font-extrabold flex flex-col items-center shadow-xs">
-          <span class="text-[13px] leading-tight">🎉</span>
-          <span>Mega Drop</span>
-        </button>
-
-        <button onclick="triggerBlowBubble()" class="btn-squish py-1.5 px-1 rounded-xl bg-gradient-to-br from-violet-500 to-indigo-600 text-white text-[9.5px] font-extrabold flex flex-col items-center shadow-xs">
-          <span class="text-[13px] leading-tight">🫧</span>
-          <span>Blow Bubble</span>
-        </button>
-
-        <button onclick="triggerBlowAir()" class="btn-squish py-1.5 px-1 rounded-xl bg-gradient-to-br from-sky-400 to-teal-500 text-white text-[9.5px] font-extrabold flex flex-col items-center shadow-xs">
+        <button onclick="triggerBlowAir()" class="btn-press py-1.5 px-1 rounded-xl bg-gradient-to-br from-sky-400 to-cyan-600 text-white text-[9.5px] font-extrabold flex flex-col items-center shadow-xs">
           <span class="text-[13px] leading-tight">💨</span>
           <span>Blow Air</span>
         </button>
 
-        <button onclick="openSaveModal()" class="btn-squish col-span-2 py-1.5 px-2 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white text-[10px] font-extrabold flex items-center justify-center gap-1.5 shadow-xs">
-          <span class="text-[14px]">🫙</span>
-          <span>Save to Jar</span>
+        <button onclick="triggerBlowFire()" class="btn-press py-1.5 px-1 rounded-xl bg-gradient-to-br from-orange-500 to-red-600 text-white text-[9.5px] font-extrabold flex flex-col items-center shadow-xs">
+          <span class="text-[13px] leading-tight">🔥</span>
+          <span>Blow Fire</span>
+        </button>
+
+        <button onclick="triggerBlowBubble()" class="btn-press py-1.5 px-1 rounded-xl bg-gradient-to-br from-violet-500 to-indigo-600 text-white text-[9.5px] font-extrabold flex flex-col items-center shadow-xs">
+          <span class="text-[13px] leading-tight">🫧</span>
+          <span>Blow Bubble</span>
+        </button>
+
+        <button onclick="triggerTurboMixer()" class="btn-press py-1.5 px-1 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-700 text-white text-[9.5px] font-extrabold flex flex-col items-center shadow-xs">
+          <span class="text-[13px] leading-tight">🌪️</span>
+          <span>Turbo Mix</span>
+        </button>
+
+        <button onclick="triggerMegaDrop()" class="btn-press py-1.5 px-1 rounded-xl bg-gradient-to-br from-fuchsia-500 to-pink-600 text-white text-[9.5px] font-extrabold flex flex-col items-center shadow-xs">
+          <span class="text-[13px] leading-tight">🎉</span>
+          <span>Mega Drop</span>
+        </button>
+
+        <button onclick="openSaveModal()" class="btn-press py-1.5 px-1 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white text-[9.5px] font-extrabold flex flex-col items-center shadow-xs">
+          <span class="text-[13px] leading-tight">🫙</span>
+          <span>Save Jar</span>
         </button>
       </div>
 
-      <!-- Science Meters -->
-      <div class="bg-slate-50/95 border border-slate-200 rounded-xl p-2 flex flex-col gap-1 shrink-0">
+      <!-- SYSTEM C: Separate Ingredient Proportions Meters (Independent of Texture Command) -->
+      <div class="bg-slate-50/95 border border-slate-200 rounded-xl p-1.5 flex flex-col gap-1 shrink-0">
         <div class="flex items-center justify-between gap-1">
-          <span class="text-[9.5px] font-extrabold text-indigo-950 uppercase shrink-0">🔬 Science Meters</span>
-          <span id="activeTextureBadge" class="px-1.5 py-0.2 rounded-full bg-indigo-100 text-indigo-700 text-[8.5px] font-extrabold uppercase truncate">Viscous</span>
+          <span class="text-[9.5px] font-extrabold text-indigo-950 uppercase">📊 Ingredient Proportions</span>
+          <span id="ratioTotalBadge" class="px-1.5 py-0.2 rounded-full bg-indigo-100 text-indigo-700 text-[8.5px] font-extrabold">Base Formula</span>
         </div>
 
         <div class="flex flex-col gap-0.5">
-          <div class="flex justify-between text-[9px] font-extrabold">
-            <span class="text-sky-700">Viscosity</span>
-            <span id="valViscosity">55%</span>
+          <div class="flex justify-between text-[8.5px] font-extrabold">
+            <span class="text-sky-700">Glue &amp; Water</span>
+            <span id="valRatioLiquid">50%</span>
           </div>
           <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
-            <div id="barViscosity" class="h-full rounded-full bg-gradient-to-r from-sky-400 to-blue-500 transition-all duration-200" style="width:55%;"></div>
-          </div>
-        </div>
-
-        <div class="flex flex-col gap-0.5">
-          <div class="flex justify-between text-[9px] font-extrabold">
-            <span class="text-purple-700">Elasticity</span>
-            <span id="valElasticity">50%</span>
-          </div>
-          <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
-            <div id="barElasticity" class="h-full rounded-full bg-gradient-to-r from-purple-400 to-indigo-500 transition-all duration-200" style="width:50%;"></div>
+            <div id="barRatioLiquid" class="h-full rounded-full bg-gradient-to-r from-sky-400 to-cyan-500 transition-all duration-200" style="width:50%;"></div>
           </div>
         </div>
 
         <div class="flex flex-col gap-0.5">
-          <div class="flex justify-between text-[9px] font-extrabold">
-            <span class="text-pink-700">Fluffiness</span>
-            <span id="valFluffiness">20%</span>
+          <div class="flex justify-between text-[8.5px] font-extrabold">
+            <span class="text-purple-700">Activator</span>
+            <span id="valRatioActivator">30%</span>
           </div>
           <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
-            <div id="barFluffiness" class="h-full rounded-full bg-gradient-to-r from-pink-400 to-rose-500 transition-all duration-200" style="width:20%;"></div>
+            <div id="barRatioActivator" class="h-full rounded-full bg-gradient-to-r from-purple-400 to-indigo-500 transition-all duration-200" style="width:30%;"></div>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-0.5">
+          <div class="flex justify-between text-[8.5px] font-extrabold">
+            <span class="text-pink-700">Foam Clay &amp; Additives</span>
+            <span id="valRatioAdditives">20%</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+            <div id="barRatioAdditives" class="h-full rounded-full bg-gradient-to-r from-pink-400 to-orange-500 transition-all duration-200" style="width:20%;"></div>
           </div>
         </div>
       </div>
@@ -421,8 +420,11 @@
       <!-- Inline Saved Jars Shelf -->
       <div class="h-[104px] shrink-0 bg-white border border-indigo-100 rounded-xl p-1.5 flex flex-col gap-1 overflow-hidden">
         <div class="flex items-center justify-between shrink-0 px-0.5">
-          <span class="text-[9.5px] font-extrabold text-indigo-950 uppercase">🫙 Saved Jars</span>
-          <button onclick="openFullShelfModal()" class="btn-squish text-[9px] font-extrabold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-md">
+          <div class="flex items-center gap-1">
+            <span class="text-[9.5px] font-extrabold text-indigo-950 uppercase">🫙 Saved Jars</span>
+            <span id="shelfCountBadge" class="px-1.5 py-0.2 rounded-full bg-indigo-100 text-indigo-700 text-[8.5px] font-extrabold">0</span>
+          </div>
+          <button onclick="openFullShelfModal()" class="btn-press text-[9px] font-extrabold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-md">
             All / Export ▸
           </button>
         </div>
@@ -445,7 +447,7 @@
         <img id="savePreviewImg" src="" alt="Preview" class="w-14 h-14 rounded-xl border-2 border-white object-cover bg-white shadow-xs" />
         <div class="min-w-0">
           <div id="saveColorTag" class="text-[12.5px] font-extrabold text-indigo-900 truncate">Crystal Clear</div>
-          <div id="saveTextureTag" class="text-[11px] font-bold text-slate-500">Texture: Viscous</div>
+          <div id="saveTextureTag" class="text-[11px] font-bold text-slate-500">Mode: Viscous</div>
         </div>
       </div>
 
@@ -453,13 +455,13 @@
         <label class="block text-[11px] font-extrabold text-slate-600 mb-1">Slime Name:</label>
         <div class="flex gap-1.5">
           <input id="slimeNameInput" type="text" maxlength="28" placeholder="e.g. Purple Maga Lava" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-[13px] font-bold text-slate-800" />
-          <button onclick="fillRandomSlimeName()" class="btn-squish px-3 py-2 rounded-xl bg-amber-100 text-amber-900 font-extrabold text-[13px]" title="Random Name">🎲</button>
+          <button onclick="fillRandomSlimeName()" class="btn-press px-3 py-2 rounded-xl bg-amber-100 text-amber-900 font-extrabold text-[13px]" title="Random Name">🎲</button>
         </div>
       </div>
 
       <div class="flex justify-end gap-2 pt-1">
         <button onclick="closeModal('saveModal')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-600 font-extrabold text-[12px]">Cancel</button>
-        <button onclick="confirmSaveSlime()" class="btn-squish px-4 py-2 rounded-xl bg-emerald-500 text-white font-extrabold text-[12px] shadow-xs">Save Jar ✨</button>
+        <button onclick="confirmSaveSlime()" class="btn-press px-4 py-2 rounded-xl bg-emerald-500 text-white font-extrabold text-[12px] shadow-xs">Save Jar ✨</button>
       </div>
     </div>
   </div>
@@ -472,8 +474,8 @@
           <p class="text-[11px] text-slate-500 font-semibold">Tap any jar to load &amp; remix! Export or import JSON backups anytime.</p>
         </div>
         <div class="flex items-center gap-1.5">
-          <button onclick="exportJarsJson()" class="btn-squish px-2.5 py-1.5 rounded-xl bg-white border border-indigo-200 text-indigo-700 text-[11px] font-extrabold">📤 Export JSON</button>
-          <button onclick="triggerImportJson()" class="btn-squish px-2.5 py-1.5 rounded-xl bg-white border border-indigo-200 text-indigo-700 text-[11px] font-extrabold">📥 Import JSON</button>
+          <button onclick="exportJarsJson()" class="btn-press px-2.5 py-1.5 rounded-xl bg-white border border-indigo-200 text-indigo-700 text-[11px] font-extrabold">📤 Export JSON</button>
+          <button onclick="triggerImportJson()" class="btn-press px-2.5 py-1.5 rounded-xl bg-white border border-indigo-200 text-indigo-700 text-[11px] font-extrabold">📥 Import JSON</button>
           <input id="importJsonInput" type="file" accept=".json" class="hidden" onchange="handleImportJson(event)" />
           <button onclick="closeModal('shelfModal')" class="w-7 h-7 rounded-full bg-white font-extrabold text-slate-600">✕</button>
         </div>
@@ -490,7 +492,7 @@
       <p class="text-[11px] text-slate-500">This slime will be removed from your shelf.</p>
       <div class="flex justify-center gap-2 pt-1">
         <button onclick="closeModal('confirmDeleteModal')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-600 font-extrabold text-[12px]">Keep It</button>
-        <button id="btnConfirmDeleteYes" class="btn-squish px-4 py-2 rounded-xl bg-rose-500 text-white font-extrabold text-[12px]">Delete</button>
+        <button id="btnConfirmDeleteYes" class="btn-press px-4 py-2 rounded-xl bg-rose-500 text-white font-extrabold text-[12px]">Delete</button>
       </div>
     </div>
   </div>
@@ -522,7 +524,7 @@
       if (!('speechSynthesis' in window)) return;
       const now = performance.now();
       if (!force && phrase === lastTtsPhrase && now - lastTtsTime < 1400) return;
-      if (!force && now - lastTtsTime < 380) return;
+      if (!force && now - lastTtsTime < 360) return;
 
       lastTtsTime = now;
       lastTtsPhrase = phrase;
@@ -541,7 +543,6 @@
     document.getElementById('btnSoundToggle').addEventListener('click', () => {
       soundEnabled = !soundEnabled;
       document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
-      document.getElementById('soundLabel').textContent = soundEnabled ? 'Sound ON' : 'Sound OFF';
       if (soundEnabled) {
         unlockAudio();
         playAsmrPoke(0.8);
@@ -551,7 +552,7 @@
       }
     });
 
-    function playFlashlightClickSound() {
+    function playClickTone(freq = 880) {
       if (!soundEnabled) return;
       unlockAudio();
       if (!audioCtx) return;
@@ -559,9 +560,9 @@
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.type = 'triangle';
-      osc.frequency.setValueAtTime(920, now);
-      osc.frequency.exponentialRampToValueAtTime(340, now + 0.045);
-      gain.gain.setValueAtTime(0.26, now);
+      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.exponentialRampToValueAtTime(freq * 0.42, now + 0.045);
+      gain.gain.setValueAtTime(0.24, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
       osc.connect(gain);
       gain.connect(audioCtx.destination);
@@ -574,23 +575,22 @@
       unlockAudio();
       if (!audioCtx) return;
       const now = audioCtx.currentTime;
-      const dur = 0.42;
+      const dur = 0.45;
       const len = Math.floor(audioCtx.sampleRate * dur);
       const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
       const data = buf.getChannelData(0);
       for (let i = 0; i < len; i++) {
-        const env = Math.sin((i / len) * Math.PI);
-        data[i] = (Math.random() * 2 - 1) * env;
+        data[i] = (Math.random() * 2 - 1) * Math.sin((i / len) * Math.PI);
       }
       const src = audioCtx.createBufferSource();
       src.buffer = buf;
 
       const filter = audioCtx.createBiquadFilter();
       filter.type = 'bandpass';
-      filter.frequency.setValueAtTime(420, now);
-      filter.frequency.exponentialRampToValueAtTime(980, now + dur * 0.65);
-      filter.frequency.exponentialRampToValueAtTime(360, now + dur);
-      filter.Q.setValueAtTime(1.8, now);
+      filter.frequency.setValueAtTime(480, now);
+      filter.frequency.exponentialRampToValueAtTime(1120, now + dur * 0.6);
+      filter.frequency.exponentialRampToValueAtTime(380, now + dur);
+      filter.Q.setValueAtTime(2.0, now);
 
       const gain = audioCtx.createGain();
       gain.gain.setValueAtTime(0.32, now);
@@ -602,13 +602,45 @@
       src.start(now);
     }
 
+    function playBlowFireJetSound() {
+      if (!soundEnabled) return;
+      unlockAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const dur = 0.52;
+      const len = Math.floor(audioCtx.sampleRate * dur);
+      const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        const crackle = Math.random() < 0.04 ? (Math.random() > 0.5 ? 0.9 : -0.9) : (Math.random() * 2 - 1) * 0.55;
+        data[i] = crackle * Math.sin((i / len) * Math.PI);
+      }
+      const src = audioCtx.createBufferSource();
+      src.buffer = buf;
+
+      const lp = audioCtx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(320, now);
+      lp.frequency.exponentialRampToValueAtTime(760, now + 0.18);
+      lp.frequency.exponentialRampToValueAtTime(220, now + dur);
+
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(0.42, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+      src.connect(lp);
+      lp.connect(gain);
+      gain.connect(audioCtx.destination);
+      src.start(now);
+    }
+
     function playAsmrPoke(intensity = 0.85) {
       if (!soundEnabled) return;
       unlockAudio();
       if (!audioCtx) return;
 
       const now = audioCtx.currentTime;
-      const mode = slimeState.textureMode;
+      const mode = activeTexture;
 
       if (mode === 'crackly' && crustIntegrity > 0.05) {
         playAsmrCrack(intensity);
@@ -632,13 +664,13 @@
         return;
       }
 
-      // DISTINCT FLUFFY FOAM (Velvety air-dry clay muffled thud) vs PUFFER (Aerated micro-bubble sizzle/pop)
       if (mode === 'fluffy') {
+        // Soft velvety clay thud
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(135, now);
-        osc.frequency.exponentialRampToValueAtTime(52, now + 0.12);
+        osc.frequency.setValueAtTime(132, now);
+        osc.frequency.exponentialRampToValueAtTime(50, now + 0.12);
         gain.gain.setValueAtTime(0.34 * intensity, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
         osc.connect(gain);
@@ -649,18 +681,19 @@
       }
 
       if (mode === 'puffer') {
+        // Crisp micro-air bubble sizzle/pop
         const len = Math.floor(audioCtx.sampleRate * 0.20);
         const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
         const data = buf.getChannelData(0);
         for (let i = 0; i < len; i++) {
-          const popBurst = Math.random() < 0.06 ? (Math.random() > 0.5 ? 1 : -1) * 0.85 : (Math.random() * 2 - 1) * 0.25;
+          const popBurst = Math.random() < 0.065 ? (Math.random() > 0.5 ? 1 : -1) * 0.85 : (Math.random() * 2 - 1) * 0.25;
           data[i] = popBurst * Math.sin((i / len) * Math.PI);
         }
         const src = audioCtx.createBufferSource();
         src.buffer = buf;
         const filter = audioCtx.createBiquadFilter();
         filter.type = 'bandpass';
-        filter.frequency.setValueAtTime(1450, now);
+        filter.frequency.setValueAtTime(1480, now);
         filter.Q.setValueAtTime(1.4, now);
         const gain = audioCtx.createGain();
         gain.gain.setValueAtTime(0.34 * intensity, now);
@@ -672,7 +705,7 @@
         return;
       }
 
-      if (mode === 'glowy' || slimeState.layers.glow > 0.2) {
+      if (mode === 'glowy') {
         [580, 880].forEach((f, idx) => {
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
@@ -1170,10 +1203,9 @@
 
       TOPPINGS_CATALOG.forEach(item => {
         const btn = document.createElement('button');
-        btn.className = 'btn-squish min-h-[68px] p-1.5 rounded-2xl bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 flex flex-col items-center justify-center gap-1';
+        btn.className = 'btn-press min-h-[68px] p-1.5 rounded-2xl bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 flex flex-col items-center justify-center gap-1';
         const c = document.createElement('canvas');
-        c.width = 72;
-        c.height = 72;
+        c.width = 72; c.height = 72;
         c.className = 'w-10 h-10 pointer-events-none';
         const cx = c.getContext('2d');
         cx.scale(1.8, 1.8);
@@ -1193,10 +1225,9 @@
       const cGrid = document.getElementById('charmsGrid');
       CHARMS_CATALOG.forEach(item => {
         const btn = document.createElement('button');
-        btn.className = 'btn-squish min-h-[68px] p-1.5 rounded-2xl bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 flex flex-col items-center justify-center gap-1';
+        btn.className = 'btn-press min-h-[68px] p-1.5 rounded-2xl bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 flex flex-col items-center justify-center gap-1';
         const c = document.createElement('canvas');
-        c.width = 72;
-        c.height = 72;
+        c.width = 72; c.height = 72;
         c.className = 'w-10 h-10 pointer-events-none';
         const cx = c.getContext('2d');
         cx.scale(1.85, 1.85);
@@ -1212,7 +1243,7 @@
     })();
 
     // =========================================================================
-    // 3. PHYSICS, ADDITIVE BLENDING, ACCURATE RYB COLOR NAMING & BLOW AIR
+    // 3. DECOUPLED 3-PART STATE ARCHITECTURE (SYSTEM A + SYSTEM B + SYSTEM C)
     // =========================================================================
     const H_RES = 72;
     let heightCurr = new Float32Array(H_RES * H_RES);
@@ -1232,43 +1263,51 @@
     const simCtx = simCanvas.getContext('2d');
     const simImgData = simCtx.createImageData(C_RES, C_RES);
 
-    // True Additive Slime State:
-    // - textureMode acts as primary base rheology
-    // - layers (glow, crackly, maga) & meters (viscosity, elasticity, fluffiness) blend additively!
-    let slimeState = {
-      textureMode: 'viscous',
-      viscosity: 55,
-      elasticity: 50,
-      fluffiness: 20,
-      slimeFill: 0.38,
-      gloss: 0.88,
-      layers: {
-        glow: 0,      // 0..1 additive glow serum intensity
-        crackly: 0,   // 0..1 additive crackly glaze layer
-        maga: 0       // 0..1 additive volcanic crust layer
-      },
-      pigmentWeights: {
-        Red: 0,
-        Yellow: 0,
-        Blue: 0,
-        White: 0,
-        Black: 0
-      },
-      lastAnnouncedColor: 'Crystal Clear'
+    // SYSTEM A: Immediate Active Texture Command (switches instantaneously on tap, never gets stuck!)
+    let activeTexture = 'viscous';
+
+    // SYSTEM B: Latest Added Mix-In Item (tracks newest ingredient/color added)
+    let latestAdded = {
+      id: 'none',
+      label: 'None yet',
+      category: 'none',
+      glowBoost: 0,
+      shimmerBoost: 0
     };
 
-    // Crackly Shell State
+    // SYSTEM C: Separate Ingredient Proportions & Subtractive RYB Pigments
+    let ratios = {
+      glue: 35,
+      activator: 30,
+      clay: 10,
+      water: 15,
+      glowSerum: 0,
+      glaze: 0,
+      magaAsh: 0
+    };
+
+    let pigments = {
+      Red: 0,
+      Yellow: 0,
+      Blue: 0,
+      White: 0,
+      Black: 0
+    };
+
+    let slimeVolumeFill = 0.38;
+    let lastAnnouncedColor = 'Crystal Clear';
+
+    // Texture-specific transient states (cleanly reset whenever switching activeTexture!)
     let crustIntegrity = 0;
     let crackLines = [];
     let crackShards = [];
 
-    // Color-Adaptive Maga State
     let magaPrimedSpots = [];
     let magaStressMarks = [];
     let magaGlowingFissures = [];
     let magaEmbers = [];
 
-    // Flashlight Exploration Mode State
+    // Flashlight Mode State
     let interactionMode = 'mix';
     let flashlightBeamColor = 'white';
     let flashlightPos = { x: 0, y: 0, active: false };
@@ -1281,10 +1320,12 @@
       pink:  { core: 'rgba(253, 164, 175, 0.62)', mid: 'rgba(244, 63, 94, 0.28)',  edge: 'rgba(244, 63, 94, 0)', ring: '#fb7185', label: 'Ruby Pink' }
     };
 
-    // Transparent Iridescent Rainbow Bubbles, Pop Effects & Blow-Air Wind Gusts
+    // Transparent Iridescent Rainbow Bubbles, Air Gusts & Fire Flame Particles
     let surfaceBubbles = [];
     let bubblePopEffects = [];
     let airGustParticles = [];
+    let fireJetParticles = [];
+    let fireWarmthGlow = 0;
 
     let glitters = [];
     let charms = [];
@@ -1305,7 +1346,12 @@
         colorR: new Float32Array(colorR),
         colorG: new Float32Array(colorG),
         colorB: new Float32Array(colorB),
-        slimeState: JSON.parse(JSON.stringify(slimeState)),
+        activeTexture,
+        latestAdded: JSON.parse(JSON.stringify(latestAdded)),
+        ratios: JSON.parse(JSON.stringify(ratios)),
+        pigments: JSON.parse(JSON.stringify(pigments)),
+        slimeVolumeFill,
+        lastAnnouncedColor,
         glitters: JSON.parse(JSON.stringify(glitters)),
         charms: JSON.parse(JSON.stringify(charms)),
         crustIntegrity,
@@ -1321,7 +1367,12 @@
       colorR.set(snap.colorR);
       colorG.set(snap.colorG);
       colorB.set(snap.colorB);
-      slimeState = JSON.parse(JSON.stringify(snap.slimeState));
+      activeTexture = snap.activeTexture;
+      latestAdded = JSON.parse(JSON.stringify(snap.latestAdded));
+      ratios = JSON.parse(JSON.stringify(snap.ratios));
+      pigments = JSON.parse(JSON.stringify(snap.pigments));
+      slimeVolumeFill = snap.slimeVolumeFill;
+      lastAnnouncedColor = snap.lastAnnouncedColor;
       glitters = JSON.parse(JSON.stringify(snap.glitters));
       charms = JSON.parse(JSON.stringify(snap.charms));
       crustIntegrity = snap.crustIntegrity;
@@ -1330,7 +1381,7 @@
       magaPrimedSpots = JSON.parse(JSON.stringify(snap.magaPrimedSpots));
       magaStressMarks = JSON.parse(JSON.stringify(snap.magaStressMarks));
       magaGlowingFissures = JSON.parse(JSON.stringify(snap.magaGlowingFissures));
-      updateUiAndMeters(false);
+      refreshAllUi(false);
     }
 
     function pushUndoState() {
@@ -1350,7 +1401,7 @@
       redoStack.push(captureSnapshot());
       applySnapshot(undoStack.pop());
       updateUndoRedoButtons();
-      playPourSound();
+      playClickTone(640);
       showToast('↩ Undid last step!');
     }
 
@@ -1359,120 +1410,438 @@
       undoStack.push(captureSnapshot());
       applySnapshot(redoStack.pop());
       updateUndoRedoButtons();
-      playPourSound();
+      playClickTone(760);
       showToast('↪ Redid step!');
     }
 
     // -------------------------------------------------------------------------
-    // FLASHLIGHT MODE CONTROLS
+    // SYSTEM A: IMMEDIATE ACTIVE TEXTURE COMMAND (ZERO STICKING / ZERO OVERLAP)
     // -------------------------------------------------------------------------
-    function setInteractionMode(mode) {
-      interactionMode = mode;
-      const btnMix = document.getElementById('btnModeMix');
-      const btnFlash = document.getElementById('btnModeFlashlight');
-      const beamBar = document.getElementById('flashlightColorBar');
+    const TEXTURE_LABELS = {
+      watery:  'Watery',
+      viscous: 'Viscous',
+      chewy:   'Chewy',
+      fluffy:  'Fluffy Foam',
+      glowy:   'Glowy',
+      puffer:  'Puffer',
+      crackly: 'Crackly',
+      maga:    'Maga'
+    };
 
-      if (mode === 'flashlight') {
-        btnMix.className = 'btn-squish px-2.5 py-1 rounded-lg text-[11.5px] font-extrabold text-slate-600';
-        btnFlash.className = 'btn-squish px-2.5 py-1 rounded-lg text-[11.5px] font-extrabold bg-amber-400 text-slate-950 shadow-sm';
-        beamBar.classList.remove('hidden');
-        flashlightPos = { x: bowlCenterX, y: bowlCenterY, active: true };
-        playFlashlightClickSound();
-        speakText('Flashlight mode!');
-        showToast('🔦 Drag your flashlight beam across the slime & glitter!');
-      } else {
-        btnMix.className = 'btn-squish px-2.5 py-1 rounded-lg text-[11.5px] font-extrabold bg-indigo-600 text-white shadow-sm';
-        btnFlash.className = 'btn-squish px-2.5 py-1 rounded-lg text-[11.5px] font-extrabold text-slate-600';
-        beamBar.classList.add('hidden');
-        flashlightPos.active = false;
-        playFlashlightClickSound();
-        showToast('👆 Mix & Poke mode!');
-      }
-    }
+    function setActiveTexture(texKey, announce = true, recordUndo = true) {
+      if (recordUndo) pushUndoState();
 
-    function setFlashlightBeam(beamKey) {
-      flashlightBeamColor = beamKey;
-      flashlightPos.active = true;
-      document.querySelectorAll('.beam-btn').forEach(btn => {
-        const isMatch = btn.getAttribute('data-beam') === beamKey;
-        btn.classList.toggle('ring-2', isMatch);
-        btn.classList.toggle('ring-amber-400', isMatch);
-      });
-      playFlashlightClickSound();
-      const info = BEAM_PALETTES[beamKey];
-      if (info) showToast(`🔦 Beam color: ${info.label}`);
-    }
-
-    function resetFluidColor(r, g, b) {
-      colorR.fill(r);
-      colorG.fill(g);
-      colorB.fill(b);
+      // Cleanly reset transient surface deformations & crusts so the new command takes effect immediately
       heightCurr.fill(0);
       heightPrev.fill(0);
-    }
-    resetFluidColor(245, 248, 255);
+      crustIntegrity = 0;
+      crackLines = [];
+      crackShards = [];
+      magaPrimedSpots = [];
+      magaStressMarks = [];
+      magaGlowingFissures = [];
+      magaEmbers = [];
 
-    function initBubbles() {
-      internalBubbles = [];
-      for (let i = 0; i < 36; i++) {
-        internalBubbles.push({
-          nx: (Math.random() - 0.5) * 1.65,
-          ny: (Math.random() - 0.5) * 1.65,
-          depthFrac: 0.14 + Math.random() * 0.72,
-          r: 2.0 + Math.random() * 3.0,
-          phase: Math.random() * Math.PI * 2
-        });
+      activeTexture = texKey;
+
+      if (texKey === 'watery') {
+        pokeHeightField(0, 0, -28, 0.16);
+        playAsmrPoke(0.95);
+        if (announce) speakText('Watery!');
+        showToast('💧 Mode switched to Watery: Fast liquid ripples!');
+      } else if (texKey === 'viscous') {
+        pokeHeightField(0, 0, -30, 0.2);
+        playAsmrPoke(0.95);
+        if (announce) speakText('Viscous!');
+        showToast('🍯 Mode switched to Viscous: Thick glossy syrup!');
+      } else if (texKey === 'chewy') {
+        pokeHeightField(0, 0, -26, 0.14);
+        playAsmrPoke(0.95);
+        if (announce) speakText('Chewy!');
+        showToast('🫧 Mode switched to Chewy: Snappy elastic bounce!');
+      } else if (texKey === 'fluffy') {
+        // Fluffy Foam: matte velvet clay that holds soft finger dents
+        pokeHeightField(-0.22, 0, -30, 0.18);
+        pokeHeightField(0.22, 0, -30, 0.18);
+        playAsmrPoke(0.95);
+        if (announce) speakText('Fluffy Foam!');
+        showToast('☁️ Mode switched to Fluffy Foam: Matte velvet clay holds finger dents!');
+      } else if (texKey === 'glowy') {
+        pokeHeightField(0, 0, -26, 0.18);
+        playAsmrPoke(0.95);
+        if (announce) speakText('Glowy!');
+        showToast('✨ Mode switched to Glowy: Bioluminescent edge & poke aura!');
+      } else if (texKey === 'puffer') {
+        pokeHeightField(0, 0, -24, 0.22);
+        playAsmrPoke(0.95);
+        if (announce) speakText('Puffer!');
+        showToast('🎈 Mode switched to Puffer: Aerated micro-bubble cloud!');
+      } else if (texKey === 'crackly') {
+        crustIntegrity = 1.0;
+        playPourSound();
+        if (announce) speakText('Crackly!');
+        showToast('🥐 Mode switched to Crackly: Tap the glossy shell to shatter it!');
+      } else if (texKey === 'maga') {
+        playStoneKnockSound();
+        if (announce) speakText('Maga!');
+        showToast('🌋 Mode switched to Maga: Tap 1 = solid rock crust, Tap 2 = glowing magma!');
       }
+
+      refreshAllUi(false);
     }
-    initBubbles();
 
     // -------------------------------------------------------------------------
-    // NEW ACTION: "💨 BLOW AIR" (PUFFS UP SLIME VOLUME, WIND RIPPLES & GUSTS)
+    // SYSTEM B + SYSTEM C: ADDITIVE MIX-INS & SEPARATE PROPORTION METERS
+    // -------------------------------------------------------------------------
+    const INGREDIENT_INFO = {
+      glue:      { label: 'Clear Glue',    splash: 'rgba(125, 211, 252, 0.92)', toast: '🧴 Added Clear Glue (+Glossy Body)!' },
+      activator: { label: 'Activator',     splash: 'rgba(192, 132, 252, 0.92)', toast: '⚗️ Added Activator (+Elastic Snap)!' },
+      clay:      { label: 'Foam Clay',     splash: 'rgba(244, 114, 182, 0.92)', toast: '☁️ Added Foam Clay (+Soft Cloud)!' },
+      water:     { label: 'Water',         splash: 'rgba(34, 211, 238, 0.92)',  toast: '💧 Added Water (+Liquid Ripple)!' },
+      glowSerum: { label: 'Glow Serum',    splash: 'rgba(52, 211, 153, 0.92)',  toast: '✨ Added Glow Serum (+Neon Shimmer)!' },
+      glaze:     { label: 'Crackly Glaze', splash: 'rgba(251, 191, 36, 0.92)',  toast: '🥐 Added Crackly Glaze (+Sugar Sheen)!' },
+      magaAsh:   { label: 'Maga Crust',    splash: 'rgba(249, 115, 22, 0.92)',  toast: '🌋 Added Maga Crust (+Volcanic Mineral)!' }
+    };
+
+    function addIngredientItem(key) {
+      pushUndoState();
+      playPourSound();
+
+      const info = INGREDIENT_INFO[key];
+      // SYSTEM B: Update Latest Added Item immediately
+      latestAdded = {
+        id: key,
+        label: info.label,
+        category: 'ingredient',
+        glowBoost: key === 'glowSerum' ? 1.0 : Math.max(0, latestAdded.glowBoost * 0.4),
+        shimmerBoost: key === 'glaze' ? 1.0 : Math.max(0, latestAdded.shimmerBoost * 0.4)
+      };
+
+      // SYSTEM C: Update Separate Ingredient Proportions (never alters activeTexture!)
+      ratios[key] = (ratios[key] || 0) + 15;
+      slimeVolumeFill = Math.min(0.49, slimeVolumeFill + 0.018);
+
+      const nx = (Math.random() - 0.5) * 0.35;
+      const ny = (Math.random() - 0.5) * 0.35;
+      if (activeTexture !== 'maga') {
+        pokeHeightField(nx, ny, -16, 0.16);
+      }
+      if (key === 'clay') {
+        injectColorBlob(nx, ny, [255, 250, 252], 0.12);
+      }
+
+      spawnSideSplash(info.splash);
+      refreshAllUi(false);
+      speakText(info.label + '!');
+      showToast(info.toast);
+    }
+
+    // -------------------------------------------------------------------------
+    // ACCURATE SUBTRACTIVE / RYB COLOR MIXING & NAMING ENGINE
+    // -------------------------------------------------------------------------
+    const PRIMARY_PIGMENT_RGB = {
+      Red:    [235, 45,  55],
+      Yellow: [255, 224, 25],
+      Blue:   [32,  105, 240],
+      White:  [255, 255, 255],
+      Black:  [26,  30,  38]
+    };
+
+    function getAverageBowlColor() {
+      let r = 0, g = 0, b = 0, n = 0;
+      const half = C_RES * 0.5;
+      const maxR = half * 0.85;
+      for (let y = 16; y < C_RES - 16; y += 4) {
+        for (let x = 16; x < C_RES - 16; x += 4) {
+          if (Math.hypot(x - half, y - half) <= maxR) {
+            const i = y * C_RES + x;
+            r += colorR[i]; g += colorG[i]; b += colorB[i]; n++;
+          }
+        }
+      }
+      return n ? [Math.round(r / n), Math.round(g / n), Math.round(b / n)] : [245, 248, 255];
+    }
+
+    function detectColorName(rgb) {
+      const totalDrops = pigments.Red + pigments.Yellow + pigments.Blue + pigments.White + pigments.Black;
+      if (totalDrops === 0) {
+        const [r, g, b] = rgb;
+        if (r > 232 && g > 234 && b > 240) return 'Crystal Clear';
+      }
+
+      const chromaticTotal = pigments.Red + pigments.Yellow + pigments.Blue;
+      if (chromaticTotal === 0 && pigments.White > 0 && pigments.Black === 0) return 'Cloud White';
+      if (chromaticTotal === 0 && pigments.Black > 0 && pigments.White === 0) return 'Midnight Black';
+      if (chromaticTotal === 0 && pigments.White > 0 && pigments.Black > 0) {
+        return pigments.White >= pigments.Black ? 'Silver Grey' : 'Charcoal Grey';
+      }
+
+      const totalAll = Math.max(1, totalDrops);
+      const whiteRatio = pigments.White / totalAll;
+      const blackRatio = pigments.Black / totalAll;
+      const isPastel = whiteRatio >= 0.26 && blackRatio < 0.15;
+      const isDark = blackRatio >= 0.24 && whiteRatio < 0.25;
+
+      if (pigments.Red > 0 && pigments.Yellow > 0 && pigments.Blue > 0) {
+        const minC = Math.min(pigments.Red, pigments.Yellow, pigments.Blue);
+        const maxC = Math.max(pigments.Red, pigments.Yellow, pigments.Blue);
+        if (minC / maxC >= 0.45) {
+          if (isPastel) return 'Warm Beige';
+          if (isDark) return 'Dark Chocolate';
+          return 'Cocoa Brown';
+        }
+      }
+
+      // RYB Artist Wheel Vector Calculation: Red(0°), Yellow(120°), Blue(240°)
+      const xVec = pigments.Red * Math.cos(0) + pigments.Yellow * Math.cos((120 * Math.PI) / 180) + pigments.Blue * Math.cos((240 * Math.PI) / 180);
+      const yVec = pigments.Red * Math.sin(0) + pigments.Yellow * Math.sin((120 * Math.PI) / 180) + pigments.Blue * Math.sin((240 * Math.PI) / 180);
+      let rybDeg = (Math.atan2(yVec, xVec) * 180) / Math.PI;
+      if (rybDeg < 0) rybDeg += 360;
+
+      if (rybDeg < 22 || rybDeg >= 338) {
+        if (isPastel) return 'Pastel Pink';
+        if (isDark) return 'Dark Crimson';
+        return 'Ruby Red';
+      }
+      if (rybDeg < 45) {
+        if (isPastel) return 'Coral Peach';
+        if (isDark) return 'Burnt Orange';
+        return 'Red Orange';
+      }
+      if (rybDeg < 82) {
+        if (isPastel) return 'Soft Peach';
+        if (isDark) return 'Amber Brown';
+        return 'Sunny Orange';
+      }
+      if (rybDeg < 105) {
+        if (isPastel) return 'Cream Yellow';
+        if (isDark) return 'Mustard Gold';
+        return 'Golden Yellow';
+      }
+      if (rybDeg < 142) {
+        if (isPastel) return 'Lemon Yellow';
+        if (isDark) return 'Olive Gold';
+        return 'Bright Yellow';
+      }
+      if (rybDeg < 165) {
+        if (isPastel) return 'Pastel Lime';
+        if (isDark) return 'Olive Green';
+        return 'Lime Green';
+      }
+      if (rybDeg < 205) {
+        if (isPastel) return 'Mint Green';
+        if (isDark) return 'Forest Green';
+        return 'Emerald Green';
+      }
+      if (rybDeg < 226) {
+        if (isPastel) return 'Aqua Mint';
+        if (isDark) return 'Deep Teal';
+        return 'Ocean Teal';
+      }
+      if (rybDeg < 262) {
+        if (isPastel) return 'Sky Blue';
+        if (isDark) return 'Navy Blue';
+        return 'Cobalt Blue';
+      }
+      if (rybDeg < 285) {
+        if (isPastel) return 'Periwinkle';
+        if (isDark) return 'Deep Indigo';
+        return 'Royal Indigo';
+      }
+      if (rybDeg < 322) {
+        if (isPastel) return 'Lavender';
+        if (isDark) return 'Deep Plum';
+        return 'Royal Purple';
+      }
+      if (isPastel) return 'Bubblegum Pink';
+      if (isDark) return 'Berry Maroon';
+      return 'Magenta Pink';
+    }
+
+    function computeRybTargetRgb(pw) {
+      const r = pw.Red, y = pw.Yellow, b = pw.Blue, w = pw.White, k = pw.Black;
+      const cSum = r + y + b;
+      let outR = 245, outG = 248, outB = 255;
+
+      if (cSum > 0) {
+        const rn = r / cSum, yn = y / cSum, bn = b / cSum;
+        const wR = rn * (1 - yn) * (1 - bn);
+        const wY = yn * (1 - rn) * (1 - bn);
+        const wB = bn * (1 - rn) * (1 - yn);
+        const wRY = rn * yn * (1 - bn) * 2.4;
+        const wYB = yn * bn * (1 - rn) * 2.4;
+        const wRB = rn * bn * (1 - yn) * 2.4;
+        const wRYB = rn * yn * bn * 6.0;
+        const wTot = Math.max(0.0001, wR + wY + wB + wRY + wYB + wRB + wRYB);
+
+        outR = (wR * 235 + wY * 255 + wB * 32  + wRY * 252 + wYB * 34  + wRB * 148 + wRYB * 135) / wTot;
+        outG = (wR * 45  + wY * 224 + wB * 105 + wRY * 132 + wYB * 195 + wRB * 55  + wRYB * 84)  / wTot;
+        outB = (wR * 55  + wY * 25  + wB * 240 + wRY * 20  + wYB * 88  + wRB * 215 + wRYB * 52)  / wTot;
+      }
+
+      const allSum = Math.max(1, cSum + w + k);
+      if (w > 0) {
+        const wf = Math.min(0.85, (w / allSum) * 1.15);
+        outR = outR * (1 - wf) + 255 * wf;
+        outG = outG * (1 - wf) + 255 * wf;
+        outB = outB * (1 - wf) + 255 * wf;
+      }
+      if (k > 0) {
+        const kf = Math.min(0.85, (k / allSum) * 1.15);
+        outR = outR * (1 - kf) + 24 * kf;
+        outG = outG * (1 - kf) + 26 * kf;
+        outB = outB * (1 - kf) + 34 * kf;
+      }
+      return [Math.round(outR), Math.round(outG), Math.round(outB)];
+    }
+
+    function formatFormulaAnnouncement(colorName) {
+      if ((colorName.includes('Purple') || colorName === 'Lavender') && pigments.Red > 0 && pigments.Blue > 0 && pigments.Yellow === 0) {
+        return 'Red and Blue make ' + colorName + '!';
+      }
+      if ((colorName.includes('Green') || colorName.includes('Mint') || colorName.includes('Teal')) && pigments.Yellow > 0 && pigments.Blue > 0 && pigments.Red === 0) {
+        return 'Yellow and Blue make ' + colorName + '!';
+      }
+      if ((colorName.includes('Orange') || colorName.includes('Peach')) && pigments.Red > 0 && pigments.Yellow > 0 && pigments.Blue === 0) {
+        return 'Red and Yellow make ' + colorName + '!';
+      }
+      if (colorName.includes('Pink') && pigments.Red > 0 && pigments.White > 0 && pigments.Blue === 0) {
+        return 'Red and White make ' + colorName + '!';
+      }
+      return colorName + '!';
+    }
+
+    function dropPrimaryColor(name) {
+      pushUndoState();
+      playPourSound();
+
+      // SYSTEM B: Update Latest Added Item to this color drop
+      latestAdded = {
+        id: name.toLowerCase(),
+        label: name + ' Color',
+        category: 'color',
+        glowBoost: latestAdded.glowBoost * 0.5,
+        shimmerBoost: latestAdded.shimmerBoost * 0.5
+      };
+
+      // SYSTEM C: Accumulate pigment weights
+      pigments[name] = (pigments[name] || 0) + 1;
+
+      const ang = Math.random() * Math.PI * 2;
+      const dist = 0.12 + Math.random() * 0.36;
+      const rawRgb = PRIMARY_PIGMENT_RGB[name] || [255, 255, 255];
+      injectColorBlob(Math.cos(ang) * dist, Math.sin(ang) * dist, rawRgb, 0.25);
+
+      const predicted = detectColorName(getAverageBowlColor());
+      refreshAllUi(false);
+      speakText(name + '!');
+      showToast(`🎨 Dropped ${name}! Swirl to blend into ${predicted}!`);
+    }
+
+    function triggerMixSwirlHelper() {
+      pushUndoState();
+      playSwirlSound(1.0);
+      const targetRgb = computeRybTargetRgb(pigments);
+
+      for (let step = 0; step < 6; step++) {
+        const a1 = step * 0.9;
+        const a2 = a1 + 0.85;
+        swirlAdvectStroke(Math.cos(a1) * 0.45, Math.sin(a1) * 0.45, Math.cos(a2) * 0.45, Math.sin(a2) * 0.45);
+      }
+
+      for (let i = 0; i < C_RES * C_RES; i++) {
+        colorR[i] = colorR[i] * 0.70 + targetRgb[0] * 0.30;
+        colorG[i] = colorG[i] * 0.70 + targetRgb[1] * 0.30;
+        colorB[i] = colorB[i] * 0.70 + targetRgb[2] * 0.30;
+      }
+
+      refreshAllUi(true);
+    }
+
+    // -------------------------------------------------------------------------
+    // SEPARATE LAB ACTIONS: 💨 BLOW AIR & 🔥 BLOW FIRE
     // -------------------------------------------------------------------------
     function triggerBlowAir() {
       pushUndoState();
       playBlowAirWhooshSound();
 
-      // Increase fluffiness & dome volume puff
-      slimeState.fluffiness = Math.min(100, slimeState.fluffiness + 12);
-      slimeState.slimeFill = Math.min(0.49, slimeState.slimeFill + 0.025);
+      // Puff up dome volume & create sweeping wind waves across the slime
+      slimeVolumeFill = Math.min(0.49, slimeVolumeFill + 0.025);
+      ratios.water = Math.min(120, ratios.water + 5);
 
-      // Generate sweeping wind wave across the height field
       for (let y = 2; y < H_RES - 2; y++) {
         const ny = (y / H_RES) * 2 - 1;
         for (let x = 2; x < H_RES - 2; x++) {
           const nx = (x / H_RES) * 2 - 1;
           if (nx * nx + ny * ny < 0.92) {
-            const wave = Math.sin(nx * 9.0 + ny * 3.0) * 9.5 + (1 - (nx * nx + ny * ny)) * 5.0;
+            const wave = Math.sin(nx * 9.5 + ny * 3.0) * 10.0 + (1 - (nx * nx + ny * ny)) * 6.0;
             heightCurr[y * H_RES + x] += wave;
           }
         }
       }
 
-      // Gently push floating rainbow bubbles along the breeze
+      // Push rainbow bubbles along the wind stream and inflate them slightly
       surfaceBubbles.forEach(sb => {
-        sb.vx += 0.008 + Math.random() * 0.004;
+        sb.vx += 0.010 + Math.random() * 0.005;
         sb.vy += (Math.random() - 0.5) * 0.004;
-        sb.targetRNorm = Math.min(0.32, sb.targetRNorm + 0.018);
+        sb.targetRNorm = Math.min(0.32, sb.targetRNorm + 0.02);
       });
 
-      // Spawn visible animated air-stream ribbons across the bowl
       const slimeRad = bowlRadius * 0.92;
-      for (let i = 0; i < 16; i++) {
+      for (let i = 0; i < 18; i++) {
         airGustParticles.push({
-          x: bowlCenterX - slimeRad * (0.85 + Math.random() * 0.3),
-          y: bowlCenterY + (Math.random() - 0.5) * slimeRad * 1.35,
-          vx: 9 + Math.random() * 6,
-          vy: (Math.random() - 0.5) * 1.8,
-          len: 36 + Math.random() * 34,
-          alpha: 0.75 + Math.random() * 0.25,
+          x: bowlCenterX - slimeRad * (0.9 + Math.random() * 0.3),
+          y: bowlCenterY + (Math.random() - 0.5) * slimeRad * 1.4,
+          vx: 10 + Math.random() * 6,
+          vy: (Math.random() - 0.5) * 1.6,
+          len: 38 + Math.random() * 34,
+          alpha: 0.78 + Math.random() * 0.22,
           life: 28 + Math.floor(Math.random() * 12)
         });
       }
 
-      updateUiAndMeters(false);
+      refreshAllUi(false);
       speakText('Blowing air!');
-      showToast('💨 Blowing air! Slime puffed up with extra volume!');
+      showToast('💨 Blowing Air! Cool breeze puffed up the slime & pushed bubbles!');
+    }
+
+    function triggerBlowFire() {
+      pushUndoState();
+      playBlowFireJetSound();
+
+      fireWarmthGlow = 1.0;
+
+      // Spawn leaping flame tongues & glowing embers over the bowl
+      const slimeRad = bowlRadius * 0.92;
+      for (let i = 0; i < 34; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const dist = Math.random() * slimeRad * 0.78;
+        fireJetParticles.push({
+          x: bowlCenterX + Math.cos(ang) * dist,
+          y: bowlCenterY + Math.sin(ang) * dist,
+          vx: (Math.random() - 0.5) * 2.2,
+          vy: -2.5 - Math.random() * 4.5,
+          size: 7 + Math.random() * 11,
+          life: 32 + Math.floor(Math.random() * 18),
+          maxLife: 50
+        });
+      }
+
+      // Heat interaction based on activeTexture
+      if (activeTexture === 'crackly') {
+        crustIntegrity = 1.0;
+        crackLines = [];
+        crackShards = [];
+        showToast('🔥 Blowing Fire! Toasted a fresh golden Crackly crust!');
+      } else if (activeTexture === 'maga') {
+        spawnMagaCrackNetwork((Math.random() - 0.5) * 0.3, (Math.random() - 0.5) * 0.3, 5, 4, 5.2);
+        showToast('🔥 Blowing Fire! Super-heated glowing Maga fissures!');
+      } else {
+        pokeHeightField(0, 0, -18, 0.22);
+        showToast('🔥 Blowing Fire! Warm flame blast illuminated the slime!');
+      }
+
+      speakText('Blowing fire!');
     }
 
     // -------------------------------------------------------------------------
@@ -1481,8 +1850,7 @@
     function triggerBlowBubble() {
       pushUndoState();
       playBubbleInflateSound();
-      const count = 4;
-      for (let i = 0; i < count; i++) {
+      for (let i = 0; i < 4; i++) {
         const ang = Math.random() * Math.PI * 2;
         const dist = Math.random() * 0.52;
         surfaceBubbles.push({
@@ -1555,21 +1923,11 @@
       return poppedAny;
     }
 
-    function hasCracklyLayer() {
-      return slimeState.textureMode === 'crackly' || slimeState.layers.crackly > 0.15;
-    }
-
-    function hasMagaLayer() {
-      return slimeState.textureMode === 'maga' || slimeState.layers.maga > 0.15;
-    }
-
-    function hasGlowLayer() {
-      return slimeState.textureMode === 'glowy' || slimeState.layers.glow > 0.15;
-    }
-
+    // -------------------------------------------------------------------------
+    // CRACKLY & MAGA SHELL MECHANICS (EXCLUSIVE TO ACTIVE TEXTURE COMMAND)
+    // -------------------------------------------------------------------------
     function reglazeCracklyCrust() {
       pushUndoState();
-      slimeState.layers.crackly = Math.max(0.75, slimeState.layers.crackly);
       crustIntegrity = 1.0;
       crackLines = [];
       crackShards = [];
@@ -1582,7 +1940,6 @@
 
     function recrustMagaVolcano() {
       pushUndoState();
-      slimeState.layers.maga = Math.max(0.75, slimeState.layers.maga);
       magaPrimedSpots = [];
       magaStressMarks = [];
       magaGlowingFissures = [];
@@ -1591,11 +1948,11 @@
       heightPrev.fill(0);
       playStoneKnockSound();
       speakText('Volcanic crust hardened!');
-      showToast('🪨 Color-tinted Maga crust hardened! Tap 1 = knock, Tap 2 = magma fissures!');
+      showToast('🪨 Color-tinted Maga crust hardened! Tap 1 = knock, Tap 2 = magma!');
     }
 
     function fractureCracklyAt(nx, ny, power = 1.0) {
-      if (!hasCracklyLayer() || crustIntegrity <= 0.04) return;
+      if (activeTexture !== 'crackly' || crustIntegrity <= 0.04) return;
       crustIntegrity = Math.max(0, crustIntegrity - 0.14 * power);
 
       const branches = 3 + Math.floor(Math.random() * 3);
@@ -1632,7 +1989,6 @@
       if (crackShards.length > 50) crackShards.splice(0, crackShards.length - 50);
     }
 
-    // Color-Adaptive Maga Palette Helper (Adapts crust & glowing lava to the user's mixed color!)
     function getAdaptiveMagaColors() {
       const dom = getAverageBowlColor();
       const isNeutral = Math.max(dom[0], dom[1], dom[2]) - Math.min(dom[0], dom[1], dom[2]) < 24;
@@ -1651,12 +2007,10 @@
         };
       }
 
-      // Deep charred volcanic crust tinted with the mixed slime color
       const cR = Math.round(dom[0] * 0.24 + 14);
       const cG = Math.round(dom[1] * 0.24 + 14);
       const cB = Math.round(dom[2] * 0.24 + 18);
 
-      // Vivid glowing molten core blending fiery orange-gold with the mixed hue
       const mR = Math.min(255, Math.round(dom[0] * 0.45 + 155));
       const mG = Math.min(255, Math.round(dom[1] * 0.45 + 95));
       const mB = Math.min(255, Math.round(dom[2] * 0.45 + 35));
@@ -1733,7 +2087,7 @@
         if (magaStressMarks.length > 45) magaStressMarks.splice(0, 3);
 
         playStoneKnockSound();
-        showToast('🪨 Tap 1: Solid colored crust! Tap again to crack magma!');
+        showToast('🪨 Tap 1: Solid crust! Tap again to crack magma!');
       } else {
         const spot = magaPrimedSpots.splice(matchedIndex, 1)[0];
         const ex = (spot.nx + nx) * 0.5;
@@ -1762,18 +2116,20 @@
       }
     }
 
+    // -------------------------------------------------------------------------
+    // HEIGHT-FIELD & FLUID ADVECTION PHYSICS (DRIVEN EXCLUSIVELY BY activeTexture)
+    // -------------------------------------------------------------------------
     function pokeHeightField(nx, ny, depth = -24, radNorm = 0.14) {
-      const mode = slimeState.textureMode;
       let dScale = 1.0;
       let rScale = 1.0;
 
-      if (mode === 'watery') { dScale = 0.95; rScale = 0.85; }
-      else if (mode === 'viscous') { dScale = 1.35; rScale = 1.25; }
-      else if (mode === 'chewy') { dScale = 0.82; rScale = 0.78; }
-      else if (mode === 'fluffy') { dScale = 1.45; rScale = 1.22; } // Deep velvety clay finger dent
-      else if (mode === 'glowy') { dScale = 1.15; rScale = 1.08; }
-      else if (mode === 'puffer') { dScale = 1.10; rScale = 1.35; } // Pillowy springy puff
-      else if (mode === 'maga') { dScale = 1.1; rScale = 1.0; }
+      if (activeTexture === 'watery') { dScale = 0.95; rScale = 0.85; }
+      else if (activeTexture === 'viscous') { dScale = 1.35; rScale = 1.25; }
+      else if (activeTexture === 'chewy') { dScale = 0.82; rScale = 0.78; }
+      else if (activeTexture === 'fluffy') { dScale = 1.48; rScale = 1.22; }
+      else if (activeTexture === 'glowy') { dScale = 1.15; rScale = 1.08; }
+      else if (activeTexture === 'puffer') { dScale = 1.12; rScale = 1.35; }
+      else if (activeTexture === 'maga') { dScale = 1.1; rScale = 1.0; }
 
       const effDepth = depth * dScale;
       const effRad = radNorm * rScale * H_RES;
@@ -1828,12 +2184,11 @@
       const dy = ny2 - ny1;
       if (Math.hypot(dx, dy) < 0.001) return;
 
-      const mode = slimeState.textureMode;
-      const brushRad = mode === 'viscous' ? 0.28 : 0.24;
-      const pull = mode === 'viscous' ? 0.90 : 0.78;
+      const brushRad = activeTexture === 'viscous' ? 0.28 : 0.24;
+      const pull = activeTexture === 'viscous' ? 0.90 : 0.78;
       const brushRadSq = brushRad * brushRad;
 
-      if (hasMagaLayer() && magaGlowingFissures.length > 0) {
+      if (activeTexture === 'maga' && magaGlowingFissures.length > 0) {
         const mCol = getAdaptiveMagaColors();
         magaGlowingFissures.forEach(f => {
           f.points.forEach(pt => {
@@ -1939,9 +2294,7 @@
     }
 
     function stepHeightPhysics() {
-      const mode = slimeState.textureMode;
-
-      if (mode === 'watery') {
+      if (activeTexture === 'watery') {
         const damping = 0.968;
         for (let y = 1; y < H_RES - 1; y++) {
           for (let x = 1; x < H_RES - 1; x++) {
@@ -1953,8 +2306,8 @@
         const tmp = heightCurr;
         heightCurr = heightPrev;
         heightPrev = tmp;
-      } else if (mode === 'fluffy' || hasCracklyLayer()) {
-        // Fluffy Foam holds deep memory-foam finger dents for 8-10 seconds!
+      } else if (activeTexture === 'fluffy' || activeTexture === 'crackly') {
+        // Fluffy Foam holds deep fingerprint/poke dents cleanly until swirled!
         const retain = 0.9988;
         const creep = 0.008;
         for (let y = 1; y < H_RES - 1; y++) {
@@ -1965,9 +2318,9 @@
           }
         }
         heightCurr.set(heightPrev);
-      } else if (mode === 'puffer') {
-        // Puffer rebounds quickly like a high-volume aerated marshmallow pillow!
-        const relax = 0.89;
+      } else if (activeTexture === 'puffer') {
+        // Puffer snaps back immediately like a pressurized aerated cushion!
+        const relax = 0.88;
         const spread = 0.16;
         for (let y = 1; y < H_RES - 1; y++) {
           for (let x = 1; x < H_RES - 1; x++) {
@@ -1978,10 +2331,9 @@
         }
         heightCurr.set(heightPrev);
       } else {
-        // Dynamic relaxation driven by mixed viscosity & elasticity
-        const elasNorm = slimeState.elasticity / 100;
-        const relax = 0.985 - elasNorm * 0.095;
-        const spread = 0.06 + elasNorm * 0.08;
+        const isChewy = activeTexture === 'chewy';
+        const relax = isChewy ? 0.91 : 0.962;
+        const spread = isChewy ? 0.14 : 0.085;
         for (let y = 1; y < H_RES - 1; y++) {
           for (let x = 1; x < H_RES - 1; x++) {
             const idx = y * H_RES + x;
@@ -2051,352 +2403,6 @@
       });
     }
 
-    // =========================================================================
-    // 4. ACCURATE SUBTRACTIVE / RYB PIGMENT MIXING & COLOR CLASSIFICATION ENGINE
-    // =========================================================================
-    // True pigment RGB swatches tuned so RYB mixes blend naturally without muddying
-    const PRIMARY_PIGMENT_RGB = {
-      Red:    [235, 45,  55],
-      Yellow: [255, 224, 25],
-      Blue:   [32,  105, 240],
-      White:  [255, 255, 255],
-      Black:  [26,  30,  38]
-    };
-
-    function getAverageBowlColor() {
-      let r = 0, g = 0, b = 0, n = 0;
-      const half = C_RES * 0.5;
-      const maxR = half * 0.85;
-      for (let y = 16; y < C_RES - 16; y += 4) {
-        for (let x = 16; x < C_RES - 16; x += 4) {
-          if (Math.hypot(x - half, y - half) <= maxR) {
-            const i = y * C_RES + x;
-            r += colorR[i]; g += colorG[i]; b += colorB[i]; n++;
-          }
-        }
-      }
-      return n ? [Math.round(r / n), Math.round(g / n), Math.round(b / n)] : [245, 248, 255];
-    }
-
-    // Subtractive RYB + White/Black tint/shade color analyzer + pixel RGB verification
-    function detectColorName(rgb) {
-      const pw = slimeState.pigmentWeights || { Red: 0, Yellow: 0, Blue: 0, White: 0, Black: 0 };
-      const totalDrops = pw.Red + pw.Yellow + pw.Blue + pw.White + pw.Black;
-
-      // 1. Uncolored base check
-      if (totalDrops === 0) {
-        const [r, g, b] = rgb;
-        if (r > 232 && g > 234 && b > 240) return 'Crystal Clear';
-      }
-
-      // 2. Pure White or Pure Black check
-      const chromaticTotal = pw.Red + pw.Yellow + pw.Blue;
-      if (chromaticTotal === 0 && pw.White > 0 && pw.Black === 0) return 'Cloud White';
-      if (chromaticTotal === 0 && pw.Black > 0 && pw.White === 0) return 'Midnight Black';
-      if (chromaticTotal === 0 && pw.White > 0 && pw.Black > 0) {
-        return pw.White >= pw.Black ? 'Silver Grey' : 'Charcoal Grey';
-      }
-
-      // 3. Determine Tint (White) or Shade (Black) modifier
-      const totalAll = Math.max(1, totalDrops);
-      const whiteRatio = pw.White / totalAll;
-      const blackRatio = pw.Black / totalAll;
-      const isPastel = whiteRatio >= 0.26 && blackRatio < 0.15;
-      const isDark = blackRatio >= 0.24 && whiteRatio < 0.25;
-
-      // 4. All three primary chromatic pigments balanced -> Rich Brown / Mocha / Tan
-      if (pw.Red > 0 && pw.Yellow > 0 && pw.Blue > 0) {
-        const minC = Math.min(pw.Red, pw.Yellow, pw.Blue);
-        const maxC = Math.max(pw.Red, pw.Yellow, pw.Blue);
-        if (minC / maxC >= 0.45) {
-          if (isPastel) return 'Warm Beige';
-          if (isDark) return 'Dark Chocolate';
-          return 'Cocoa Brown';
-        }
-      }
-
-      // 5. RYB Subtractive Hue Angle calculation (Red = 0°, Yellow = 120°, Blue = 240°)
-      // Using weighted circular interpolation on the RYB artist wheel:
-      // Red(0°), Orange(60°), Yellow(120°), Green(180°), Blue(240°), Purple(300°)
-      const rW = pw.Red;
-      const yW = pw.Yellow;
-      const bW = pw.Blue;
-
-      const xVec = rW * Math.cos(0) + yW * Math.cos((120 * Math.PI) / 180) + bW * Math.cos((240 * Math.PI) / 180);
-      const yVec = rW * Math.sin(0) + yW * Math.sin((120 * Math.PI) / 180) + bW * Math.sin((240 * Math.PI) / 180);
-      let rybDeg = (Math.atan2(yVec, xVec) * 180) / Math.PI;
-      if (rybDeg < 0) rybDeg += 360;
-
-      // Map RYB angle cleanly to exact human color names
-      if (rybDeg < 22 || rybDeg >= 338) {
-        if (isPastel) return 'Pastel Pink';
-        if (isDark) return 'Dark Crimson';
-        return 'Ruby Red';
-      }
-      if (rybDeg < 45) {
-        if (isPastel) return 'Coral Peach';
-        if (isDark) return 'Burnt Orange';
-        return 'Red Orange';
-      }
-      if (rybDeg < 82) {
-        if (isPastel) return 'Soft Peach';
-        if (isDark) return 'Amber Brown';
-        return 'Sunny Orange';
-      }
-      if (rybDeg < 105) {
-        if (isPastel) return 'Cream Yellow';
-        if (isDark) return 'Mustard Gold';
-        return 'Golden Yellow';
-      }
-      if (rybDeg < 142) {
-        if (isPastel) return 'Lemon Yellow';
-        if (isDark) return 'Olive Gold';
-        return 'Bright Yellow';
-      }
-      if (rybDeg < 165) {
-        if (isPastel) return 'Pastel Lime';
-        if (isDark) return 'Olive Green';
-        return 'Lime Green';
-      }
-      if (rybDeg < 205) {
-        if (isPastel) return 'Mint Green';
-        if (isDark) return 'Forest Green';
-        return 'Emerald Green';
-      }
-      if (rybDeg < 226) {
-        if (isPastel) return 'Aqua Mint';
-        if (isDark) return 'Deep Teal';
-        return 'Ocean Teal';
-      }
-      if (rybDeg < 262) {
-        if (isPastel) return 'Sky Blue';
-        if (isDark) return 'Navy Blue';
-        return 'Cobalt Blue';
-      }
-      if (rybDeg < 285) {
-        if (isPastel) return 'Periwinkle';
-        if (isDark) return 'Deep Indigo';
-        return 'Royal Indigo';
-      }
-      if (rybDeg < 322) {
-        if (isPastel) return 'Lavender';
-        if (isDark) return 'Deep Plum';
-        return 'Royal Purple';
-      }
-      // 322° - 338° (Red-Purple / Magenta)
-      if (isPastel) return 'Bubblegum Pink';
-      if (isDark) return 'Berry Maroon';
-      return 'Magenta Pink';
-    }
-
-    function formatFormulaAnnouncement(colorName) {
-      const pw = slimeState.pigmentWeights;
-      if (colorName.includes('Purple') || colorName === 'Lavender') {
-        if (pw.Red > 0 && pw.Blue > 0 && pw.Yellow === 0) return 'Red and Blue make ' + colorName + '!';
-      }
-      if (colorName.includes('Green') || colorName.includes('Mint') || colorName.includes('Teal')) {
-        if (pw.Yellow > 0 && pw.Blue > 0 && pw.Red === 0) return 'Yellow and Blue make ' + colorName + '!';
-      }
-      if (colorName.includes('Orange') || colorName.includes('Peach')) {
-        if (pw.Red > 0 && pw.Yellow > 0 && pw.Blue === 0) return 'Red and Yellow make ' + colorName + '!';
-      }
-      if (colorName.includes('Pink') && pw.Red > 0 && pw.White > 0 && pw.Blue === 0) {
-        return 'Red and White make ' + colorName + '!';
-      }
-      return colorName + '!';
-    }
-
-    function getActiveBlendDescription() {
-      const labels = {
-        watery: 'Watery',
-        viscous: 'Viscous',
-        chewy: 'Chewy',
-        fluffy: 'Fluffy Foam',
-        glowy: 'Glowy',
-        puffer: 'Puffer',
-        crackly: 'Crackly',
-        maga: 'Maga'
-      };
-      const parts = [labels[slimeState.textureMode] || 'Viscous'];
-      if (slimeState.textureMode !== 'glowy' && slimeState.layers.glow > 0.15) parts.push('+Glow');
-      if (slimeState.textureMode !== 'crackly' && slimeState.layers.crackly > 0.15) parts.push('+Crackly');
-      if (slimeState.textureMode !== 'maga' && slimeState.layers.maga > 0.15) parts.push('+Maga');
-      return parts.join(' ');
-    }
-
-    function updateUiAndMeters(announceColor = false) {
-      const v = Math.round(slimeState.viscosity);
-      const e = Math.round(slimeState.elasticity);
-      const f = Math.round(slimeState.fluffiness);
-
-      document.getElementById('valViscosity').textContent = v + '%';
-      document.getElementById('barViscosity').style.width = v + '%';
-      document.getElementById('valElasticity').textContent = e + '%';
-      document.getElementById('barElasticity').style.width = e + '%';
-      document.getElementById('valFluffiness').textContent = f + '%';
-      document.getElementById('barFluffiness').style.width = f + '%';
-
-      const blendLabel = getActiveBlendDescription();
-      document.getElementById('activeTextureBadge').textContent = blendLabel;
-
-      document.getElementById('btnReglazeCrust').classList.toggle('hidden', !hasCracklyLayer());
-      document.getElementById('btnRecrustMaga').classList.toggle('hidden', !hasMagaLayer());
-
-      document.querySelectorAll('.tex-pill').forEach(btn => {
-        const active = btn.getAttribute('data-tex') === slimeState.textureMode;
-        btn.classList.toggle('ring-2', active);
-        btn.classList.toggle('ring-slate-900', active);
-        btn.classList.toggle('scale-105', active);
-      });
-
-      const rgb = getAverageBowlColor();
-      const cName = detectColorName(rgb);
-      document.getElementById('liveColorDot').style.backgroundColor = `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`;
-      document.getElementById('discoveryText').textContent = `${cName} • ${blendLabel}`;
-
-      if (announceColor && cName !== slimeState.lastAnnouncedColor && cName !== 'Crystal Clear') {
-        slimeState.lastAnnouncedColor = cName;
-        const phrase = formatFormulaAnnouncement(cName);
-        speakText(phrase);
-        showToast('🎨 ' + phrase);
-      }
-    }
-
-    // TRUE ADDITIVE INGREDIENT DOSING:
-    // Blends viscosity, elasticity, fluffiness, and additive surface/aura layers WITHOUT overwriting the active texture preset!
-    function doseIngredient(type) {
-      pushUndoState();
-      playPourSound();
-      const nx = (Math.random() - 0.5) * 0.35;
-      const ny = (Math.random() - 0.5) * 0.35;
-      if (!hasMagaLayer()) {
-        pokeHeightField(nx, ny, -16, 0.16);
-      }
-
-      if (type === 'clearGlue') {
-        slimeState.viscosity = Math.min(100, slimeState.viscosity + 12);
-        slimeState.elasticity = Math.min(100, slimeState.elasticity + 5);
-        slimeState.gloss = Math.min(1.0, slimeState.gloss + 0.10);
-        slimeState.slimeFill = Math.min(0.47, slimeState.slimeFill + 0.02);
-        spawnSideSplash('rgba(125, 211, 252, 0.9)');
-        speakText('Clear Glue!');
-        showToast('🧴 Blended +12% Clear Glue into your slime!');
-      } else if (type === 'activator') {
-        slimeState.elasticity = Math.min(100, slimeState.elasticity + 12);
-        slimeState.viscosity = Math.min(100, slimeState.viscosity + 5);
-        spawnSideSplash('rgba(192, 132, 252, 0.9)');
-        speakText('Activator!');
-        showToast('⚗️ Blended +12% Activator elasticity!');
-      } else if (type === 'foamClay') {
-        slimeState.fluffiness = Math.min(100, slimeState.fluffiness + 12);
-        slimeState.gloss = Math.max(0.05, slimeState.gloss - 0.12);
-        slimeState.slimeFill = Math.min(0.49, slimeState.slimeFill + 0.025);
-        injectColorBlob(nx, ny, [255, 250, 252], 0.13);
-        spawnSideSplash('rgba(244, 114, 182, 0.9)');
-        speakText('Foam Clay!');
-        showToast('☁️ Blended +12% Velvet Foam Clay!');
-      } else if (type === 'water') {
-        slimeState.viscosity = Math.max(12, slimeState.viscosity - 12);
-        slimeState.elasticity = Math.max(12, slimeState.elasticity - 7);
-        slimeState.gloss = Math.min(1.0, slimeState.gloss + 0.12);
-        spawnSideSplash('rgba(34, 211, 238, 0.9)');
-        speakText('Water!');
-        showToast('💧 Blended +12% Water liquidity!');
-      } else if (type === 'glowSerum') {
-        slimeState.layers.glow = Math.min(1.0, slimeState.layers.glow + 0.45);
-        spawnSideSplash('rgba(52, 211, 153, 0.9)');
-        speakText('Glow Serum!');
-        showToast('✨ Added Glow Serum aura layer to your current slime!');
-      } else if (type === 'cracklyGlaze') {
-        slimeState.layers.crackly = Math.min(1.0, slimeState.layers.crackly + 0.5);
-        crustIntegrity = 1.0;
-        crackLines = [];
-        crackShards = [];
-        spawnSideSplash('rgba(251, 191, 36, 0.9)');
-        speakText('Crackly Glaze!');
-        showToast('🥐 Added breakable Crackly Glaze on top of your slime!');
-      } else if (type === 'magaCrust') {
-        slimeState.layers.maga = Math.min(1.0, slimeState.layers.maga + 0.5);
-        magaPrimedSpots = [];
-        magaStressMarks = [];
-        magaGlowingFissures = [];
-        spawnSideSplash('rgba(249, 115, 22, 0.9)');
-        speakText('Maga Crust!');
-        showToast('🌋 Added color-tinted Maga Crust over your slime!');
-      }
-
-      updateUiAndMeters(false);
-    }
-
-    function selectTextureMode(mode, announce = true, recordUndo = true) {
-      if (recordUndo) pushUndoState();
-      heightCurr.fill(0);
-      heightPrev.fill(0);
-      slimeState.textureMode = mode;
-
-      if (mode === 'watery') {
-        slimeState.viscosity = 22; slimeState.elasticity = 30; slimeState.fluffiness = 5; slimeState.slimeFill = 0.35; slimeState.gloss = 1.0;
-        pokeHeightField(0, 0, -28, 0.16);
-        playAsmrPoke(0.95);
-        if (announce) speakText('Watery slime!');
-        showToast('💧 Watery: Fast liquid ripples!');
-      } else if (mode === 'viscous') {
-        slimeState.viscosity = 58; slimeState.elasticity = 52; slimeState.fluffiness = 12; slimeState.slimeFill = 0.38; slimeState.gloss = 0.92;
-        pokeHeightField(0, 0, -30, 0.2);
-        playAsmrPoke(0.95);
-        if (announce) speakText('Viscous slime!');
-        showToast('🍯 Viscous: Deep slow honey dimples!');
-      } else if (mode === 'chewy') {
-        slimeState.viscosity = 74; slimeState.elasticity = 84; slimeState.fluffiness = 12; slimeState.slimeFill = 0.38; slimeState.gloss = 0.8;
-        pokeHeightField(0, 0, -26, 0.14);
-        playAsmrPoke(0.95);
-        if (announce) speakText('Chewy slime!');
-        showToast('🫧 Chewy: High-tension snappy bounce!');
-      } else if (mode === 'fluffy') {
-        slimeState.viscosity = 64; slimeState.elasticity = 35; slimeState.fluffiness = 90; slimeState.slimeFill = 0.41; slimeState.gloss = 0.04;
-        pokeHeightField(-0.22, 0, -30, 0.18);
-        pokeHeightField(0.22, 0, -30, 0.18);
-        playAsmrPoke(0.95);
-        if (announce) speakText('Fluffy Foam clay!');
-        showToast('☁️ Fluffy Foam: Matte velvety clay that holds finger dents!');
-      } else if (mode === 'glowy') {
-        slimeState.viscosity = 52; slimeState.elasticity = 64; slimeState.fluffiness = 24; slimeState.slimeFill = 0.38; slimeState.gloss = 0.95;
-        slimeState.layers.glow = 1.0;
-        pokeHeightField(0, 0, -26, 0.18);
-        playAsmrPoke(0.95);
-        if (announce) speakText('Glowy slime!');
-        showToast('✨ Glowy: Luminescent rim & poke aura on your mixed colors!');
-      } else if (mode === 'puffer') {
-        slimeState.viscosity = 56; slimeState.elasticity = 82; slimeState.fluffiness = 94; slimeState.slimeFill = 0.48; slimeState.gloss = 0.42;
-        pokeHeightField(0, 0, -24, 0.22);
-        playAsmrPoke(0.95);
-        if (announce) speakText('Puffer slime!');
-        showToast('🎈 Puffer: Aerated micro-bubble cloud with bouncy rebound!');
-      } else if (mode === 'crackly') {
-        slimeState.viscosity = 64; slimeState.elasticity = 54; slimeState.fluffiness = 70; slimeState.slimeFill = 0.40; slimeState.gloss = 0.98;
-        slimeState.layers.crackly = 1.0;
-        crustIntegrity = 1.0; crackLines = []; crackShards = [];
-        playPourSound();
-        if (announce) speakText('Crackly slime!');
-        showToast('🥐 Crackly: Tap the glossy shell to shatter it!');
-      } else if (mode === 'maga') {
-        slimeState.viscosity = 86; slimeState.elasticity = 84; slimeState.fluffiness = 20; slimeState.slimeFill = 0.41; slimeState.gloss = 0.3;
-        slimeState.layers.maga = 1.0;
-        magaPrimedSpots = []; magaStressMarks = []; magaGlowingFissures = []; magaEmbers = [];
-        playStoneKnockSound();
-        if (announce) speakText('Maga volcano slime!');
-        showToast('🌋 Maga: Color-adaptive volcanic crust! Tap 1 = knock, Tap 2 = magma!');
-      }
-
-      updateUiAndMeters(false);
-    }
-
-    document.querySelectorAll('.tex-pill').forEach(btn => {
-      btn.addEventListener('click', () => {
-        selectTextureMode(btn.getAttribute('data-tex'), true, true);
-      });
-    });
-
     function injectColorBlob(nx, ny, rgb, radNorm = 0.25) {
       const cx = (nx * 0.5 + 0.5) * C_RES;
       const cy = (ny * 0.5 + 0.5) * C_RES;
@@ -2422,95 +2428,89 @@
           }
         }
       }
-      if (!hasMagaLayer()) {
+      if (activeTexture !== 'maga') {
         pokeHeightField(nx, ny, -16, radNorm * 0.8);
       }
     }
 
-    // Compute true RYB-blended RGB target so Yellow+Blue produces vibrant Green (not muddy grey)
-    function computeRybTargetRgb(pw) {
-      const r = pw.Red, y = pw.Yellow, b = pw.Blue, w = pw.White, k = pw.Black;
-      const cSum = r + y + b;
-      let outR = 245, outG = 248, outB = 255;
+    // -------------------------------------------------------------------------
+    // UNIFIED UI REFRESHER (UPDATES SYSTEM A PILLS, SYSTEM B BADGE, SYSTEM C BARS)
+    // -------------------------------------------------------------------------
+    function refreshAllUi(announceColor = false) {
+      // SYSTEM A: Highlight the exact activeTexture pill in top bar
+      const texColorClasses = {
+        watery:  'bg-cyan-600 text-white border-cyan-700 shadow-xs',
+        viscous: 'bg-indigo-600 text-white border-indigo-700 shadow-xs',
+        chewy:   'bg-purple-600 text-white border-purple-700 shadow-xs',
+        fluffy:  'bg-pink-600 text-white border-pink-700 shadow-xs',
+        glowy:   'bg-emerald-600 text-white border-emerald-700 shadow-xs',
+        puffer:  'bg-fuchsia-600 text-white border-fuchsia-700 shadow-xs',
+        crackly: 'bg-amber-500 text-slate-950 border-amber-600 shadow-xs',
+        maga:    'bg-orange-600 text-white border-orange-700 shadow-xs'
+      };
+      const inactiveClasses = {
+        watery:  'bg-cyan-50 text-cyan-900 border-cyan-200',
+        viscous: 'bg-indigo-50 text-indigo-900 border-indigo-200',
+        chewy:   'bg-purple-50 text-purple-900 border-purple-200',
+        fluffy:  'bg-pink-50 text-pink-900 border-pink-200',
+        glowy:   'bg-emerald-50 text-emerald-900 border-emerald-200',
+        puffer:  'bg-fuchsia-50 text-fuchsia-900 border-fuchsia-200',
+        crackly: 'bg-amber-50 text-amber-900 border-amber-200',
+        maga:    'bg-orange-50 text-orange-900 border-orange-200'
+      };
 
-      if (cSum > 0) {
-        // Subtractive RYB corner interpolation
-        const rn = r / cSum, yn = y / cSum, bn = b / cSum;
-        // Pure corners & secondary intersections
-        // R=(235,45,55), Y=(255,224,25), B=(32,105,240)
-        // RY=Orange(252,132,20), YB=Green(34,195,88), RB=Purple(148,55,215), RYB=Brown(135,84,52)
-        const wR = rn * (1 - yn) * (1 - bn);
-        const wY = yn * (1 - rn) * (1 - bn);
-        const wB = bn * (1 - rn) * (1 - yn);
-        const wRY = rn * yn * (1 - bn) * 2.4;
-        const wYB = yn * bn * (1 - rn) * 2.4;
-        const wRB = rn * bn * (1 - yn) * 2.4;
-        const wRYB = rn * yn * bn * 6.0;
-        const wTot = Math.max(0.0001, wR + wY + wB + wRY + wYB + wRB + wRYB);
+      document.querySelectorAll('.tex-cmd-btn').forEach(btn => {
+        const key = btn.getAttribute('data-tex');
+        const isAct = key === activeTexture;
+        btn.className = `tex-cmd-btn btn-press shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold border ${isAct ? texColorClasses[key] : inactiveClasses[key]}`;
+      });
 
-        outR = (wR * 235 + wY * 255 + wB * 32  + wRY * 252 + wYB * 34  + wRB * 148 + wRYB * 135) / wTot;
-        outG = (wR * 45  + wY * 224 + wB * 105 + wRY * 132 + wYB * 195 + wRB * 55  + wRYB * 84)  / wTot;
-        outB = (wR * 55  + wY * 25  + wB * 240 + wRY * 20  + wYB * 88  + wRB * 215 + wRYB * 52)  / wTot;
-      }
+      document.getElementById('btnReglazeCrust').classList.toggle('hidden', activeTexture !== 'crackly');
+      document.getElementById('btnRecrustMaga').classList.toggle('hidden', activeTexture !== 'maga');
 
-      const allSum = Math.max(1, cSum + w + k);
-      if (w > 0) {
-        const wf = Math.min(0.85, (w / allSum) * 1.15);
-        outR = outR * (1 - wf) + 255 * wf;
-        outG = outG * (1 - wf) + 255 * wf;
-        outB = outB * (1 - wf) + 255 * wf;
+      // SYSTEM B: Update Latest Added Mix-In badge
+      document.getElementById('statusLatestText').textContent = latestAdded.label;
+
+      // SYSTEM C: Compute normalized percentages for the 3 Ingredient Proportion bars
+      const liquidSum = ratios.glue + ratios.water;
+      const actSum = ratios.activator;
+      const addSum = ratios.clay + ratios.glowSerum + ratios.glaze + ratios.magaAsh;
+      const grandTotal = Math.max(1, liquidSum + actSum + addSum);
+
+      const pLiq = Math.round((liquidSum / grandTotal) * 100);
+      const pAct = Math.round((actSum / grandTotal) * 100);
+      const pAdd = Math.max(0, 100 - pLiq - pAct);
+
+      document.getElementById('valRatioLiquid').textContent = pLiq + '%';
+      document.getElementById('barRatioLiquid').style.width = pLiq + '%';
+      document.getElementById('valRatioActivator').textContent = pAct + '%';
+      document.getElementById('barRatioActivator').style.width = pAct + '%';
+      document.getElementById('valRatioAdditives').textContent = pAdd + '%';
+      document.getElementById('barRatioAdditives').style.width = pAdd + '%';
+
+      // Center Stage Status Pill
+      const rgb = getAverageBowlColor();
+      const cName = detectColorName(rgb);
+      document.getElementById('liveColorDot').style.backgroundColor = `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`;
+      document.getElementById('statusColorText').textContent = cName;
+      document.getElementById('statusTextureText').textContent = 'Mode: ' + (TEXTURE_LABELS[activeTexture] || 'Viscous');
+
+      if (announceColor && cName !== lastAnnouncedColor && cName !== 'Crystal Clear') {
+        lastAnnouncedColor = cName;
+        const phrase = formatFormulaAnnouncement(cName);
+        speakText(phrase);
+        showToast('🎨 ' + phrase);
       }
-      if (k > 0) {
-        const kf = Math.min(0.85, (k / allSum) * 1.15);
-        outR = outR * (1 - kf) + 24 * kf;
-        outG = outG * (1 - kf) + 26 * kf;
-        outB = outB * (1 - kf) + 34 * kf;
-      }
-      return [Math.round(outR), Math.round(outG), Math.round(outB)];
     }
 
-    function dropPigment(name) {
-      pushUndoState();
-      playPourSound();
-      const ang = Math.random() * Math.PI * 2;
-      const dist = 0.12 + Math.random() * 0.36;
-      const rawRgb = PRIMARY_PIGMENT_RGB[name] || [255, 255, 255];
-
-      // Record pigment drop weight for accurate subtractive color recognition
-      slimeState.pigmentWeights[name] = (slimeState.pigmentWeights[name] || 0) + 1;
-
-      // Inject visual droplet of the dropped primary color, plus subtle RYB blend core so mixing looks authentic
-      injectColorBlob(Math.cos(ang) * dist, Math.sin(ang) * dist, rawRgb, 0.25);
-
-      const predictedName = detectColorName(getAverageBowlColor());
-      speakText(name + '!');
-      showToast(`🎨 Dropped ${name}! Swirl to blend into ${predictedName}!`);
-    }
-
-    function triggerMixSwirlHelper() {
-      pushUndoState();
-      playSwirlSound(1.0);
-      const targetRgb = computeRybTargetRgb(slimeState.pigmentWeights);
-
-      for (let step = 0; step < 6; step++) {
-        const a1 = step * 0.9;
-        const a2 = a1 + 0.85;
-        swirlAdvectStroke(Math.cos(a1) * 0.45, Math.sin(a1) * 0.45, Math.cos(a2) * 0.45, Math.sin(a2) * 0.45);
-      }
-
-      // Gently nudge fluid pigments toward true RYB subtractive blend while preserving marble ribbons
-      for (let i = 0; i < C_RES * C_RES; i++) {
-        colorR[i] = colorR[i] * 0.72 + targetRgb[0] * 0.28;
-        colorG[i] = colorG[i] * 0.72 + targetRgb[1] * 0.28;
-        colorB[i] = colorB[i] * 0.72 + targetRgb[2] * 0.28;
-      }
-
-      updateUiAndMeters(true);
-    }
-
+    // -------------------------------------------------------------------------
+    // DECORATIONS, TURBO MIX, MEGA DROP & RESET BOWL
+    // -------------------------------------------------------------------------
     function addToppingBurst(type, label, recordUndo = true) {
       if (recordUndo) pushUndoState();
       playPourSound();
+      latestAdded = { id: type, label, category: 'topping', glowBoost: latestAdded.glowBoost * 0.6, shimmerBoost: 0.7 };
+
       const palettes = {
         rainbowGlitter: ['#f43f5e', '#fbbf24', '#34d399', '#38bdf8', '#a855f7', '#ffffff'],
         holoStars: ['#fde047', '#f472b6', '#67e8f9', '#c084fc', '#ffffff'],
@@ -2534,9 +2534,10 @@
         });
       }
       if (glitters.length > 260) glitters.splice(0, glitters.length - 260);
-      if (!hasMagaLayer()) {
+      if (activeTexture !== 'maga') {
         pokeHeightField((Math.random() - 0.5) * 0.4, (Math.random() - 0.5) * 0.4, -12, 0.2);
       }
+      refreshAllUi(false);
       speakText(label);
       showToast(`✨ Added ${label}!`);
     }
@@ -2544,6 +2545,8 @@
     function addResinCharm(id, label) {
       pushUndoState();
       playAsmrPoke(0.9);
+      latestAdded = { id, label, category: 'charm', glowBoost: latestAdded.glowBoost * 0.6, shimmerBoost: latestAdded.shimmerBoost * 0.6 };
+
       const ang = Math.random() * Math.PI * 2;
       const d = Math.random() * 0.68;
       const nx = Math.cos(ang) * d;
@@ -2556,9 +2559,10 @@
         rot: (Math.random() - 0.5) * 0.5
       });
       if (charms.length > 26) charms.shift();
-      if (!hasMagaLayer()) {
+      if (activeTexture !== 'maga') {
         pokeHeightField(nx, ny, -22, 0.16);
       }
+      refreshAllUi(false);
       speakText(label);
       showToast(`✨ Added ${label} charm!`);
     }
@@ -2567,13 +2571,13 @@
       pushUndoState();
       playSwirlSound(1.2);
       turboFrames = 85;
-      const targetRgb = computeRybTargetRgb(slimeState.pigmentWeights);
+      const targetRgb = computeRybTargetRgb(pigments);
       for (let i = 0; i < C_RES * C_RES; i++) {
         colorR[i] = colorR[i] * 0.68 + targetRgb[0] * 0.32;
         colorG[i] = colorG[i] * 0.68 + targetRgb[1] * 0.32;
         colorB[i] = colorB[i] * 0.68 + targetRgb[2] * 0.32;
       }
-      if (hasCracklyLayer()) fractureCracklyAt(0, 0, 2.5);
+      if (activeTexture === 'crackly') fractureCracklyAt(0, 0, 2.5);
       speakText('Turbo mixer!');
       showToast('🌪️ Turbo Mixer spinning!');
     }
@@ -2593,6 +2597,7 @@
           rot: (Math.random() - 0.5) * 0.6
         });
       }
+      latestAdded = { id: 'megaDrop', label: 'Mega Charm Drop', category: 'action', glowBoost: 0.5, shimmerBoost: 0.8 };
       for (let i = 0; i < 45; i++) {
         confettiParticles.push({
           x: bowlCenterX + (Math.random() - 0.5) * bowlRadius * 1.3,
@@ -2604,11 +2609,12 @@
           life: 60
         });
       }
+      refreshAllUi(false);
       speakText('Mega drop!');
       showToast('🎉 Mega Drop! Charm shower!');
     }
 
-    document.getElementById('btnClearBowl').addEventListener('click', () => {
+    function resetBowlClean() {
       pushUndoState();
       playPourSound();
       resetFluidColor(245, 248, 255);
@@ -2624,24 +2630,85 @@
       surfaceBubbles = [];
       bubblePopEffects = [];
       airGustParticles = [];
+      fireJetParticles = [];
+      fireWarmthGlow = 0;
       initBubbles();
 
-      slimeState = {
-        textureMode: 'viscous',
-        viscosity: 55,
-        elasticity: 50,
-        fluffiness: 20,
-        slimeFill: 0.38,
-        gloss: 0.88,
-        layers: { glow: 0, crackly: 0, maga: 0 },
-        pigmentWeights: { Red: 0, Yellow: 0, Blue: 0, White: 0, Black: 0 },
-        lastAnnouncedColor: 'Crystal Clear'
-      };
+      activeTexture = 'viscous';
+      latestAdded = { id: 'none', label: 'None yet', category: 'none', glowBoost: 0, shimmerBoost: 0 };
+      ratios = { glue: 35, activator: 30, clay: 10, water: 15, glowSerum: 0, glaze: 0, magaAsh: 0 };
+      pigments = { Red: 0, Yellow: 0, Blue: 0, White: 0, Black: 0 };
+      slimeVolumeFill = 0.38;
+      lastAnnouncedColor = 'Crystal Clear';
+
       pokeHeightField(0, 0, -24, 0.3);
-      updateUiAndMeters(false);
+      refreshAllUi(false);
       speakText('Clean bowl ready!');
       showToast('🧼 Clean bowl ready!');
-    });
+    }
+
+    // -------------------------------------------------------------------------
+    // FLASHLIGHT MODE CONTROLS
+    // -------------------------------------------------------------------------
+    function setInteractionMode(mode) {
+      interactionMode = mode;
+      const btnMix = document.getElementById('btnModeMix');
+      const btnFlash = document.getElementById('btnModeFlashlight');
+      const beamBar = document.getElementById('flashlightColorBar');
+
+      if (mode === 'flashlight') {
+        btnMix.className = 'btn-press px-2.5 py-1 rounded-lg text-[11px] font-extrabold text-slate-600';
+        btnFlash.className = 'btn-press px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-amber-400 text-slate-950 shadow-xs';
+        beamBar.classList.remove('hidden');
+        flashlightPos = { x: bowlCenterX, y: bowlCenterY, active: true };
+        playClickTone(920);
+        speakText('Flashlight mode!');
+        showToast('🔦 Drag your flashlight beam across the slime & glitter!');
+      } else {
+        btnMix.className = 'btn-press px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-indigo-600 text-white shadow-xs';
+        btnFlash.className = 'btn-press px-2.5 py-1 rounded-lg text-[11px] font-extrabold text-slate-600';
+        beamBar.classList.add('hidden');
+        flashlightPos.active = false;
+        playClickTone(780);
+        showToast('👆 Mix & Poke mode!');
+      }
+    }
+
+    function setFlashlightBeam(beamKey) {
+      flashlightBeamColor = beamKey;
+      flashlightPos.active = true;
+      document.querySelectorAll('.beam-btn').forEach(btn => {
+        const isMatch = btn.getAttribute('data-beam') === beamKey;
+        btn.classList.toggle('ring-2', isMatch);
+        btn.classList.toggle('ring-amber-400', isMatch);
+      });
+      playClickTone(960);
+      const info = BEAM_PALETTES[beamKey];
+      if (info) showToast(`🔦 Beam color: ${info.label}`);
+    }
+
+    function resetFluidColor(r, g, b) {
+      colorR.fill(r);
+      colorG.fill(g);
+      colorB.fill(b);
+      heightCurr.fill(0);
+      heightPrev.fill(0);
+    }
+    resetFluidColor(245, 248, 255);
+
+    function initBubbles() {
+      internalBubbles = [];
+      for (let i = 0; i < 36; i++) {
+        internalBubbles.push({
+          nx: (Math.random() - 0.5) * 1.65,
+          ny: (Math.random() - 0.5) * 1.65,
+          depthFrac: 0.14 + Math.random() * 0.72,
+          r: 2.0 + Math.random() * 3.0,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+    }
+    initBubbles();
 
     function showToast(msg) {
       const el = document.getElementById('toastPill');
@@ -2652,7 +2719,7 @@
     }
 
     // =========================================================================
-    // 5. DUAL CANVAS RENDERING (MAIN BOWL + RAINBOW BUBBLES + SHALLOW SIDE-VIEW)
+    // 4. DUAL CANVAS RENDERING (MAIN BOWL + AIR/FIRE + SHALLOW SIDE-VIEW)
     // =========================================================================
     const mainCanvas = document.getElementById('mainCanvas');
     const ctx = mainCanvas.getContext('2d');
@@ -2717,7 +2784,7 @@
         flashlightPos.x = pos.x;
         flashlightPos.y = pos.y;
         flashlightPos.active = true;
-        playFlashlightClickSound();
+        playClickTone(920);
         return;
       }
 
@@ -2733,11 +2800,11 @@
           lastCrack: performance.now()
         });
 
-        if (hasMagaLayer()) {
+        if (activeTexture === 'maga') {
           handleMagaPoke(pos.nx, pos.ny);
           return;
         }
-        if (hasCracklyLayer()) {
+        if (activeTexture === 'crackly') {
           fractureCracklyAt(pos.nx, pos.ny, 1.0);
         }
         pokeHeightField(pos.nx, pos.ny, -28, 0.14);
@@ -2765,21 +2832,20 @@
       if (Math.hypot(curr.nx, curr.ny) <= 1.05) {
         const d = Math.hypot(curr.nx - prev.nx, curr.ny - prev.ny);
         if (d > 0.004) {
-          const mode = slimeState.textureMode;
           const now = performance.now();
 
-          if (hasMagaLayer() && magaGlowingFissures.length === 0) {
+          if (activeTexture === 'maga' && magaGlowingFissures.length === 0) {
             prev.nx = curr.nx;
             prev.ny = curr.ny;
             return;
           }
 
-          if (hasCracklyLayer() && now - prev.lastCrack > 95) {
+          if (activeTexture === 'crackly' && now - prev.lastCrack > 95) {
             fractureCracklyAt(curr.nx, curr.ny, 0.65);
             prev.lastCrack = now;
           }
 
-          if (mode === 'fluffy') {
+          if (activeTexture === 'fluffy') {
             kneadSmoothDents(curr.nx, curr.ny, 0.24);
           } else {
             pokeHeightField(curr.nx, curr.ny, -14, 0.13);
@@ -2793,7 +2859,7 @@
 
           swirlCounter++;
           if (swirlCounter % 16 === 0) {
-            updateUiAndMeters(true);
+            refreshAllUi(true);
           }
         }
         prev.nx = curr.nx;
@@ -2804,7 +2870,7 @@
     function onPointerEnd(e) {
       activeTouches.delete(e.pointerId);
       if (interactionMode === 'mix') {
-        updateUiAndMeters(true);
+        refreshAllUi(true);
       }
     }
     mainCanvas.addEventListener('pointerup', onPointerEnd);
@@ -2812,13 +2878,12 @@
 
     function renderSlimeSurfaceTexture() {
       const data = simImgData.data;
-      const mode = slimeState.textureMode;
-      const glowStrength = mode === 'glowy' ? 1.0 : slimeState.layers.glow;
+      const isMatteClay = activeTexture === 'fluffy';
+      const isMaga = activeTexture === 'maga';
+      const isGlowy = activeTexture === 'glowy' || latestAdded.glowBoost > 0.2;
 
-      // Distinct surface finish: Fluffy Foam = zero-gloss velvety matte clay; Puffer = aerated cushion sheen
-      const isMatteClay = mode === 'fluffy';
-      const gloss = isMatteClay ? 0.0 : (hasMagaLayer() ? 0.08 : (mode === 'watery' ? 1.25 : 0.45 + slimeState.gloss * 0.72));
-      const fluffNoise = isMatteClay ? 0.95 : (mode === 'puffer' ? 0.45 : (slimeState.fluffiness / 100) * 0.5);
+      const gloss = isMatteClay ? 0.0 : (isMaga ? 0.08 : (activeTexture === 'watery' ? 1.25 : 0.92 + latestAdded.shimmerBoost * 0.25));
+      const fluffNoise = isMatteClay ? 0.95 : (activeTexture === 'puffer' ? 0.45 : 0.08);
       const nScale = isMatteClay ? 0.24 : 0.17;
 
       const lx = -0.55, ly = -0.65, lz = 0.52;
@@ -2837,18 +2902,19 @@
 
           const ao = hVal < 0 ? Math.max(isMatteClay ? 0.68 : 0.75, 1.0 + hVal * 0.0065) : 1.0;
           const diff = Math.max(0.68, nx * lx + ny * ly + nz * lz + 0.44) * ao;
-          const spec = gloss > 0 ? Math.pow(Math.max(0, nx * lx + ny * ly + nz * lz), mode === 'watery' ? 18 : 13) * 150 * gloss : 0;
+          const spec = gloss > 0 ? Math.pow(Math.max(0, nx * lx + ny * ly + nz * lz), activeTexture === 'watery' ? 18 : 13) * 150 * gloss : 0;
 
           const cIdx = y * C_RES + x;
           let baseR = colorR[cIdx];
           let baseG = colorG[cIdx];
           let baseB = colorB[cIdx];
 
-          if (glowStrength > 0.1) {
-            const ridgeGlow = Math.min(1.0, Math.abs(hVal) * 0.045) * glowStrength;
-            baseR = Math.min(255, baseR * 1.05 + 14 * glowStrength + ridgeGlow * 38);
-            baseG = Math.min(255, baseG * 1.05 + 18 * glowStrength + ridgeGlow * 44);
-            baseB = Math.min(255, baseB * 1.05 + 16 * glowStrength + ridgeGlow * 40);
+          if (isGlowy) {
+            const glowAmt = activeTexture === 'glowy' ? 1.0 : latestAdded.glowBoost;
+            const ridgeGlow = Math.min(1.0, Math.abs(hVal) * 0.045) * glowAmt;
+            baseR = Math.min(255, baseR * 1.05 + 14 * glowAmt + ridgeGlow * 38);
+            baseG = Math.min(255, baseG * 1.05 + 18 * glowAmt + ridgeGlow * 44);
+            baseB = Math.min(255, baseB * 1.05 + 16 * glowAmt + ridgeGlow * 40);
           }
 
           let grain = 0;
@@ -2893,8 +2959,7 @@
       const xR = sideW - padX;
       const spanW = xR - xL;
       const spanH = yBot - yTop;
-      const mode = slimeState.textureMode;
-      const magaActive = hasMagaLayer();
+      const magaActive = activeTexture === 'maga';
       const mCol = getAdaptiveMagaColors();
 
       sideCtx.save();
@@ -2904,8 +2969,8 @@
       sideCtx.fill();
       sideCtx.clip();
 
-      const puffBonus = mode === 'puffer' ? 0.09 : (slimeState.fluffiness / 100) * 0.05;
-      const effFill = Math.min(0.50, slimeState.slimeFill + puffBonus);
+      const puffBonus = activeTexture === 'puffer' ? 0.09 : 0.02;
+      const effFill = Math.min(0.50, slimeVolumeFill + puffBonus);
       const baseSurfY = yBot - spanH * effFill;
 
       const cols = 48;
@@ -2921,7 +2986,7 @@
           if (v > maxH) maxH = v;
         }
         const combined = Math.abs(minH) >= Math.abs(maxH) ? minH : maxH;
-        const puffDome = (mode === 'puffer' || slimeState.fluffiness > 65) ? -Math.sin(u * Math.PI) * 5.5 : 0;
+        const puffDome = activeTexture === 'puffer' ? -Math.sin(u * Math.PI) * 5.5 : 0;
         surfY[i] = Math.min(yBot - 3, Math.max(yTop + 2, baseSurfY - combined * 0.40 + puffDome));
       }
 
@@ -2951,8 +3016,8 @@
         const cI = Math.min(cols, Math.max(0, Math.round(((bx - xL) / spanW) * cols)));
         const by = surfY[cI] + 2 + b.depthFrac * Math.max(3, yBot - surfY[cI] - 3);
         sideCtx.beginPath();
-        sideCtx.arc(bx, by, b.r * (mode === 'puffer' ? 1.05 : 0.78), 0, Math.PI * 2);
-        sideCtx.fillStyle = mode === 'puffer' ? 'rgba(255, 255, 255, 0.78)' : 'rgba(255, 255, 255, 0.50)';
+        sideCtx.arc(bx, by, b.r * (activeTexture === 'puffer' ? 1.05 : 0.78), 0, Math.PI * 2);
+        sideCtx.fillStyle = activeTexture === 'puffer' ? 'rgba(255, 255, 255, 0.78)' : 'rgba(255, 255, 255, 0.50)';
         sideCtx.fill();
       });
 
@@ -2991,6 +3056,11 @@
         sideCtx.restore();
       });
 
+      if (fireWarmthGlow > 0.02) {
+        sideCtx.fillStyle = `rgba(251, 146, 60, ${fireWarmthGlow * 0.38})`;
+        sideCtx.fillRect(xL, yTop, spanW, spanH);
+      }
+
       if (magaActive) {
         sideCtx.beginPath();
         for (let i = 0; i <= cols; i++) {
@@ -3018,8 +3088,8 @@
           if (i === 0) sideCtx.moveTo(px, surfY[i]);
           else sideCtx.lineTo(px, surfY[i]);
         }
-        sideCtx.lineWidth = hasCracklyLayer() ? 2.8 : 2;
-        sideCtx.strokeStyle = hasCracklyLayer() ? 'rgba(251, 191, 36, 0.95)' : 'rgba(255, 255, 255, 0.85)';
+        sideCtx.lineWidth = activeTexture === 'crackly' ? 2.8 : 2;
+        sideCtx.strokeStyle = activeTexture === 'crackly' ? 'rgba(251, 191, 36, 0.95)' : 'rgba(255, 255, 255, 0.85)';
         sideCtx.stroke();
       }
 
@@ -3046,9 +3116,6 @@
       sideCtx.stroke();
     }
 
-    // -------------------------------------------------------------------------
-    // TRANSPARENT IRIDESCENT RAINBOW BUBBLES & POP EFFECTS RENDERER
-    // -------------------------------------------------------------------------
     function renderTransparentRainbowBubbles(slimeRad) {
       for (let i = 0; i < surfaceBubbles.length; i++) {
         const b = surfaceBubbles[i];
@@ -3244,23 +3311,26 @@
       if (turboFrames > 0) {
         turboFrames--;
         stepTurboVortex();
-        if (!hasMagaLayer()) {
+        if (activeTexture !== 'maga') {
           pokeHeightField(Math.cos(turboFrames * 0.35) * 0.35, Math.sin(turboFrames * 0.35) * 0.35, -14, 0.16);
         }
-        if (turboFrames % 15 === 0) updateUiAndMeters(true);
+        if (turboFrames % 15 === 0) refreshAllUi(true);
+      }
+
+      if (fireWarmthGlow > 0) {
+        fireWarmthGlow = Math.max(0, fireWarmthGlow - 0.022);
       }
 
       stepHeightPhysics();
       renderSlimeSurfaceTexture();
       renderSideViewCrossSection();
 
-      const mode = slimeState.textureMode;
-      const magaActive = hasMagaLayer();
-      const glowActive = hasGlowLayer();
-      const cracklyActive = hasCracklyLayer();
+      const isMaga = activeTexture === 'maga';
+      const isGlowy = activeTexture === 'glowy' || latestAdded.glowBoost > 0.2;
+      const isCrackly = activeTexture === 'crackly';
       const mCol = getAdaptiveMagaColors();
 
-      const puffExpand = mode === 'puffer' ? 0.96 : (0.92 + (slimeState.fluffiness / 100) * 0.025);
+      const puffExpand = activeTexture === 'puffer' ? 0.96 : 0.92;
       const slimeRad = bowlRadius * puffExpand;
       const dom = getAverageBowlColor();
 
@@ -3268,9 +3338,9 @@
       ctx.save();
       ctx.beginPath();
       ctx.arc(bowlCenterX, bowlCenterY + 10, bowlRadius + 9, 0, Math.PI * 2);
-      ctx.fillStyle = glowActive
+      ctx.fillStyle = isGlowy
         ? `rgba(${Math.min(255, dom[0] + 45)}, ${Math.min(255, dom[1] + 45)}, ${Math.min(255, dom[2] + 45)}, 0.36)`
-        : (magaActive ? mCol.outerGlow : 'rgba(79, 70, 229, 0.14)');
+        : (isMaga ? mCol.outerGlow : 'rgba(79, 70, 229, 0.14)');
       ctx.fill();
 
       const rimG = ctx.createLinearGradient(bowlCenterX - bowlRadius, bowlCenterY - bowlRadius, bowlCenterX + bowlRadius, bowlCenterY + bowlRadius);
@@ -3281,14 +3351,14 @@
       ctx.fillStyle = rimG;
       ctx.fill();
       ctx.lineWidth = 3.5;
-      ctx.strokeStyle = glowActive
+      ctx.strokeStyle = isGlowy
         ? `rgb(${Math.min(255, dom[0] + 35)}, ${Math.min(255, dom[1] + 35)}, ${Math.min(255, dom[2] + 35)})`
-        : (magaActive ? mCol.rimStroke : '#c7d2fe');
+        : (isMaga ? mCol.rimStroke : '#c7d2fe');
       ctx.stroke();
 
       ctx.beginPath();
       ctx.arc(bowlCenterX, bowlCenterY, bowlRadius - 3, 0, Math.PI * 2);
-      ctx.fillStyle = magaActive ? '#0f172a' : '#e2e8f0';
+      ctx.fillStyle = isMaga ? '#0f172a' : '#e2e8f0';
       ctx.fill();
       ctx.restore();
 
@@ -3300,8 +3370,8 @@
 
       ctx.drawImage(simCanvas, bowlCenterX - slimeRad, bowlCenterY - slimeRad, slimeRad * 2, slimeRad * 2);
 
-      // PUFFER MODE: Visible aerated micro-air bubbles inside the high-volume pillowy slime!
-      if (mode === 'puffer' || (slimeState.fluffiness > 75 && mode !== 'fluffy')) {
+      // PUFFER MODE: Visible aerated micro-air bubbles inside the pillowy dome
+      if (activeTexture === 'puffer') {
         internalBubbles.forEach(b => {
           b.phase += 0.04;
           const bx = bowlCenterX + b.nx * slimeRad * 0.82 + Math.cos(b.phase) * 3;
@@ -3316,8 +3386,8 @@
         });
       }
 
-      // COLOR-ADAPTIVE MAGA LAYER
-      if (magaActive) {
+      // MAGA MODE (Exclusive to activeTexture === 'maga')
+      if (isMaga) {
         const rockGrad = ctx.createRadialGradient(bowlCenterX, bowlCenterY, slimeRad * 0.12, bowlCenterX, bowlCenterY, slimeRad);
         rockGrad.addColorStop(0, mCol.crustCenter);
         rockGrad.addColorStop(0.75, mCol.crustMid);
@@ -3403,8 +3473,8 @@
         ctx.restore();
       }
 
-      // ADDITIVE CRACKLY GLAZE LAYER
-      if (cracklyActive) {
+      // CRACKLY MODE (Exclusive to activeTexture === 'crackly')
+      if (isCrackly) {
         if (crustIntegrity > 0.05) {
           const glazeG = ctx.createRadialGradient(bowlCenterX - slimeRad * 0.3, bowlCenterY - slimeRad * 0.3, slimeRad * 0.1, bowlCenterX, bowlCenterY, slimeRad);
           glazeG.addColorStop(0, `rgba(255, 255, 255, ${0.42 * crustIntegrity})`);
@@ -3460,8 +3530,8 @@
         });
       }
 
-      // ADDITIVE GLOWY AURA LAYER
-      if (glowActive) {
+      // GLOWY AURA (Preserves mixed color & adds edge/poke luminescence)
+      if (isGlowy) {
         const glowR = Math.min(255, dom[0] + 55);
         const glowG = Math.min(255, dom[1] + 55);
         const glowB = Math.min(255, dom[2] + 55);
@@ -3505,19 +3575,32 @@
       });
 
       // Studio Gloss Highlight (Disabled on Fluffy Foam matte clay!)
-      if (slimeState.gloss > 0.35 && mode !== 'fluffy' && !magaActive) {
+      if (activeTexture !== 'fluffy' && !isMaga) {
         ctx.save();
         ctx.beginPath();
         ctx.ellipse(bowlCenterX - slimeRad * 0.35, bowlCenterY - slimeRad * 0.37, slimeRad * 0.34, slimeRad * 0.13, -Math.PI / 4, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255, 255, 255, ${0.18 + slimeState.gloss * 0.36})`;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.48)';
         ctx.fill();
+        ctx.restore();
+      }
+
+      // Warm Fire Glow Wash when Blow Fire is pressed
+      if (fireWarmthGlow > 0.01) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        const fireWash = ctx.createRadialGradient(bowlCenterX, bowlCenterY, 10, bowlCenterX, bowlCenterY, slimeRad);
+        fireWash.addColorStop(0, `rgba(254, 240, 138, ${fireWarmthGlow * 0.55})`);
+        fireWash.addColorStop(0.55, `rgba(249, 115, 22, ${fireWarmthGlow * 0.42})`);
+        fireWash.addColorStop(1, 'rgba(220, 38, 38, 0)');
+        ctx.fillStyle = fireWash;
+        ctx.fillRect(bowlCenterX - slimeRad, bowlCenterY - slimeRad, slimeRad * 2, slimeRad * 2);
         ctx.restore();
       }
 
       // Render Transparent Iridescent Rainbow Surface Bubbles & Pop Shockwaves
       renderTransparentRainbowBubbles(slimeRad);
 
-      // Render Animated Blow-Air Wind Gust Streams across the bowl
+      // Render Separate 💨 Blow Air Gust Streams
       for (let i = airGustParticles.length - 1; i >= 0; i--) {
         const g = airGustParticles[i];
         g.x += g.vx;
@@ -3527,10 +3610,10 @@
         ctx.save();
         const grad = ctx.createLinearGradient(g.x - g.len, g.y, g.x, g.y);
         grad.addColorStop(0, 'rgba(255, 255, 255, 0)');
-        grad.addColorStop(0.6, `rgba(224, 242, 254, ${a * 0.7})`);
+        grad.addColorStop(0.6, `rgba(186, 230, 253, ${a * 0.85})`);
         grad.addColorStop(1, `rgba(255, 255, 255, ${a})`);
         ctx.strokeStyle = grad;
-        ctx.lineWidth = 3.2;
+        ctx.lineWidth = 3.5;
         ctx.lineCap = 'round';
         ctx.beginPath();
         ctx.moveTo(g.x - g.len, g.y + Math.sin(g.x * 0.04) * 4);
@@ -3538,6 +3621,31 @@
         ctx.stroke();
         ctx.restore();
         if (g.life <= 0) airGustParticles.splice(i, 1);
+      }
+
+      // Render Separate 🔥 Blow Fire Flame Plumes & Sparks
+      for (let i = fireJetParticles.length - 1; i >= 0; i--) {
+        const f = fireJetParticles[i];
+        f.x += f.vx;
+        f.y += f.vy;
+        f.vy *= 0.96;
+        f.life--;
+        const t = f.life / f.maxLife;
+        const r = f.size * t;
+
+        ctx.save();
+        const fGrad = ctx.createRadialGradient(f.x, f.y, 1, f.x, f.y, Math.max(2, r * 1.4));
+        fGrad.addColorStop(0, `rgba(255, 255, 255, ${t})`);
+        fGrad.addColorStop(0.35, `rgba(254, 240, 138, ${t * 0.95})`);
+        fGrad.addColorStop(0.7, `rgba(249, 115, 22, ${t * 0.85})`);
+        fGrad.addColorStop(1, 'rgba(220, 38, 38, 0)');
+        ctx.fillStyle = fGrad;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, Math.max(2, r * 1.4), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        if (f.life <= 0) fireJetParticles.splice(i, 1);
       }
 
       ctx.restore(); // End bowl clip
@@ -3575,14 +3683,14 @@
     animate();
 
     // =========================================================================
-    // 6. TABS, MODALS, INLINE SAVED JARS SHELF & FULL SHELF (localStorage)
+    // 5. TABS, MODALS, INLINE SAVED JARS SHELF & FULL SHELF (localStorage)
     // =========================================================================
     document.querySelectorAll('.left-tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.left-tab-btn').forEach(b => {
-          b.className = 'left-tab-btn btn-squish py-2 rounded-xl text-[12px] font-extrabold text-slate-500';
+          b.className = 'left-tab-btn btn-press py-2 rounded-xl text-[12px] font-extrabold text-slate-500';
         });
-        btn.className = 'left-tab-btn btn-squish py-2 rounded-xl text-[12px] font-extrabold bg-white text-indigo-600 shadow-xs';
+        btn.className = 'left-tab-btn btn-press py-2 rounded-xl text-[12px] font-extrabold bg-white text-indigo-600 shadow-xs';
         const target = btn.getAttribute('data-tab');
         document.querySelectorAll('.left-panel').forEach(p => p.classList.add('hidden'));
         document.getElementById('tab-' + target).classList.remove('hidden');
@@ -3592,7 +3700,7 @@
     function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
-    const SHELF_KEY = 'super_slime_lab_v16_jars';
+    const SHELF_KEY = 'super_slime_lab_v17_jars';
 
     function loadJars() {
       try {
@@ -3631,8 +3739,8 @@
       const cName = detectColorName(rgb);
       document.getElementById('savePreviewImg').src = simCanvas.toDataURL('image/png');
       document.getElementById('saveColorTag').textContent = cName;
-      document.getElementById('saveTextureTag').textContent = 'Formula: ' + getActiveBlendDescription();
-      document.getElementById('slimeNameInput').value = `${cName} ${slimeState.textureMode.charAt(0).toUpperCase() + slimeState.textureMode.slice(1)}`;
+      document.getElementById('saveTextureTag').textContent = 'Mode: ' + (TEXTURE_LABELS[activeTexture] || 'Viscous');
+      document.getElementById('slimeNameInput').value = `${cName} ${TEXTURE_LABELS[activeTexture] || 'Slime'}`;
       openModal('saveModal');
     }
 
@@ -3683,11 +3791,12 @@
         id: 'jar_' + Date.now(),
         name,
         colorLabel: detectColorName(rgb),
-        textureMode: slimeState.textureMode,
+        textureMode: activeTexture,
         date: new Date().toLocaleDateString(),
         thumb: simCanvas.toDataURL('image/png'),
         snapshot: createColorSnapshot(),
-        state: JSON.parse(JSON.stringify(slimeState)),
+        ratios: JSON.parse(JSON.stringify(ratios)),
+        pigments: JSON.parse(JSON.stringify(pigments)),
         glitters: JSON.parse(JSON.stringify(glitters)),
         charms: JSON.parse(JSON.stringify(charms))
       };
@@ -3706,13 +3815,13 @@
       row.innerHTML = '';
 
       if (list.length === 0) {
-        row.innerHTML = `<div class="w-full text-center text-[10px] font-bold text-slate-400 px-2">No jars saved yet.<br/>Tap <strong>Save to Jar</strong>!</div>`;
+        row.innerHTML = `<div class="w-full text-center text-[10px] font-bold text-slate-400 px-2">No jars saved yet.<br/>Tap <strong>Save Jar</strong>!</div>`;
         return;
       }
 
       list.forEach(jar => {
         const btn = document.createElement('button');
-        btn.className = 'btn-squish shrink-0 w-[68px] h-[72px] rounded-xl bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 p-1 flex flex-col items-center justify-between text-center';
+        btn.className = 'btn-press shrink-0 w-[68px] h-[72px] rounded-xl bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 p-1 flex flex-col items-center justify-between text-center';
         btn.innerHTML = `
           <div class="w-7 h-1.5 rounded-t bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500"></div>
           <div class="w-9 h-8 rounded-lg border border-slate-300 overflow-hidden bg-white">
@@ -3731,8 +3840,6 @@
       openModal('shelfModal');
     }
 
-    document.getElementById('btnOpenShelf').addEventListener('click', openFullShelfModal);
-
     function renderFullShelf() {
       const grid = document.getElementById('shelfGrid');
       const list = loadJars();
@@ -3743,7 +3850,7 @@
           <div class="col-span-full text-center py-8 px-3">
             <div class="text-[36px] mb-1">🫙</div>
             <p class="font-extrabold text-slate-700 text-[13px]">Your Slime Shelf is empty!</p>
-            <p class="text-[11px] text-slate-500 mt-1">Mix a slime in the bowl and tap <strong>Save to Jar</strong> to keep it forever.</p>
+            <p class="text-[11px] text-slate-500 mt-1">Mix a slime in the bowl and tap <strong>Save Jar</strong> to keep it forever.</p>
           </div>`;
         return;
       }
@@ -3770,22 +3877,15 @@
       if (!jar) return;
       pushUndoState();
       restoreColorSnapshot(jar.snapshot);
-      slimeState = JSON.parse(JSON.stringify(jar.state));
-      if (!slimeState.layers) slimeState.layers = { glow: 0, crackly: 0, maga: 0 };
-      if (!slimeState.pigmentWeights) slimeState.pigmentWeights = { Red: 0, Yellow: 0, Blue: 0, White: 0, Black: 0 };
+      ratios = JSON.parse(JSON.stringify(jar.ratios || { glue: 35, activator: 30, clay: 10, water: 15, glowSerum: 0, glaze: 0, magaAsh: 0 }));
+      pigments = JSON.parse(JSON.stringify(jar.pigments || { Red: 0, Yellow: 0, Blue: 0, White: 0, Black: 0 }));
       glitters = JSON.parse(JSON.stringify(jar.glitters || []));
       charms = JSON.parse(JSON.stringify(jar.charms || []));
-      heightCurr.fill(0);
-      heightPrev.fill(0);
-      crustIntegrity = hasCracklyLayer() ? 1.0 : 0;
-      crackLines = [];
-      crackShards = [];
-      magaPrimedSpots = [];
-      magaStressMarks = [];
-      magaGlowingFissures = [];
+      latestAdded = { id: 'loadedJar', label: jar.name, category: 'jar', glowBoost: 0, shimmerBoost: 0 };
+      setActiveTexture(jar.textureMode || 'viscous', false, false);
       surfaceBubbles = [];
       bubblePopEffects = [];
-      updateUiAndMeters(false);
+      refreshAllUi(false);
       closeModal('shelfModal');
       playAsmrPoke(0.95);
       speakText('Loaded ' + jar.name);
@@ -3843,8 +3943,8 @@
     // Initialize UI
     document.getElementById('shelfCountBadge').textContent = loadJars().length;
     renderInlineSavedJars();
-    updateUiAndMeters(false);
+    refreshAllUi(false);
     updateUndoRedoButtons();
   </script>
 </body>
-</html>
+  </html>
