@@ -70,7 +70,7 @@
 <body class="flex flex-col h-[100dvh] max-h-[100dvh] w-full overflow-hidden">
 
   <!-- ===================================================================== -->
-  <!-- 1. TOP BAR: TITLE, 8 TEXTURE COMMANDS, MODE SWITCH, UNDO/REDO         -->
+  <!-- 1. TOP BAR: TITLE, 8 TEXTURE COMMANDS, MODE SWITCH, UNDO/REDO, SOUND  -->
   <!-- ===================================================================== -->
   <header class="h-[52px] shrink-0 bg-white/95 backdrop-blur-md border-b border-indigo-100 px-2.5 flex items-center justify-between gap-2 shadow-xs z-20">
     <!-- Brand -->
@@ -104,7 +104,7 @@
       <button data-tex="maga"     onclick="setActiveTexture('maga')"     class="tex-cmd-btn btn-press shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold bg-orange-50 text-orange-900 border border-orange-200">🌋 Maga</button>
     </div>
 
-    <!-- Right Controls: Mode Switch, 10-Step Undo/Redo, Sound -->
+    <!-- Right Controls: Mode Switch, 10-Step Undo/Redo, iPad & Android Sound Unlock Button -->
     <div class="flex items-center gap-1.5 shrink-0">
       <div class="inline-flex bg-slate-100 p-0.5 rounded-xl border border-slate-200">
         <button id="btnModeMix" onclick="setInteractionMode('mix')" class="btn-press px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-indigo-600 text-white shadow-xs">
@@ -124,8 +124,9 @@
         </button>
       </div>
 
-      <button id="btnSoundToggle" class="btn-press px-2.5 py-1.5 rounded-xl bg-amber-100 border border-amber-300 text-amber-950 text-[11px] font-extrabold flex items-center gap-1">
+      <button id="btnSoundToggle" class="btn-press px-2.5 py-1.5 rounded-xl bg-amber-100 border border-amber-300 text-amber-950 text-[10.5px] font-extrabold flex items-center gap-1" title="Tap to unlock or toggle sound on iPad & Android">
         <span id="soundIcon">🔊</span>
+        <span id="soundLabel" class="hidden md:inline">Sound On</span>
       </button>
     </div>
   </header>
@@ -499,43 +500,132 @@
 
   <script>
     // =========================================================================
-    // 1. ISOLATED DUAL AUDIO ENGINE (WEB AUDIO API ASMR + ENGLISH SPEECH TTS)
+    // 1. UNIVERSAL IPADOS + ANDROID DUAL AUDIO ENGINE
+    //    (Web Audio API + WebKit/iPadOS Silent Buffer & SpeechSynthesis Primer)
     // =========================================================================
     let audioCtx = null;
     let soundEnabled = true;
+    let iosAudioUnlocked = false;
+    let iosSpeechPrimed = false;
+    let preferredEnglishVoice = null;
     let lastTtsTime = 0;
     let lastTtsPhrase = '';
+    // Keep a strong global reference so iOS WebKit garbage collection never cuts speech mid-sentence
+    window.__activeUtterance = null;
 
-    function unlockAudio() {
+    function selectBestEnglishVoice() {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        const voices = window.speechSynthesis.getVoices() || [];
+        if (!voices.length) return;
+        const preferredNames = ['Samantha', 'Karen', 'Daniel', 'Moira', 'Tessa', 'Google US English', 'Alex'];
+        for (const name of preferredNames) {
+          const match = voices.find(v => v.name && v.name.includes(name) && v.lang && v.lang.toLowerCase().startsWith('en'));
+          if (match) {
+            preferredEnglishVoice = match;
+            return;
+          }
+        }
+        preferredEnglishVoice =
+          voices.find(v => v.lang && v.lang.toLowerCase() === 'en-us') ||
+          voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en')) ||
+          voices[0];
+      } catch (e) {}
+    }
+
+    if ('speechSynthesis' in window) {
+      selectBestEnglishVoice();
+      if (typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
+        window.speechSynthesis.onvoiceschanged = selectBestEnglishVoice;
+      }
+      setTimeout(selectBestEnglishVoice, 350);
+      setTimeout(selectBestEnglishVoice, 1200);
+    }
+
+    function unlockAudioForIpadAndAndroid() {
+      // 1. Unlock Web Audio API (AudioContext & webkitAudioContext)
       try {
         if (!audioCtx) {
           const AC = window.AudioContext || window.webkitAudioContext;
           if (AC) audioCtx = new AC();
         }
-        if (audioCtx && audioCtx.state === 'suspended') {
-          audioCtx.resume().catch(() => {});
+        if (audioCtx) {
+          if (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted') {
+            audioCtx.resume().catch(() => {});
+          }
+          // Play a 1-sample silent buffer inside the touch gesture to satisfy iPadOS Safari audio policy
+          if (!iosAudioUnlocked) {
+            const silentBuf = audioCtx.createBuffer(1, 1, 22050);
+            const src = audioCtx.createBufferSource();
+            src.buffer = silentBuf;
+            src.connect(audioCtx.destination);
+            src.start(0);
+            iosAudioUnlocked = true;
+          }
         }
       } catch (e) {}
+
+      // 2. Prime SpeechSynthesis inside the first real touch/click gesture on iPadOS Safari
+      if (!iosSpeechPrimed && 'speechSynthesis' in window) {
+        try {
+          selectBestEnglishVoice();
+          const primer = new SpeechSynthesisUtterance('');
+          primer.volume = 0;
+          primer.rate = 1.0;
+          window.__activeUtterance = primer;
+          window.speechSynthesis.speak(primer);
+          iosSpeechPrimed = true;
+        } catch (e) {}
+      }
     }
-    window.addEventListener('pointerdown', unlockAudio, { passive: true });
+
+    // Bind across touchstart, pointerdown, and click so iPadOS Safari & Android unlock on first tap
+    ['touchstart', 'pointerdown', 'click'].forEach(evtName => {
+      window.addEventListener(evtName, unlockAudioForIpadAndAndroid, { passive: true });
+    });
+
+    // Re-resume AudioContext automatically when iPad wakes from sleep or switches back to tab
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && soundEnabled) {
+        iosAudioUnlocked = false;
+        unlockAudioForIpadAndAndroid();
+      }
+    });
 
     function speakText(phrase, force = false) {
       if (!soundEnabled) return;
       if (!('speechSynthesis' in window)) return;
       const now = performance.now();
       if (!force && phrase === lastTtsPhrase && now - lastTtsTime < 1400) return;
-      if (!force && now - lastTtsTime < 360) return;
+      if (!force && now - lastTtsTime < 340) return;
 
       lastTtsTime = now;
       lastTtsPhrase = phrase;
 
       try {
+        selectBestEnglishVoice();
+        if (window.speechSynthesis.paused) {
+          window.speechSynthesis.resume();
+        }
         window.speechSynthesis.cancel();
+
         const utter = new SpeechSynthesisUtterance(phrase);
+        if (preferredEnglishVoice) {
+          utter.voice = preferredEnglishVoice;
+        }
         utter.lang = 'en-US';
-        utter.rate = 1.05;
-        utter.pitch = 1.14;
-        utter.volume = 0.95;
+        utter.rate = 1.04;
+        utter.pitch = 1.12;
+        utter.volume = 1.0;
+
+        utter.onend = () => {
+          if (window.__activeUtterance === utter) window.__activeUtterance = null;
+        };
+        utter.onerror = () => {
+          if (window.__activeUtterance === utter) window.__activeUtterance = null;
+        };
+
+        window.__activeUtterance = utter;
         window.speechSynthesis.speak(utter);
       } catch (e) {}
     }
@@ -543,10 +633,14 @@
     document.getElementById('btnSoundToggle').addEventListener('click', () => {
       soundEnabled = !soundEnabled;
       document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
+      document.getElementById('soundLabel').textContent = soundEnabled ? 'Sound On' : 'Muted';
       if (soundEnabled) {
-        unlockAudio();
-        playAsmrPoke(0.8);
-        speakText('Sound on!', true);
+        iosAudioUnlocked = false;
+        iosSpeechPrimed = false;
+        unlockAudioForIpadAndAndroid();
+        playClickTone(880);
+        speakText('Sound ready!', true);
+        showToast('🔊 Audio & Voice unlocked for iPad & Android!');
       } else if ('speechSynthesis' in window) {
         try { window.speechSynthesis.cancel(); } catch (e) {}
       }
@@ -554,7 +648,7 @@
 
     function playClickTone(freq = 880) {
       if (!soundEnabled) return;
-      unlockAudio();
+      unlockAudioForIpadAndAndroid();
       if (!audioCtx) return;
       const now = audioCtx.currentTime;
       const osc = audioCtx.createOscillator();
@@ -572,7 +666,7 @@
 
     function playBlowAirWhooshSound() {
       if (!soundEnabled) return;
-      unlockAudio();
+      unlockAudioForIpadAndAndroid();
       if (!audioCtx) return;
       const now = audioCtx.currentTime;
       const dur = 0.45;
@@ -604,7 +698,7 @@
 
     function playBlowFireJetSound() {
       if (!soundEnabled) return;
-      unlockAudio();
+      unlockAudioForIpadAndAndroid();
       if (!audioCtx) return;
       const now = audioCtx.currentTime;
       const dur = 0.52;
@@ -636,7 +730,7 @@
 
     function playAsmrPoke(intensity = 0.85) {
       if (!soundEnabled) return;
-      unlockAudio();
+      unlockAudioForIpadAndAndroid();
       if (!audioCtx) return;
 
       const now = audioCtx.currentTime;
@@ -665,7 +759,6 @@
       }
 
       if (mode === 'fluffy') {
-        // Soft velvety clay thud
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = 'sine';
@@ -681,7 +774,6 @@
       }
 
       if (mode === 'puffer') {
-        // Crisp micro-air bubble sizzle/pop
         const len = Math.floor(audioCtx.sampleRate * 0.20);
         const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
         const data = buf.getChannelData(0);
@@ -722,7 +814,6 @@
         return;
       }
 
-      // Viscous / Chewy organic squelch & pop
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       const filter = audioCtx.createBiquadFilter();
@@ -745,7 +836,7 @@
 
     function playAsmrCrack(intensity = 1.0) {
       if (!soundEnabled) return;
-      unlockAudio();
+      unlockAudioForIpadAndAndroid();
       if (!audioCtx) return;
       const now = audioCtx.currentTime;
       const dur = 0.22;
@@ -778,7 +869,7 @@
 
     function playStoneKnockSound() {
       if (!soundEnabled) return;
-      unlockAudio();
+      unlockAudioForIpadAndAndroid();
       if (!audioCtx) return;
       const now = audioCtx.currentTime;
       const osc = audioCtx.createOscillator();
@@ -796,7 +887,7 @@
 
     function playMagmaCrackSizzleSound() {
       if (!soundEnabled) return;
-      unlockAudio();
+      unlockAudioForIpadAndAndroid();
       if (!audioCtx) return;
       playAsmrCrack(1.0);
       const now = audioCtx.currentTime;
@@ -819,7 +910,7 @@
 
     function playSwirlSound(speed = 0.5) {
       if (!soundEnabled) return;
-      unlockAudio();
+      unlockAudioForIpadAndAndroid();
       if (!audioCtx) return;
       const now = audioCtx.currentTime;
       const osc = audioCtx.createOscillator();
@@ -842,7 +933,7 @@
 
     function playPourSound() {
       if (!soundEnabled) return;
-      unlockAudio();
+      unlockAudioForIpadAndAndroid();
       if (!audioCtx) return;
       const now = audioCtx.currentTime;
       const osc = audioCtx.createOscillator();
@@ -860,7 +951,7 @@
 
     function playBubbleInflateSound() {
       if (!soundEnabled) return;
-      unlockAudio();
+      unlockAudioForIpadAndAndroid();
       if (!audioCtx) return;
       const now = audioCtx.currentTime;
       const osc = audioCtx.createOscillator();
@@ -879,7 +970,7 @@
 
     function playBubblePopFanfare(pitchShift = 0) {
       if (!soundEnabled) return;
-      unlockAudio();
+      unlockAudioForIpadAndAndroid();
       if (!audioCtx) return;
       const now = audioCtx.currentTime;
       const pop = audioCtx.createOscillator();
@@ -1460,7 +1551,6 @@
         if (announce) speakText('Chewy!');
         showToast('🫧 Mode switched to Chewy: Snappy elastic bounce!');
       } else if (texKey === 'fluffy') {
-        // Fluffy Foam: matte velvet clay that holds soft finger dents
         pokeHeightField(-0.22, 0, -30, 0.18);
         pokeHeightField(0.22, 0, -30, 0.18);
         playAsmrPoke(0.95);
@@ -1508,7 +1598,6 @@
       playPourSound();
 
       const info = INGREDIENT_INFO[key];
-      // SYSTEM B: Update Latest Added Item immediately
       latestAdded = {
         id: key,
         label: info.label,
@@ -1517,7 +1606,6 @@
         shimmerBoost: key === 'glaze' ? 1.0 : Math.max(0, latestAdded.shimmerBoost * 0.4)
       };
 
-      // SYSTEM C: Update Separate Ingredient Proportions (never alters activeTexture!)
       ratios[key] = (ratios[key] || 0) + 15;
       slimeVolumeFill = Math.min(0.49, slimeVolumeFill + 0.018);
 
@@ -1715,7 +1803,6 @@
       pushUndoState();
       playPourSound();
 
-      // SYSTEM B: Update Latest Added Item to this color drop
       latestAdded = {
         id: name.toLowerCase(),
         label: name + ' Color',
@@ -1724,7 +1811,6 @@
         shimmerBoost: latestAdded.shimmerBoost * 0.5
       };
 
-      // SYSTEM C: Accumulate pigment weights
       pigments[name] = (pigments[name] || 0) + 1;
 
       const ang = Math.random() * Math.PI * 2;
@@ -1765,7 +1851,6 @@
       pushUndoState();
       playBlowAirWhooshSound();
 
-      // Puff up dome volume & create sweeping wind waves across the slime
       slimeVolumeFill = Math.min(0.49, slimeVolumeFill + 0.025);
       ratios.water = Math.min(120, ratios.water + 5);
 
@@ -1780,7 +1865,6 @@
         }
       }
 
-      // Push rainbow bubbles along the wind stream and inflate them slightly
       surfaceBubbles.forEach(sb => {
         sb.vx += 0.010 + Math.random() * 0.005;
         sb.vy += (Math.random() - 0.5) * 0.004;
@@ -1811,7 +1895,6 @@
 
       fireWarmthGlow = 1.0;
 
-      // Spawn leaping flame tongues & glowing embers over the bowl
       const slimeRad = bowlRadius * 0.92;
       for (let i = 0; i < 34; i++) {
         const ang = Math.random() * Math.PI * 2;
@@ -1827,7 +1910,6 @@
         });
       }
 
-      // Heat interaction based on activeTexture
       if (activeTexture === 'crackly') {
         crustIntegrity = 1.0;
         crackLines = [];
@@ -2307,7 +2389,6 @@
         heightCurr = heightPrev;
         heightPrev = tmp;
       } else if (activeTexture === 'fluffy' || activeTexture === 'crackly') {
-        // Fluffy Foam holds deep fingerprint/poke dents cleanly until swirled!
         const retain = 0.9988;
         const creep = 0.008;
         for (let y = 1; y < H_RES - 1; y++) {
@@ -2319,7 +2400,6 @@
         }
         heightCurr.set(heightPrev);
       } else if (activeTexture === 'puffer') {
-        // Puffer snaps back immediately like a pressurized aerated cushion!
         const relax = 0.88;
         const spread = 0.16;
         for (let y = 1; y < H_RES - 1; y++) {
@@ -2437,7 +2517,6 @@
     // UNIFIED UI REFRESHER (UPDATES SYSTEM A PILLS, SYSTEM B BADGE, SYSTEM C BARS)
     // -------------------------------------------------------------------------
     function refreshAllUi(announceColor = false) {
-      // SYSTEM A: Highlight the exact activeTexture pill in top bar
       const texColorClasses = {
         watery:  'bg-cyan-600 text-white border-cyan-700 shadow-xs',
         viscous: 'bg-indigo-600 text-white border-indigo-700 shadow-xs',
@@ -2468,10 +2547,8 @@
       document.getElementById('btnReglazeCrust').classList.toggle('hidden', activeTexture !== 'crackly');
       document.getElementById('btnRecrustMaga').classList.toggle('hidden', activeTexture !== 'maga');
 
-      // SYSTEM B: Update Latest Added Mix-In badge
       document.getElementById('statusLatestText').textContent = latestAdded.label;
 
-      // SYSTEM C: Compute normalized percentages for the 3 Ingredient Proportion bars
       const liquidSum = ratios.glue + ratios.water;
       const actSum = ratios.activator;
       const addSum = ratios.clay + ratios.glowSerum + ratios.glaze + ratios.magaAsh;
@@ -2488,7 +2565,6 @@
       document.getElementById('valRatioAdditives').textContent = pAdd + '%';
       document.getElementById('barRatioAdditives').style.width = pAdd + '%';
 
-      // Center Stage Status Pill
       const rgb = getAverageBowlColor();
       const cName = detectColorName(rgb);
       document.getElementById('liveColorDot').style.backgroundColor = `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`;
@@ -2776,7 +2852,7 @@
     }
 
     mainCanvas.addEventListener('pointerdown', (e) => {
-      unlockAudio();
+      unlockAudioForIpadAndAndroid();
       mainCanvas.setPointerCapture(e.pointerId);
       const pos = getNormalizedPos(e.clientX, e.clientY);
 
@@ -3700,7 +3776,7 @@
     function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
-    const SHELF_KEY = 'super_slime_lab_v17_jars';
+    const SHELF_KEY = 'super_slime_lab_v18_jars';
 
     function loadJars() {
       try {
@@ -3947,4 +4023,4 @@
     updateUndoRedoButtons();
   </script>
 </body>
-  </html>
+</html>
